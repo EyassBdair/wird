@@ -116,6 +116,7 @@ h2{font-size:18px;margin:0}
 </style>
 <main id="vToday">
  <section class="hero">
+ <div class="wrap" style="padding-bottom:0" id="instW" hidden><div class="instB" role="button" tabindex="0" id="instB"><span class="e">📲</span><span><b>ثبّت وِرد على تلفونك</b><small>عشان توصلك التنبيهات ويفتح كتطبيق كامل</small></span><button type="button" class="x" id="instBx" aria-label="مش هلأ">✕</button></div></div>
   <div class="wrap" id="dHero"></div>
   <div class="wrap empty" id="emptyBox" hidden>
    <div class="np" style="color:var(--gold)">ابدأ وِردك</div>
@@ -229,7 +230,7 @@ h2{font-size:18px;margin:0}
 </main>
 <main id="vMus" class="wrap" hidden>
  <h2 class="sh2" style="margin-top:22px">المصحف</h2>
- <p class="hint" style="margin:-4px 0 12px">قراءة حرّة: افتح أي سورة أو جزء أو صفحة. ما بتنحسب من وِرداتك.</p>
+ <p class="hint" style="margin:-4px 0 12px">قراءة حرّة: افتح من أي سورة أو جزء أو صفحة، وكمّل لقدّام أو ارجع لورا بالمصحف كله. ما بتنحسب من وِرداتك.</p>
  <button type="button" class="frc" id="frC" hidden></button>
  <div id="bmBox" hidden><h3 class="sh3">🔖 علاماتك</h3><div class="bml" id="bmL"></div></div>
  <div class="frp"><label for="frPg">افتح صفحة</label><input id="frPg" inputmode="numeric" placeholder="١–٦٠٤" enterkeyhint="go"><button type="button" id="frGo">افتح</button></div>
@@ -261,6 +262,7 @@ h2{font-size:18px;margin:0}
  <div class="grp"><h3>عن وِرد</h3>
   <p class="hint" style="margin-top:0">وِرد بيساعدك تقسّم قراءتك للقرآن على جلسات قصيرة خلال اليوم. ما في حساب ولا تسجيل دخول. كل إشي على جهازك، والسيرفر الصغير للتنبيهات بيعرف بس رقم عشوائي لجهازك ومواعيد جلساتك.</p>
   <p class="hint">النص القرآني برسم المصحف (رواية حفص)، والتلاوات من everyayah.com.</p>
+  <button type="button" class="row1" id="gInst" hidden><span>📲 ثبّت وِرد على تلفونك</span><span>‹</span></button>
   <button type="button" class="row1" id="gOb"><span>👋 شوف الشرح من جديد</span><span>‹</span></button>
   <div class="ver"><span id="verT"></span><button type="button" data-upd>↻ تحديث التطبيق</button></div></div>
 </main>
@@ -285,7 +287,17 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 .obs section{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 32px}
 .obi{width:120px;height:120px;border-radius:32px;background:var(--deep2);display:grid;place-items:center;font-size:56px;margin-bottom:28px;box-shadow:0 12px 40px rgba(0,0,0,.3)}.obi img{width:100%;height:100%;border-radius:32px}
 .obs h2{font:700 32px/1.3 Amiri,serif;color:var(--gold);margin:0 0 12px}.obs p{font-size:17px;line-height:1.8;color:#dfe8e5;margin:0;max-width:340px}
-.obs ol{text-align:right;font-size:17px;line-height:2.1;color:#dfe8e5;margin:0;padding-inline-start:22px}.obs .hint{color:#a9bcb8}
+.obs ol{text-align:right;font-size:17px;line-height:2.1;color:#dfe8e5;margin:0;padding-inline-start:22px}.obs .hint{color:#a9bcb8;margin-top:14px;font-size:15px}
+.obb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;width:100%;max-width:340px}.obb span{background:var(--deep2);border-radius:14px;padding:12px 8px;font-size:15px;color:#eadfc6}
+.ico{width:22px;height:22px;vertical-align:-5px;color:var(--gold)}
+.ih{display:flex;align-items:center;gap:14px;margin-bottom:14px}.ih img{width:58px;height:58px;border-radius:15px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.15)}.ih h2{margin:0 0 2px!important}.ih p{margin:0;color:var(--mute);font-size:14px}
+.ib{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ib div{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:13px;font-weight:600}.ib span{font-size:18px}
+.ist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;counter-reset:s}
+.ist li{counter-increment:s;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:15px;line-height:1.6}
+.ist li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--deep);color:var(--gold);display:grid;place-items:center;font:700 14px Plex,sans-serif}
+.ist small{display:block;color:var(--mute);font-size:12.5px}
+.instB{display:flex;align-items:center;gap:12px;width:100%;text-align:right;margin:4px 0 6px;background:var(--deep2);border:1px solid color-mix(in oklab,var(--gold) 55%,transparent);border-radius:18px;padding:12px 14px;color:#fff}
+.instB .e{font-size:26px}.instB b{display:block;font-size:15px}.instB b{color:var(--gold)}.instB small{display:block;font-size:12.5px;color:#a9bcb8;margin-top:1px}.instB .x{margin-inline-start:auto;flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:#a9bcb8;font-size:15px}
 .obf{display:grid;gap:10px;padding:0 24px;max-width:460px;width:100%;margin:0 auto}
 .obd{display:flex;justify-content:center;gap:8px;margin-bottom:8px}.obd i{width:8px;height:8px;border-radius:9px;background:#2f5862;transition:width .25s,background .25s}.obd i.on{width:24px;background:var(--gold)}
 .obx{color:#a9bcb8;min-height:42px}
@@ -349,6 +361,17 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
  </div>
 </div>
 
+<div class="sheet" id="inst" hidden>
+ <div role="dialog" aria-labelledby="instT">
+  <div class="grab"></div>
+  <div class="ih"><img src="icon-180.png" alt=""><div><h2 id="instT">ثبّت وِرد على تلفونك</h2><p>بياخد ثواني، ومجاني، وبيصير تطبيق كامل.</p></div></div>
+  <div class="ib"><div><span>🔔</span>تنبيه لكل جلسة</div><div><span>📱</span>شاشة كاملة</div><div><span>✈️</span>بيشتغل بدون نت</div><div><span>⚡</span>بيفتح من أيقونته</div></div>
+  <button class="pri" type="button" id="instGo" style="width:100%;margin-top:16px" hidden>📲 ثبّته هلأ</button>
+  <ol class="ist" id="instS"></ol>
+  <div class="tip" id="instN"></div>
+  <button class="sec" type="button" id="instX" style="width:100%;margin-top:12px">تم</button>
+ </div>
+</div>
 <div class="sheet" id="cal" hidden>
  <div role="dialog" aria-labelledby="calT">
   <div class="grab"></div>
@@ -448,7 +471,9 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
   <section><div class="obi"><img src="icon-180.png" alt=""></div><h2>أهلاً بوِرد</h2><p>اختار سورة أو ختمة، ووِرد بيقسّمها على جلسات قصيرة بأوقات بتناسبك.</p></section>
   <section><div class="obi">📖</div><h2>اقرأ بهدوء</h2><p>صفحات على قد شاشتك، والقرآن لحاله على الشاشة. وإذا بدك، استمع لقارئك المفضّل آية آية.</p></section>
   <section><div class="obi">🔔</div><h2>تذكير بوقته</h2><p>تنبيه لطيف بوقت كل جلسة، وسجل لإنجازك باليوم والأسبوع والشهر.</p></section>
-  <section id="obHome"><div class="obi">📲</div><h2>خلّيه تطبيق على شاشتك</h2><ol><li>اضغط زر المشاركة <b>⬆️</b> تحت بسفاري</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>افتح وِرد <b>من الأيقونة</b>، وشغّل التنبيهات من هناك</li></ol><p class="hint">بدون هالخطوة ما بتوصلك تنبيهات على الآيفون.</p></section>
+  <section id="obHome"><div class="obi">📲</div><h2>ثبّته على تلفونك</h2><p>فتحته من لينك؟ ثبّته على الشاشة الرئيسية عشان تاخد كل الميزات:</p>
+   <div class="obb"><span>🔔 تنبيه لكل جلسة</span><span>📱 شاشة كاملة</span><span>✈️ بدون نت</span><span>⚡ من أيقونته</span></div>
+   <p class="hint">اضغط «وريني كيف» وبنوريك خطوة بخطوة.</p></section>
  </div>
  <div class="obf"><div class="obd" id="obD"></div><button type="button" class="pri" id="obN">التالي</button><button type="button" class="obx" id="obX">تخطّي</button></div>
 </div>
@@ -509,7 +534,7 @@ const dayN=(p,d)=>{const a=new Date(...p.date.split('-').map((v,i)=>i===1?v-1:+v
 /* the mushaf pages a wird covers on a day: a surah's pages, or that day's share of the 604 pages */
 function rng(p,d){if(p.free)return[p.pa,p.pb];if(HZ(p)){const a=+p.pa||1;return[a,Math.min(604,a+(+p.np||1)-1)]}if(KH(p)){const D=+p.days||30,n=Math.max(0,Math.min(D-1,dayN(p,d)));return[Math.floor(n*604/D)+1,Math.floor((n+1)*604/D)]}const s=sur(p.s);return s?[s[3],s[4]]:[1,1]}
 const units=(p,d)=>{const[a,b]=rng(p,d);return(b-a+1)*2*(HZ(p)?Math.max(1,+p.times||1):1)};
-const ttl=p=>p.free?(p.fk==='j'?'الجزء '+ar(p.fn):(sur(p.s)||[])[1]||''):KH(p)?'الختمة':HZ(p)?'الحفظ':(sur(p.s)||[])[1]||'';
+const ttl=p=>p.free?(p.fk==='j'?'الجزء '+ar(p.fn):(sur(p.fn)||[])[1]||''):KH(p)?'الختمة':HZ(p)?'الحفظ':(sur(p.s)||[])[1]||'';
 const short=p=>HZ(p)?'حفظ ومراجعة · ص '+(([a,b])=>a===b?ar(a):ar(a)+'–'+ar(b))(rng(p)):KH(p)?'ختمة القرآن':'سورة '+((sur(p.s)||[])[1]||'');
 const autoName=p=>HZ(p)?'حفظ '+(([a,b])=>a===b?'صفحة '+ar(a):'ص '+ar(a)+'–'+ar(b))(rng(p)):KH(p)?'ختمة بـ '+ar(+p.days||30)+' يوم':'ورد '+((sur(p.s)||[])[1]||'');
 function plan0(p,d){
@@ -595,11 +620,11 @@ $('gFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   Object.assign(st,{plans:o.data.plans,prog:o.data.prog||{}},...['fs','qari','rep','theme','paper','qf','rasm','bm','wk'].filter(k=>o.data[k]!=null).map(k=>({[k]:o.data[k]})));
   save();applyTheme();render();gMsg('✓ رجعت وِرداتك وسجلّك.')}catch(err){gMsg('هالملف مش نسخة وِرد صحيحة.')}};
 /* first run: three short screens, then how to put wird on the home screen (iPhone, not installed yet) */
-function openOb(){const home=isIOS&&!installed();$('obHome').hidden=!home;const n=home?4:3;$('obD').innerHTML='<i></i>'.repeat(n);$('ob').hidden=false;$('obS').scrollLeft=0;obPaint()}
+function openOb(){const home=mob()&&!installed();$('obHome').hidden=!home;const n=home?4:3;$('obD').innerHTML='<i></i>'.repeat(n);$('ob').hidden=false;$('obS').scrollLeft=0;obPaint()}
 const obI=()=>Math.round(Math.abs($('obS').scrollLeft)/($('obS').clientWidth||1)),obN=()=>$('obD').children.length;
-function obPaint(){const i=obI();[...$('obD').children].forEach((e,k)=>e.classList.toggle('on',k===i));$('obN').textContent=i>=obN()-1?(isIOS&&!installed()?'فهمت':'يلا نبلّش'):'التالي';$('obX').hidden=i>=obN()-1}
+function obPaint(){const i=obI();[...$('obD').children].forEach((e,k)=>e.classList.toggle('on',k===i));$('obN').textContent=i>=obN()-1?(mob()&&!installed()?'وريني كيف':'يلا نبلّش'):'التالي';$('obX').hidden=i>=obN()-1}
 $('obS').addEventListener('scroll',()=>requestAnimationFrame(obPaint),{passive:true});
-function obClose(){$('ob').hidden=true;st.ob=1;lsave()}
+function obClose(){const home=!$('obHome').hidden&&obI()>=obN()-1;$('ob').hidden=true;st.ob=1;lsave();if(home)openInst()}
 $('obN').onclick=()=>{const i=obI();if(i>=obN()-1)return obClose();const w=$('obS');w.scrollTo({left:(getComputedStyle(w).direction==='rtl'?-1:1)*(i+1)*w.clientWidth,behavior:'smooth'})};
 $('obX').onclick=obClose;$('gOb').onclick=openOb;
 /* offline */
@@ -830,7 +855,9 @@ async function subscription(ask){
 }
 function ntClear(){try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications&&r.getNotifications()).then(ns=>(ns||[]).forEach(n=>{const t=(n.data&&n.data.tag)||n.tag||'',k=t.lastIndexOf('-'),p=st.plans.find(x=>x.id===(k>0?t.slice(0,k):t));if(!p)return;const x=sessions(p)[+t.slice(k+1)];if(pDone(p)||x&&sDone(x,dayDone(p)))n.close()})).catch(()=>{})}catch(e){}}
 let ntT=null;
-function ntSync(){clearTimeout(ntT);ntT=setTimeout(async()=>{if(!ntOn())return;try{const sub=await subscription(false);if(sub)await api('/sync',{id:devId(),sub:sub.toJSON(),rems:rems()})}catch(e){}},1200)}
+/* the server stores what is sent; the same reminders again within 6 hours are not sent, to keep its daily writes low */
+let nsH=null,nsT=0;const hsh=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
+function ntSync(){clearTimeout(ntT);ntT=setTimeout(async()=>{if(!ntOn())return;try{const sub=await subscription(false);if(!sub)return;const R0=rems(),h=hsh(sub.endpoint+JSON.stringify(R0));if(h===nsH&&Date.now()-nsT<216e5)return;const r=await api('/sync',{id:devId(),sub:sub.toJSON(),rems:R0});if(r&&r.ok){nsH=h;nsT=Date.now()}}catch(e){}},1200)}
 function paintNt(msg){
  $('ntBtn').hidden=!PUSH;const on=ntOn(),need=isIOS&&!installed();
  $('calHome').hidden=!need;$('calGo').hidden=on||need||!!(window.Notification&&Notification.permission==='denied');$('calOn').hidden=!on;
@@ -854,6 +881,23 @@ $('calGo').onclick=async()=>{
 $('calTest').onclick=async()=>{try{const r=await api('/test',{id:devId(),title:'وِرد',body:'هيك بيوصلك تنبيه الجلسة ✓'});paintNt(r.ok?'انبعت، لازم يوصلك هلأ.':'ما وصل، جرّب توقّف التنبيهات وتشغّلها من جديد.')}catch(e){paintNt('ما في نت.')}};
 $('calOff').onclick=async()=>{try{await api('/off',{id:devId()});const sub=await subscription(false);if(sub)await sub.unsubscribe()}catch(e){}st.push=false;lsave();paintNt('وقفت التنبيهات.')};
 $('calX').onclick=()=>{$('cal').hidden=true};
+/* install guide: shown in the intro, on Today while it runs in the browser, and in settings */
+const isAnd=/Android/i.test(navigator.userAgent),mob=()=>isIOS||isAnd;let bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;paintInst()});
+addEventListener('appinstalled',()=>{bip=null;$('inst').hidden=true;paintInst()});
+function openInst(){paintInst();$('inst').hidden=false}
+function paintInst(){
+ const show=mob()&&!installed();$('gInst').hidden=!show;
+ $('instW').hidden=!show||(st.instX&&Date.now()-st.instX<7*864e5);
+ $('instGo').hidden=!bip;
+ $('instS').innerHTML=isIOS?`<li><span>اضغط زر المشاركة <svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12M7.5 7.5 12 3l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><small>تحت بسفاري، أو اضغط ••• وبعدين «مشاركة»</small></span></li><li><span>انزل واختار «إضافة إلى الشاشة الرئيسية» <svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M12 8.5v7M8.5 12h7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></li><li><span>اضغط «إضافة» فوق</span></li><li><span>افتح وِرد <b>من أيقونته</b> على الشاشة، وشغّل التنبيهات من هناك</span></li>`
+  :`<li><span>اضغط ⋮ فوق بكروم</span></li><li><span>اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</span></li><li><span>افتح وِرد <b>من أيقونته</b> على الشاشة</span></li>`;
+ $('instN').innerHTML=isIOS?'<b>انتبه:</b> على الآيفون، التطبيق المثبّت إله بياناته لحاله، فاللي بتعمله هون بالمتصفح ما بينتقل معه. الأحسن تثبّته وتبلّش منه.':'بعد التثبيت بتلاقي أيقونة وِرد مع باقي تطبيقاتك.'}
+$('instX').onclick=()=>{$('inst').hidden=true};
+$('instB').onclick=e=>{if(e.target.closest('#instBx')){st.instX=Date.now();lsave();paintInst();toast('بتلاقيه بالإعدادات وقت ما بدك');return}openInst()};
+$('gInst').onclick=openInst;
+$('instGo').onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;paintInst()};
+paintInst();
 
 /* reader */
 let R=null;
@@ -908,10 +952,10 @@ function build(keepK){
   let a=2,b=3.2;set(lo,b);if(box.scrollHeight>H){while(b-a>.02){const m=(a+b)/2;set(lo,m);box.scrollHeight>H?b=m:a=m}set(lo,a)}});
  const N=list.length,sv=DR(p)?null:sur(p.s);let lastS=sv?sv[0]:(Q(pa)[0]||[1])[0];
  pages.forEach((el,j)=>{const pg=list[j],fa=el.querySelector('.ay');if(fa)lastS=+fa.dataset.s;el.querySelector('.phs').textContent='سورة '+sur(lastS)[1];
-  const left=(sv?sv[4]:last)-pg,where=sv?'لآخر سورة '+sv[1]:p.free?'لآخر الجزء':'بوِرد اليوم';
-  el.querySelector('.pf span').innerHTML=left>0?`باقي <b>${left===1?'صفحة وحدة':left===2?'صفحتين':ar(left)+(left<11?' صفحات':' صفحة')}</b> ${where}`:`<b>آخر صفحة</b> ${sv?'بسورة '+sv[1]:p.free?'بالجزء':'بوِرد اليوم'}`;
-  const nx=el.querySelector('.nx');const nxt=p.free&&frNext(p);nx.textContent=j<N-1?(p.free?'التالية ←':'قرأتها، التالية ←'):p.free?(nxt?nxt[1]+' ←':'إغلاق'):endTxt();nx.dataset.nx=j<N-1?1:p.free?(nxt?'more':'close'):'end';
-  el.querySelector('.pn').innerHTML=`<span>ص ${ar(pg)}</span><span class="pp"><i style="width:${(j+1)/N*100}%"></i></span><span>${ar(j+1)}/${ar(N)}</span>`});
+  const fsu=p.free?sur(lastS):null,left=(fsu?fsu[4]:sv?sv[4]:last)-pg,where=fsu?'لآخر سورة '+fsu[1]:sv?'لآخر سورة '+sv[1]:'بوِرد اليوم';
+  el.querySelector('.pf span').innerHTML=left>0?`باقي <b>${left===1?'صفحة وحدة':left===2?'صفحتين':ar(left)+(left<11?' صفحات':' صفحة')}</b> ${where}`:`<b>آخر صفحة</b> ${fsu?'بسورة '+fsu[1]:sv?'بسورة '+sv[1]:'بوِرد اليوم'}`;
+  const nx=el.querySelector('.nx');if(p.free){nx.textContent=pg>=604?'إغلاق':'التالية ←';nx.dataset.nx=pg>=604?'close':j<N-1?1:'more'}else{nx.textContent=j<N-1?'قرأتها، التالية ←':endTxt();nx.dataset.nx=j<N-1?1:'end'}
+  el.querySelector('.pn').innerHTML=p.free?`<span>ص ${ar(pg)}</span><span class="pp"><i style="width:${pg/604*100}%"></i></span><span>من ٦٠٤</span>`:`<span>ص ${ar(pg)}</span><span class="pp"><i style="width:${(j+1)/N*100}%"></i></span><span>${ar(j+1)}/${ar(N)}</span>`});
  rb.scrollLeft=0;const j=keepK?scrOf(keepK):0;if(j>0)go(j);
 }
 function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,500)},5000)}
@@ -919,7 +963,7 @@ function hint(t){const h=$('rhint');h.textContent=t;h.hidden=false;h.style.opaci
 function passed(){if(!R||!R.Q||R.p.free)return;const rb=$('rb'),j=scr(),f=rng(R.p)[0],U=units(R.p),d=dayDone(R.p);let n=0;
  [...rb.children].slice(0,j).forEach(el=>{const u0=(+el.dataset.pg-f)*2+(R.off||0);for(const u of[u0,u0+1])if(u<U&&!d.includes(u)){d.push(u);n++}});
  if(n){R.got+=n;lsave()}}
-let posT=null;$('rb').addEventListener('scroll',()=>{clearTimeout(posT);posT=setTimeout(()=>{if(!R||!R.Q)return;paintDone();if(R.p.free)saveFr();passed();st.pos={id:R.p.id,i:R.x.i,d:today(),a:firstA()};lsave()},250)},{passive:true});
+let posT=null;$('rb').addEventListener('scroll',()=>{clearTimeout(posT);posT=setTimeout(()=>{if(!R||!R.Q)return;paintDone();if(R.p.free){frShift();saveFr()}passed();st.pos={id:R.p.id,i:R.x.i,d:today(),a:firstA()};lsave()},250)},{passive:true});
 let rsT=null;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(R&&R.Q&&!$('rd').hidden){const a=firstA();build(a)}},200)});
 $('rc').onclick=()=>{aStop();closeAy();if(R&&R.p.free){saveFr();$('rd').hidden=true;R=null;if(view==='m')renderMus();return}if(R&&R.Q){passed();const p=R.p;if(R.got){
   if(pDone(p)){$('rd').hidden=true;R=null;save();render();st.tl=false;yay(p);ntClear();return}
@@ -929,7 +973,7 @@ $('rc').onclick=()=>{aStop();closeAy();if(R&&R.p.free){saveFr();$('rd').hidden=t
 /* the last page finishes the wird; in memorising it finishes this repetition, unless it is the last one */
 const endTxt=()=>{const p=R&&R.p;if(p&&HZ(p)){const i=Math.floor(R.off/hzN(p)),n=Math.floor(units(p)/hzN(p));if(i<n-1)return 'خلّصت المرة '+ar(i+1)+' ✓'}return 'خلّصت الوِرد ✓'};
 const atEnd=()=>!!R&&scr()>=$('rb').children.length-1;
-function paintDone(){if(!R)return;const b=$('rdone');b.hidden=!!R.p.free;b.textContent=atEnd()?endTxt():'وقّفت هون · كمّل بعدين';b.classList.toggle('stop',!atEnd())}
+function paintDone(){if(!R)return;if(R.p.free)frPaint();const b=$('rdone');b.hidden=!!R.p.free;b.textContent=atEnd()?endTxt():'وقّفت هون · كمّل بعدين';b.classList.toggle('stop',!atEnd())}
 $('rdone').onclick=()=>{if(!R)return;if(!atEnd()){$('rc').click();return}aStop();const p=R.p,r=R.r;$('rd').hidden=true;R=null;(st.re||(st.re={}))[p.id]={d:today(),t:nowMin()};mark(p,r,true)};
 const fz=d=>{const f=Math.min(44,Math.max(20,st.fs+d));if(f===st.fs)return;st.fs=f;lsave();if(R&&R.Q){const a=firstA();build(a)}};
 
@@ -980,13 +1024,17 @@ $('ayB').onclick=()=>{const k=AYK,L=BM(),i=L.findIndex(b=>b.k===k);
 function openBm(b){const[n]=b.k.split(':').map(Number);openFree('s',n,b.pg,b.k)}
 /* free reading: a surah (s) or a juz (j), opened at page pg; the last place is kept for «كمّل» */
 const jzR=n=>[JUZ[n-1],(JUZ[n]||605)-1];
-function openFree(fk,fn,pg,k){let pa,pb;if(fk==='j')[pa,pb]=jzR(fn);else{const su=sur(fn);if(!su)return;pa=su[3];pb=su[4]}
- openR({id:'_free',free:1,fk,fn,s:fk==='s'?fn:undefined,pa,pb},{i:0,a:0,b:(pb-pa+1)*2-1,pg:pg||pa,k})}
-const frNext=p=>p.fk==='j'?(p.fn<30?[['j',p.fn+1],'الجزء '+ar(p.fn+1)]:null):(p.fn<114?[['s',p.fn+1],'سورة '+sur(p.fn+1)[1]]:null);
+const FW=10,frWin=pg=>{const b=Math.min(604,Math.max(1,pg-FW)+2*FW);return[Math.max(1,b-2*FW),b]};
+function openFree(fk,fn,pg,k){let p0=pg;if(!p0){if(fk==='j')p0=jzR(fn)[0];else{const su=sur(fn);if(!su)return;p0=su[3]}}const[pa,pb]=frWin(p0);
+ openR({id:'_free',free:1,fk,fn,pa,pb},{i:0,a:0,b:(pb-pa+1)*2-1,pg:p0,k})}
+/* near either end of the pages laid out, lay out the ones around the current page instead */
+function frShift(force){if(!R||!R.p.free||!R.Q)return;const rb=$('rb'),j=scr(),N=rb.children.length,el=rb.children[j];if(!el)return;const pg=+el.dataset.pg;
+ if(!force&&!((j<=1&&R.p.pa>1)||(j>=N-2&&R.p.pb<604)))return;const[a,b]=frWin(pg);if(a===R.p.pa&&b===R.p.pb)return;R.p.pa=a;R.p.pb=b;R.r={a:0,b:(b-a+1)*2-1};R.x.b=R.r.b;build();go(pg-a)}
+function frPaint(){const el=$('rb').children[scr()];if(el)$('rt').textContent=el.querySelector('.phs').textContent+' · ص '+ar(+el.dataset.pg)}
 function saveFr(){if(!R||!R.p.free)return;const el=$('rb').children[scr()];if(!el)return;st.fr={k:R.p.fk,n:R.p.fn,pg:+el.dataset.pg};lsave()}
 let frK='s';
 function renderMus(){renderBm();
- const f=st.fr;$('frC').hidden=!f;if(f){const su=SUR.find(x=>x[3]<=f.pg&&x[4]>=f.pg);$('frC').innerHTML=`<span style="font-size:24px">📖</span><span><b>كمّل القراءة</b><small>صفحة ${ar(f.pg)} · ${f.k==='j'?'الجزء '+ar(f.n):'سورة '+((sur(f.n)||[])[1]||'')}</small></span><span>‹</span>`}
+ const f=st.fr;$('frC').hidden=!f;if(f){const su=SUR.find(x=>x[3]<=f.pg&&x[4]>=f.pg);$('frC').innerHTML=`<span style="font-size:24px">📖</span><span><b>كمّل القراءة</b><small>صفحة ${ar(f.pg)} · سورة ${su?su[1]:''} · الجزء ${ar(juz(f.pg))}</small></span><span>‹</span>`}
  seg($('frK'),[['s','السور'],['j','الأجزاء']],frK,v=>{frK=v;renderMus()});$('frQ').hidden=frK!=='s';
  const q=($('frQ').value||'').trim().replace(/[ًٌٍَُِّْٰ]/g,'').replace(/[أإآ]/g,'ا');
  $('frL').innerHTML=frK==='s'?SUR.filter(x=>!q||x[1].replace(/[أإآ]/g,'ا').includes(q)||String(x[0])===q).map(x=>`<button type="button" class="fri" data-fs="${x[0]}"><span class="n">${ar(x[0])}</span><b>${x[1]}</b><small>ص ${ar(x[3])} · ${x[4]===x[3]?'صفحة وحدة':cnt(x[4]-x[3]+1,PG)}</small></button>`).join('')||'<p class="hint">ما في سورة بهالاسم</p>'
@@ -1011,7 +1059,7 @@ const ayTxt=k=>'﴿'+((R.T||{})[k]||'')+'﴾ ['+ayRef(k).replace(' · الآية
 $('ayC').onclick=async()=>{try{await navigator.clipboard.writeText(ayTxt(AYK));toast('✓ نسخت الآية')}catch(e){toast('ما قدرت أنسخ')}};
 $('ayH').onclick=async()=>{try{if(navigator.share)await navigator.share({text:ayTxt(AYK)});else{await navigator.clipboard.writeText(ayTxt(AYK));toast('✓ نسخت الآية')}}catch(e){}};
 $('rb').onclick=e=>{if(LPdone){LPdone=false;return}
- const nx=e.target.closest('.nx');if(nx){e.stopPropagation();nx.blur();$('rd').scrollTop=0;if(nx.dataset.nx==='more'){const q=frNext(R.p);aStop();openFree(q[0][0],q[0][1])}else if(nx.dataset.nx==='close')$('rc').click();else if(nx.dataset.nx==='end')$('rdone').click();else{go(scr()+1,true);setTimeout(passed,450)}return}
+ const nx=e.target.closest('.nx');if(nx){e.stopPropagation();nx.blur();$('rd').scrollTop=0;if(nx.dataset.nx==='more'){frShift(true);go(scr()+1,true)}else if(nx.dataset.nx==='close')$('rc').click();else if(nx.dataset.nx==='end')$('rdone').click();else{go(scr()+1,true);setTimeout(passed,450)}return}
  const rd=$('rd');if(rd.classList.contains('bare')){rd.classList.remove('bare');return}
  const a=st.audio&&e.target.closest('.ay');
  if(!a){rd.classList.add('bare');return}
@@ -1053,7 +1101,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v27';
+const APPV='wird-v28';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
