@@ -59,7 +59,7 @@ h2{font-size:18px;margin:0}
 .wc .go,.wc .st.go2{color:var(--goldt)}
 .updBar{display:block;width:calc(100% - 36px);max-width:604px;margin:12px auto 0;min-height:44px;background:var(--gold);color:#1b1505;font-size:15px}
 .ver{text-align:center;margin:20px 0 8px;color:var(--mute);font-size:13px}
-.sh2{font-size:17px;margin:22px 0 10px}.sh3{font-size:15px;margin:16px 0 8px}
+.sh2{font-size:17px;margin:22px 0 10px}.wc.gone{opacity:.7}.wc.gone em{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}.sh3{font-size:15px;margin:16px 0 8px}
 .frc{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--deep);color:#fff;border-radius:18px;padding:14px 16px;min-height:64px}
 .frc b{display:block;font-size:16px;color:var(--gold)}.frc small{display:block;font-size:13px;color:#a9bcb8;margin-top:2px}.frc span:last-child{margin-inline-start:auto;font-size:22px;color:var(--gold)}
 .frp{display:flex;align-items:center;gap:8px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 8px}
@@ -628,11 +628,14 @@ const rpt=p=>DR(p)?(dayN(p)>=DAYS(p)?'خلصت':'يوم '+ar(Math.max(0,dayN(p))
 /* history: what was read on a day, and whether a wird was due that day */
 const born=p=>{const t=+String(p.id).slice(1),d=t>1e12?new Date(t):new Date(2000,0,1);d.setHours(0,0,0,0);return d};
 const due=(p,d)=>DR(p)?(n=>n>=0&&n<DAYS(p))(dayN(p,d)):p.rep==='once'?dk(d)===p.date:d>=born(p)&&(p.rep==='daily'||d.getDay()===+p.wd);
+/* every wird that has a record, deleted ones too; a deleted one is not due after the day it went */
+const allP=()=>st.plans.concat(st.gone||[]);
+const dueS=(p,d)=>due(p,d)&&(!p.gone||dk(d)<p.gone||got(p,d)>=units(p,d));
 const got=(p,d)=>Math.min(units(p,d),((st.prog[p.id]||{})[dk(d)]||[]).length);
 const day0=(n=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d};
 const pgs=u=>{const v=u/2;return v%1?(v<1?'نص':ar(Math.floor(v))+'٫٥'):ar(v)};
 const pgW=u=>{const v=u/2;return !u?'ولا صفحة':v%1?(v<1?'نص صفحة':pgs(u)+' صفحة'):cnt(v,PG)};
-function readStreak(){let n=0,d=day0();const any=d=>st.plans.some(p=>got(p,d));if(!any(d))d.setDate(d.getDate()-1);while(any(d)&&n<3650){n++;d.setDate(d.getDate()-1)}return n}
+function readStreak(){let n=0,d=day0();const any=d=>allP().some(p=>got(p,d));if(!any(d))d.setDate(d.getDate()-1);while(any(d)&&n<3650){n++;d.setDate(d.getDate()-1)}return n}
 function best(p){let b=0,c=0;for(let d=new Date(born(p));d<=day0();d.setDate(d.getDate()+1)){if(!due(p,d))continue;if(got(p,d)>=units(p)){c++;b=Math.max(b,c)}else if(dk(d)!==today())c=0}return b}
 /* the last 7 days; for a weekly wird the last 7 times it was due */
 function week(p){let h='';const wkl=p.rep==='weekly',t0=day0(),back0=wkl?(t0.getDay()-+p.wd+7)%7:0;for(let k=6;k>=0;k--){const d=day0(wkl?back0+k*7:k),u=units(p,d),g=got(p,d),isT=dk(d)===today();
@@ -692,18 +695,18 @@ function renderTl(p){
 function renderStats(){
  seg($('sPer'),[['d','اليوم'],['w','الأسبوع'],['m','الشهر']],per,v=>{per=v;render()});
  const N=per==='d'?1:per==='w'?7:day0().getDate(),D=[...Array(N)].map((_,i)=>day0(N-1-i));
- let pages=0,full=0,dueN=0,active=0;const tot=d=>st.plans.reduce((a,p)=>a+got(p,d),0);
- for(const d of D){const t=tot(d);pages+=t;if(t)active++;for(const p of st.plans)if(due(p,d)){dueN++;if(got(p,d)>=units(p))full++}}
+ let pages=0,full=0,dueN=0,active=0;const tot=d=>allP().reduce((a,p)=>a+got(p,d),0);
+ for(const d of D){const t=tot(d);pages+=t;if(t)active++;for(const p of allP())if(dueS(p,d)){dueN++;if(got(p,d)>=units(p))full++}}
  let h=`<div class="blk" style="margin-top:14px"><div class="tiles">
   <div class="tile"><b>${pgs(pages)}</b><span>صفحة قرأتها</span></div><div class="tile"><b>${ar(full)}<small style="font-size:15px;color:var(--mute)"> من ${ar(dueN)}</small></b><span>وِرد كمّلته</span></div>
   ${per!=='d'?`<div class="tile"><b>${ar(active)}<small style="font-size:15px;color:var(--mute)"> من ${ar(N)}</small></b><span>يوم قرأت فيه</span></div>`:''}<div class="tile"><b>${ar(readStreak())}</b><span>يوم ورا بعض</span></div></div></div>`;
  if(per==='w'){const v=D.map(tot),mx=Math.max(1,...v);
   h+=`<div class="blk"><h3>صفحات كل يوم</h3><div class="bars">${D.map((d,i)=>{const isT=i===6,lab=v[i]&&(isT||v[i]===mx);return `<button type="button" class="${isT?'td':''}" data-cap="${esc(d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+': '+(v[i]?'قرأت '+pgW(v[i]):'ما قرأت'))}" data-cid="sCap"><em>${lab?pgs(v[i]):''}</em><i class="${v[i]?'':'z'}" style="height:${v[i]/mx*100}%"></i><small>${isT?'اليوم':WS[d.getDay()]}</small></button>`}).join('')}</div><div class="cap" id="sCap">اضغط على يوم لتشوف شو قرأت فيه</div></div>`}
- if(per==='m'){const mx=Math.max(1,...D.map(tot));h+=`<div class="blk"><h3>كل يوم بالشهر</h3>${month(d=>{const t=tot(d),dd=st.plans.filter(p=>due(p,d)),c=dd.filter(p=>got(p,d)>=units(p)).length;return[t?Math.max(1,Math.ceil(t/mx*4)):dd.length?0:-1,(t?'قرأت '+pgW(t):'ما قرأت')+(dd.length?' · كمّلت '+ar(c)+' من '+ar(dd.length):'')]},'sCap')}</div>`}
- const P=st.plans.filter(p=>D.some(d=>due(p,d)||got(p,d)));
- h+=`<div class="blk"><h3>${per==='d'?'شو قرأت اليوم وشو لأ':'كل وِرد'}</h3><div class="wl">${P.length?P.map(p=>{const dd=D.filter(d=>due(p,d)),c=dd.filter(d=>got(p,d)>=units(p)).length,g=D.reduce((a,d)=>a+got(p,d),0),r=dd.length?Math.round(c/dd.length*100):0;
+ if(per==='m'){const mx=Math.max(1,...D.map(tot));h+=`<div class="blk"><h3>كل يوم بالشهر</h3>${month(d=>{const t=tot(d),dd=allP().filter(p=>dueS(p,d)),c=dd.filter(p=>got(p,d)>=units(p)).length;return[t?Math.max(1,Math.ceil(t/mx*4)):dd.length?0:-1,(t?'قرأت '+pgW(t):'ما قرأت')+(dd.length?' · كمّلت '+ar(c)+' من '+ar(dd.length):'')]},'sCap')}</div>`}
+ const P=allP().filter(p=>D.some(d=>dueS(p,d)||got(p,d)));
+ h+=`<div class="blk"><h3>${per==='d'?'شو قرأت اليوم وشو لأ':'كل وِرد'}</h3><div class="wl">${P.length?P.map(p=>{const dd=D.filter(d=>dueS(p,d)),c=dd.filter(d=>got(p,d)>=units(p)).length,g=D.reduce((a,d)=>a+got(p,d),0),r=dd.length?Math.round(c/dd.length*100):0;
   const stt=per==='d'?(c?'<span class="st ok">✓ خلص</span>':g?`<span class="st go2">${ar(Math.round(g/units(p)*100))}٪</span>`:'<span class="st">لسا</span>'):`<span class="st${r>=100?' ok':r?' go2':''}">${ar(c)}/${ar(dd.length)}</span>`;
-  return `<button type="button" class="wc" data-w="${p.id}"><span class="x"><b>${esc(p.name)}</b><small>قرأت ${pgW(g)}${per!=='d'&&dd.length?' · كمّلته '+ar(c)+' من '+ar(dd.length):''}</small><span class="bar"><i style="width:${per==='d'?Math.round(g/units(p)*100):r}%"></i></span></span>${stt}</button>`}).join(''):'<p style="color:var(--mute)">ما في وِرد بهالفترة.</p>'}</div></div>`;
+  const tg=p.gone?'div':'button';return `<${tg} ${p.gone?'class="wc gone"':`type="button" class="wc" data-w="${p.id}"`}><span class="x"><b>${esc(p.name)}${p.gone?' <em>· انحذف</em>':''}</b><small>قرأت ${pgW(g)}${per!=='d'&&dd.length?' · كمّلته '+ar(c)+' من '+ar(dd.length):''}</small><span class="bar"><i style="width:${per==='d'?Math.round(g/units(p)*100):r}%"></i></span></span>${stt}</${tg}>`}).join(''):'<p style="color:var(--mute)">ما في وِرد بهالفترة.</p>'}</div></div>`;
  $('sBody').innerHTML=h;
 }
 function renderPlans(){
@@ -800,7 +803,7 @@ const ntOn=()=>!!PUSH&&!!st.push&&pushOK()&&Notification.permission==='granted';
 function weekRem(){if(st.wk===false||!st.plans.length)return null;
  const at=new Date();at.setHours(21,0,0,0);at.setDate(at.getDate()+((5-at.getDay()+7)%7));if(at.getTime()<Date.now()-60000)at.setDate(at.getDate()+7);
  /* the 7 days ending that Friday; what is read later will sync again and update this */
- let u=0,days=0;for(let k=0;k<7;k++){const d=new Date(at);d.setHours(0,0,0,0);d.setDate(d.getDate()-k);if(d>day0())continue;const g=st.plans.reduce((a,p)=>a+got(p,d),0);u+=g;if(g)days++}
+ let u=0,days=0;for(let k=0;k<7;k++){const d=new Date(at);d.setHours(0,0,0,0);d.setDate(d.getDate()-k);if(d>day0())continue;const g=allP().reduce((a,p)=>a+got(p,d),0);u+=g;if(g)days++}
  const body=u?'قرأت '+pgW(u)+' هالأسبوع، '+(days===7?'كل يوم':days===1?'بيوم واحد من ٧':'بـ '+cnt(days,DY)+' من ٧')+'. تقبّل الله منك 🌙':'ما قرأت هالأسبوع. الأسبوع الجاي فرصة جديدة، ولو صفحة وحدة 🌙';
  return{min:at.getUTCHours()*60+at.getUTCMinutes(),day:at.toISOString().slice(0,10),skip:null,title:'وِرد · ملخص أسبوعك',body,tag:'week'}}
 function rems(){
@@ -907,7 +910,7 @@ function build(keepK){
  pages.forEach((el,j)=>{const pg=list[j],fa=el.querySelector('.ay');if(fa)lastS=+fa.dataset.s;el.querySelector('.phs').textContent='سورة '+sur(lastS)[1];
   const left=(sv?sv[4]:last)-pg,where=sv?'لآخر سورة '+sv[1]:p.free?'لآخر الجزء':'بوِرد اليوم';
   el.querySelector('.pf span').innerHTML=left>0?`باقي <b>${left===1?'صفحة وحدة':left===2?'صفحتين':ar(left)+(left<11?' صفحات':' صفحة')}</b> ${where}`:`<b>آخر صفحة</b> ${sv?'بسورة '+sv[1]:p.free?'بالجزء':'بوِرد اليوم'}`;
-  const nx=el.querySelector('.nx');const nxt=p.free&&frNext(p);nx.textContent=j<N-1?(p.free?'التالية ←':'قرأتها، التالية ←'):p.free?(nxt?nxt[1]+' ←':'إغلاق'):'خلّصت الوِرد ✓';nx.dataset.nx=j<N-1?1:p.free?(nxt?'more':'close'):'end';
+  const nx=el.querySelector('.nx');const nxt=p.free&&frNext(p);nx.textContent=j<N-1?(p.free?'التالية ←':'قرأتها، التالية ←'):p.free?(nxt?nxt[1]+' ←':'إغلاق'):endTxt();nx.dataset.nx=j<N-1?1:p.free?(nxt?'more':'close'):'end';
   el.querySelector('.pn').innerHTML=`<span>ص ${ar(pg)}</span><span class="pp"><i style="width:${(j+1)/N*100}%"></i></span><span>${ar(j+1)}/${ar(N)}</span>`});
  rb.scrollLeft=0;const j=keepK?scrOf(keepK):0;if(j>0)go(j);
 }
@@ -923,8 +926,10 @@ $('rc').onclick=()=>{aStop();closeAy();if(R&&R.p.free){saveFr();$('rd').hidden=t
   (st.re||(st.re={}))[p.id]={d:today(),t:nowMin()};save();render();ntClear();
   const n=sessions(p).find(y=>!sDone(y,dayDone(p)));$('rd').hidden=true;R=null;if(n)toast('انحفظ وين وصلت. الباقي ('+pgW(units(p)-dayDone(p).length)+') رتّبناه على جلسات، أولها '+fmt(n.t));return}}
  $('rd').hidden=true;R=null};
+/* the last page finishes the wird; in memorising it finishes this repetition, unless it is the last one */
+const endTxt=()=>{const p=R&&R.p;if(p&&HZ(p)){const i=Math.floor(R.off/hzN(p)),n=Math.floor(units(p)/hzN(p));if(i<n-1)return 'خلّصت المرة '+ar(i+1)+' ✓'}return 'خلّصت الوِرد ✓'};
 const atEnd=()=>!!R&&scr()>=$('rb').children.length-1;
-function paintDone(){if(!R)return;const b=$('rdone');b.hidden=!!R.p.free;b.textContent=atEnd()?'خلّصت الوِرد ✓':'وقّفت هون · كمّل بعدين';b.classList.toggle('stop',!atEnd())}
+function paintDone(){if(!R)return;const b=$('rdone');b.hidden=!!R.p.free;b.textContent=atEnd()?endTxt():'وقّفت هون · كمّل بعدين';b.classList.toggle('stop',!atEnd())}
 $('rdone').onclick=()=>{if(!R)return;if(!atEnd()){$('rc').click();return}aStop();const p=R.p,r=R.r;$('rd').hidden=true;R=null;(st.re||(st.re={}))[p.id]={d:today(),t:nowMin()};mark(p,r,true)};
 const fz=d=>{const f=Math.min(44,Math.max(20,st.fs+d));if(f===st.fs)return;st.fs=f;lsave();if(R&&R.Q){const a=firstA();build(a)}};
 
@@ -1030,7 +1035,7 @@ document.addEventListener('click',e=>{
  else if(t.dataset.cal)openCal();
  else if(t.dataset.nt){const g=st.plans.find(x=>x.id===t.dataset.nt);if(g){g.noti=g.noti===false;if(g.noti)delete g.noti;else g.noti=false;save();render();if(g.noti!==false&&!ntOn())openCal()}}
  else if(t.dataset.sg)openEd(null,SG[+t.dataset.sg]);
- else if(t.dataset.del){if(t.dataset.sure){const g=st.plans.find(x=>x.id===t.dataset.del);st.plans=st.plans.filter(x=>x.id!==t.dataset.del);delete st.prog[t.dataset.del];if(view==='w')view=back||'p';save();render()}else{t.dataset.sure=1;t.textContent='تأكيد الحذف'}}
+ else if(t.dataset.del){if(t.dataset.sure){const g=st.plans.find(x=>x.id===t.dataset.del);st.plans=st.plans.filter(x=>x.id!==t.dataset.del);if(g&&Object.values(st.prog[g.id]||{}).some(v=>v.length)){g.gone=today();(st.gone||(st.gone=[])).push(g)}else delete st.prog[t.dataset.del];if(st.re)delete st.re[t.dataset.del];if(view==='w')view=back||'p';save();render()}else{t.dataset.sure=1;t.textContent='تأكيد الحذف'}}
  else if(t.dataset.i&&p){const x=sessions(p)[+t.dataset.i];mark(p,x,!sDone(x,dayDone(p)))}
  else if(t.dataset.o&&p)openR(p,sessions(p)[+t.dataset.o]);
 });
@@ -1048,7 +1053,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v26';
+const APPV='wird-v27';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
