@@ -405,6 +405,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
   <div id="grV">
    <div class="ayh"><b id="grT"></b><button type="button" id="grR" aria-label="حدّث">↻</button></div>
    <p class="hint" id="grP" style="margin-top:4px"></p>
+   <div id="grWhoR" hidden style="margin-top:10px"><label class="lb" for="grWho">اسمك (بيبين للباقيين لما تاخد جزء)</label><input id="grWho" class="frs" maxlength="30"></div>
    <div class="gjs" id="grJ"></div>
    <div class="grA" id="grA" hidden></div>
    <button class="pri" type="button" id="grSh" style="width:100%;margin-top:14px">↗ ابعت اللينك للعيلة</button>
@@ -429,7 +430,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
   <div class="grab"></div>
   <h2 id="wipeT">تمسح كل إشي؟</h2>
   <p style="margin:0 0 10px">بيرجع وِرد متل أول مرة فتحته. رح ينمسح:</p>
-  <ul class="wpl"><li>كل وِرداتك وجلساتها</li><li>سجلّك كله: الصفحات والأيام والسلسلة بـ«إنجازي»</li><li>علاماتك 🔖 ووين وصلت بالمصحف</li><li>إعداداتك، والتنبيهات على هالتلفون</li></ul>
+  <ul class="wpl"><li>كل وِرداتك وجلساتها</li><li>سجلّك كله: الصفحات والأيام والسلسلة بـ«إنجازي»</li><li>علاماتك 🔖 ووين وصلت بالمصحف</li><li>إعداداتك، والتنبيهات على هالتلفون، والصوت اللي نزّلته</li><li>الختمات الجماعية بتطلع منها، والأجزاء اللي لسا ما خلّصتها بترجع متاحة</li></ul>
   <div class="tip" style="color:var(--warn)"><b>ما في رجعة</b> إلا إذا عندك نسخة احتياطية. احفظ نسخة أول إذا ممكن تحتاجها.</div>
   <button class="sec" type="button" id="wipeB" style="width:100%;margin-top:14px">⬇️ احفظ نسخة احتياطية أول</button>
   <button class="pri" type="button" id="wipeGo" style="width:100%;margin-top:10px;background:var(--warn);color:#fff">امسح كل إشي</button>
@@ -703,6 +704,8 @@ $('wipeB').onclick=()=>$('gExp').click();
 $('wipeGo').onclick=async()=>{const b=$('wipeGo');b.disabled=true;b.textContent='جاري المسح…';
  const T=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
  try{if(st.push||localStorage.getItem(DEVK))await T(api('/off',{id:devId()}),4000)}catch(e){}
+ try{if(localStorage.getItem(DEVK))await T(Promise.all((st.grps||[]).flatMap(g=>(g.my||[]).filter(x=>!x[1]).map(x=>gAPI('drop',{id:g.id,j:x[0]}).catch(()=>{})))),4000)}catch(e){}
+ try{await T(caches.delete('wird-audio'),2000)}catch(e){}
  try{if(navigator.serviceWorker){const r=await T(navigator.serviceWorker.getRegistration(),2000);if(r){const s2=await T(r.pushManager.getSubscription(),2000);if(s2)await T(s2.unsubscribe(),2000);(await T(r.getNotifications(),2000)||[]).forEach(n=>n.close())}}}catch(e){}
  clearTimeout(ntT);try{localStorage.clear()}catch(e){}st=null;
  location.replace(location.pathname)};
@@ -853,7 +856,7 @@ function grSave(v){const L=st.grps||(st.grps=[]),o={id:v.id,name:v.name,n:v.juz.
 /* once every juz is taken, a khatma stays only with the people who have a juz in it, and with whoever made it */
 const grVis=g=>!(g.t>=30&&!(g.my||[]).length&&!g.own);
 async function grSync(force){const L=(st.grps||[]).slice(0,10);if(!L.length||!navigator.onLine)return;const now=Date.now();if(!force&&now-(grSync.t||0)<20000)return;grSync.t=now;
- for(const g of L){if(GB)return;try{const v=await gAPI('get',{id:g.id});if(v&&!v.error){if(G&&G.id===v.id&&!$('grS').hidden){G=v;paintGr()}grSave(v)}}catch(e){return}}}
+ for(const g of L){if(GB)return;try{const v=await gAPI('get',{id:g.id});if(v&&!v.error){if(G&&G.id===v.id&&!$('grS').hidden){G=v;paintGr()}grSave(v)}else if(v&&v.error==='not found'){st.grps=(st.grps||[]).filter(x=>x.id!==g.id);lsave();renderGr();renderCards()}}catch(e){return}}}
 setInterval(async()=>{if($('grS').hidden||!G||document.hidden||GB)return;const id=G.id;try{const v=await gAPI('get',{id});if(!v||v.error||GB||!G||G.id!==id||$('grS').hidden)return;const ch=JSON.stringify(v.juz)!==JSON.stringify(G.juz);G=v;if(ch){grSave(v);paintGr()}}catch(e){}},6000);
 function renderGr(){const L=(st.grps||[]).filter(grVis);$('grL').innerHTML=L.map(g=>`<button type="button" class="wc" data-g="${g.id}"><span class="x"><b>${esc(g.name)}</b><small>خلص ${ar(g.n||0)} من ٣٠ جزء${(g.my||[]).length?' · جزءك '+g.my.map(x=>ar(x[0])).join('، '):g.t>=30?'':' · '+ar(30-(g.t||0))+' متاح'}</small><span class="bar"><i style="width:${(g.n||0)/30*100}%"></i></span></span><span class="go">افتح</span></button>`).join('')}
 function grShow(m){$('grC').hidden=m!=='c';$('grV').hidden=m!=='v';$('grS').hidden=false}
@@ -866,10 +869,10 @@ function paintGr(){const v=G;if(!v)return;const dn=v.juz.filter(x=>x.done).lengt
  $('grJ').innerHTML=Array.from({length:30},(_,i)=>{const j=i+1,x=v.juz.find(y=>y.j===j),c=!x?'':x.done?' dn':x.me?' me':' tk';return `<button type="button" class="gj${c}${GJ===j?' sel':''}" data-j="${j}" aria-label="الجزء ${ar(j)}"><b>${ar(j)}</b><small>${x?(x.me?'إلك':esc(x.who)):'متاح'}</small>${x&&x.done?'<i>✓</i>':''}</button>`}).join('');
  const m=GJ&&v.juz.find(y=>y.j===GJ&&y.me);$('grA').hidden=!m;
  if(m)$('grA').innerHTML=`<b>الجزء ${ar(GJ)}${m.done?' · خلّصته ✓':''}</b><div class="r"><button type="button" data-ga="read">📖 اقرأه</button><button type="button" data-ga="done">${m.done?'↩︎ مش مخلّص':'✓ خلّصته'}</button><button type="button" data-ga="drop">اتركه</button></div>`;
- $('grRs').hidden=!(v.owner&&dn===30)}
+ $('grRs').hidden=!(v.owner&&dn===30);$('grWhoR').hidden=!!st.gname||tk===30}
 $('grJ').onclick=async e=>{const b=e.target.closest('[data-j]');if(!b||!G)return;const j=+b.dataset.j,x=G.juz.find(y=>y.j===j);
  if(x&&x.me){GJ=GJ===j?0:j;paintGr();return}if(x){toast('الجزء '+ar(j)+' مع '+x.who+(x.done?' · خلّصه ✓':''));return}
- let who=st.gname;if(!who){who=(prompt('شو اسمك؟ (بيبين للباقيين بالختمة)')||'').trim().slice(0,30);if(!who)return;st.gname=who;lsave()}
+ let who=st.gname;if(!who){who=$('grWho').value.trim().slice(0,30);if(!who){toast('اكتب اسمك فوق أول');$('grWho').focus();return}st.gname=who;lsave()}
  try{const v=await gAPI('take',{id:G.id,j,who});if(v&&!v.error){G=v;grSave(v);const y=v.juz.find(z=>z.j===j);if(y&&y.me){GJ=j;toast('✓ الجزء '+ar(j)+' إلك. الله يعينك')}else toast('سبقك حدا عليه')}paintGr()}catch(err){toast('بدها إنترنت')}};
 $('grA').onclick=async e=>{const b=e.target.closest('[data-ga]');if(!b||!G||!GJ)return;const a=b.dataset.ga,x=G.juz.find(y=>y.j===GJ&&y.me);if(!x)return;
  if(a==='read'){$('grS').hidden=true;openFree('j',GJ);return}
@@ -880,12 +883,13 @@ $('grSh').onclick=async()=>{if(!G)return;const url=GURL(G.id),text='شاركني
  try{await navigator.clipboard.writeText(text+'\n'+url);toast('✓ انسخ اللينك، ابعته للعيلة')}catch(e){prompt('انسخ اللينك:',url)}};
 $('grR').onclick=()=>{if(G)openGr(G.id)};
 $('grX').onclick=()=>{$('grS').hidden=true};
-$('grLv').onclick=()=>{if(!G||!confirm('تطلع من «'+G.name+'»؟ بتختفي من عندك، والأجزاء اللي أخدتها بتضل باسمك.'))return;st.grps=(st.grps||[]).filter(x=>x.id!==G.id);lsave();renderGr();renderCards();$('grS').hidden=true};
+$('grLv').onclick=async()=>{if(!G||!confirm('تطلع من «'+G.name+'»؟ بتختفي من عندك. الأجزاء اللي خلّصتها بتضل محسوبة، واللي لسا ما خلّصتها بترجع متاحة لغيرك.'))return;
+ const mine=G.juz.filter(x=>x.me&&!x.done);if(mine.length){try{await Promise.all(mine.map(x=>gAPI('drop',{id:G.id,j:x.j})))}catch(e){toast('بدها إنترنت');return}}st.grps=(st.grps||[]).filter(x=>x.id!==G.id);lsave();renderGr();renderCards();$('grS').hidden=true};
 $('grRs').onclick=async()=>{if(!G||!confirm('تبلّشوا ختمة جديدة بنفس المجموعة؟ كل الأجزاء بترجع متاحة.'))return;try{const v=await gAPI('reset',{id:G.id});if(v&&!v.error){G=v;grSave(v);GJ=0;paintGr()}}catch(e){toast('بدها إنترنت')}};
 $('grNew').onclick=()=>{$('grMe').value=st.gname||'';grShow('c')};
 $('grMk').onclick=async()=>{const nm=$('grNm').value.trim(),me=$('grMe').value.trim();if(!nm){toast('اكتب اسم للختمة');return}if(!me){toast('اكتب اسمك');$('grMe').focus();return}
  st.gname=me.slice(0,30);lsave();$('grMk').disabled=true;try{const v=await gAPI('new',{name:nm});if(!v||v.error){toast(v&&v.error==='too many'?'عندك ختمات كتير':'ما زبطت، جرّب كمان مرة');return}G=v;grSave(v);grShow('v');paintGr();$('grSh').click()}catch(e){toast('بدها إنترنت')}finally{$('grMk').disabled=false}};
-$('grJoin').onclick=()=>{const t=(prompt('الصق لينك الختمة الجماعية')||'').trim(),id=(t.match(/[?&]g=([a-z0-9]{10})/)||t.match(/^([a-z0-9]{10})$/)||[])[1];if(t&&!id){toast('هاللينك مش لختمة جماعية');return}if(id)openGr(id)};
+$('grJoin').onclick=()=>{let t='';try{t=(prompt('الصق لينك الختمة الجماعية')||'').trim()}catch(e){toast('افتح لينك الختمة نفسه');return}const _=0,id=(t.match(/[?&]g=([a-z0-9]{10})/)||t.match(/^([a-z0-9]{10})$/)||[])[1];if(t&&!id){toast('هاللينك مش لختمة جماعية');return}if(id)openGr(id)};
 $('grL').onclick=e=>{const b=e.target.closest('[data-g]');if(b)openGr(b.dataset.g)};
 function renderPlans(){renderGr();
  $('plans').innerHTML=st.plans.length?st.plans.map(p=>{const s=DR(p)||sur(p.s);
@@ -1165,7 +1169,7 @@ au.onplay=au.onpause=aBtn;
 const nextI=()=>{const n=AI+1;if(!st.lpg||AI<0||!AQ[AI])return n;const pg=AQ[AI].closest('.page');if(AQ[n]&&AQ[n].closest('.page')===pg)return n;const f=AQ.findIndex(y=>y.closest('.page')===pg);return f<0?n:f};
 au.onended=()=>{if(++AR<(st.rep||1)){au.currentTime=0;au.play().catch(()=>{});return}aPlay(nextI())};
 au.onerror=()=>{if(AI<0)return;$('am').textContent=navigator.onLine?'ما قدرت أشغّل الصوت، جرّب كمان مرة أو قارئ تاني':'الصوت بدّه إنترنت';$('am').hidden=false;AI=-1;aMark()};
-$('play').onclick=()=>{if(AI>=0){au.paused?au.play().catch(()=>{}):au.pause();return}AQ=queue();aPlay(0)};
+$('play').onclick=()=>{if(AI>=0){au.paused?au.play().catch(()=>{}):au.pause();return}AQ=queue();const P=$('rb').children[scr()],k=P&&P.querySelector('.ay')?.dataset.k,i=k?AQ.findIndex(y=>y.dataset.k===k):0;aPlay(i>0?i:0)};
 /* tap the page: bare -> show the bars; bars shown -> with listening on, a tap on an ayah plays it, anywhere else hides the bars again */
 let LP=null,LPdone=false;
 $('rb').addEventListener('pointerdown',e=>{const a=e.target.closest('.ay');if(!a||e.target.closest('.nx'))return;LPdone=false;const x0=e.clientX,y0=e.clientY;
@@ -1281,14 +1285,14 @@ $('ed').onclick=e=>{if(e.target===$('ed'))$('ed').hidden=true};$('cal').onclick=
 
 fetch('data/surahs.json').then(r=>r.json()).then(j=>{setSur(j);render();ntSync();ntClear()}).catch(()=>render());
 /* first run */
-if(!st.ob){if(st.plans.length){st.ob=1;lsave()}else openOb()}
+if(!st.ob&&!/[?&]g=/.test(location.search)){if(st.plans.length){st.ob=1;lsave()}else openOb()}
 render();setInterval(render,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|workers\.dev)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v33';
+const APPV='wird-v34';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 {const g=(location.search.match(/[?&]g=([a-z0-9]{10})/)||[])[1];if(g){history.replaceState(null,'',location.pathname);setTimeout(()=>{view='p';render();openGr(g)},500)}}
