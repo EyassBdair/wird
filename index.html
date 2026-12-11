@@ -364,7 +364,7 @@ $('edOk').onclick=()=>{
 
 /* ---------- notifications: Web Push from our small server (wird-push on Cloudflare).
    The server gets only a random device id, this phone's push address, and each session's time + title. ---------- */
-const PUSH='',VAPID='BNzc-OBExPcZDaXSJiJISRo-5GUvYCwowCOGO_TUiuIy2C6Iu-zxdYgvloqK8RcIJNxFGbib-f_WLjPBT7At56M';
+const PUSH='https://wird-push.wird-push.workers.dev',VAPID='BNzc-OBExPcZDaXSJiJISRo-5GUvYCwowCOGO_TUiuIy2C6Iu-zxdYgvloqK8RcIJNxFGbib-f_WLjPBT7At56M';
 const DEVK='wird-dev';
 const devId=()=>{let d=localStorage.getItem(DEVK);if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));localStorage.setItem(DEVK,d)}return d};
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -510,7 +510,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v11';
+const APPV='wird-v12';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
