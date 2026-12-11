@@ -141,6 +141,16 @@ h2{font-size:18px;margin:0}
 <nav class="tabs"><button type="button" id="tT" aria-pressed="true">اليوم</button><button type="button" id="tP" aria-pressed="false">خططي</button></nav>
 
 <style>
+@keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.4}}@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}}@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-120px);opacity:0}}
+button{transition:transform .12s,opacity .12s}button:active:not(:disabled){transform:scale(.97)}
+#arc{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.sheet:not([hidden]){animation:fd .2s}.sheet:not([hidden])>div{animation:up .3s cubic-bezier(.2,.8,.2,1)}
+#rd:not([hidden]){animation:fd .18s}#vToday:not([hidden]),#vPlans:not([hidden]){animation:fd .22s}
+#yay{position:fixed;inset:0;z-index:12;background:rgba(5,15,18,.72);display:grid;place-items:center;padding:24px;animation:fd .25s}
+#yay>div{position:relative;background:var(--deep);color:#fff;border-radius:28px;padding:34px 26px 22px;text-align:center;width:100%;max-width:340px;animation:pop .45s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#yay .yi{font-size:54px;line-height:1}#yay b{display:block;font-size:28px;color:var(--gold);margin:12px 0 4px}#yay p{margin:0;color:#dfe8e5;font-size:17px}
+#yay small{display:block;margin-top:10px;color:#a9bcb8;font-size:15px}#yay button{margin-top:20px;width:100%;background:var(--gold);color:#1b1505;font-size:17px}
+#yay>div>*:not(i){position:relative;z-index:1}#yay i{position:absolute;bottom:70px;z-index:0;font-style:normal;font-size:18px;animation:rise 2.4s ease-out forwards;pointer-events:none}
 .sheet{position:fixed;inset:0;z-index:8;background:rgba(5,15,18,.55);display:flex;align-items:flex-end}
 .sheet>div{background:var(--bg);width:100%;max-width:640px;margin:0 auto;border-radius:24px 24px 0 0;max-height:92vh;overflow-y:auto;padding:8px 18px calc(18px + env(safe-area-inset-bottom))}
 .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 14px}
@@ -230,6 +240,7 @@ h2{font-size:18px;margin:0}
 .au button.rp[aria-pressed=true]{background:var(--deep);color:var(--gold);border-color:var(--deep)}
 .am{font-size:13px;color:var(--warn);margin:-4px 0 8px}
 </style>
+<div id="yay" hidden role="dialog" aria-label="أتممت وِرد اليوم"><div><div class="yi">🌙</div><b>ما شاء الله</b><p id="yayP">أتممت وِرد اليوم</p><small id="yayS"></small><button type="button" id="yayX">الحمد لله</button></div></div>
 <div id="rd" hidden role="dialog" aria-label="القراءة">
  <div class="rh"><b id="rt"></b><button type="button" id="aud" aria-label="الاستماع" aria-pressed="false">🎧</button><button type="button" id="fm" aria-label="تصغير الخط">أ−</button><button type="button" id="fp" aria-label="تكبير الخط">أ+</button><button type="button" id="rc">إغلاق</button></div>
  <div id="rb"></div>
@@ -280,12 +291,16 @@ function label(p,x){
  return['صفحة '+ar(pa)+'–'+ar(pb),cnt(pb-pa+1,PG)];
 }
 const cnt=(n,w)=>n===1?w[0]:n===2?w[1]:ar(n)+' '+(n<=10?w[2]:w[0]);
-const PG=['صفحة','صفحتين','صفحات'],MN=['دقيقة','دقيقتين','دقائق'],JS=['جلسة','جلستين','جلسات'];
+const DY=['يوم','يومين','أيام'],PG=['صفحة','صفحتين','صفحات'],MN=['دقيقة','دقيقتين','دقائق'],JS=['جلسة','جلستين','جلسات'];
 const today=()=>dk(new Date());
 const isToday=p=>p.rep==='daily'||p.date===today();
 const dayDone=p=>{const P=st.prog[p.id]||(st.prog[p.id]={});return P[today()]||(P[today()]=[])};
 const sDone=(x,d)=>{for(let j=x.a;j<=x.b;j++)if(!d.includes(j))return false;return true};
-function mark(p,x,v){const d=dayDone(p);for(let j=x.a;j<=x.b;j++){const k=d.indexOf(j);if(v&&k<0)d.push(j);if(!v&&k>=0)d.splice(k,1)}save();render()}
+function mark(p,x,v){const d=dayDone(p),was=d.length>=units(p);if(v&&navigator.vibrate)navigator.vibrate(12);for(let j=x.a;j<=x.b;j++){const k=d.indexOf(j);if(v&&k<0)d.push(j);if(!v&&k>=0)d.splice(k,1)}save();render();if(v&&!was&&d.length>=units(p))yay(p)}
+function yay(p){const n=streak(p);$('yayP').textContent='أتممت وِرد اليوم · سورة '+sur(p.s)[1];$('yayS').textContent=n>1?'🔥 '+cnt(n,DY)+' متتالية، الله يثبّتك':'تقبّل الله منك';
+ const b=$('yay').firstElementChild;b.querySelectorAll('i').forEach(e=>e.remove());if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let k=0;k<14;k++){const e=document.createElement('i');e.textContent=['✨','⭐','🌟'][k%3];e.style.left=(5+k*6.5)+'%';e.style.animationDelay=(k%5)*.15+'s';b.appendChild(e)}
+ $('yay').hidden=false}
+$('yayX').onclick=$('yay').onclick=e=>{if(e.target.id==='yay'||e.target.id==='yayX')$('yay').hidden=true};
 function streak(p){const P=st.prog[p.id]||{},U=units(p);let n=0,d=new Date();if((P[dk(d)]||[]).length<U)d.setDate(d.getDate()-1);while((P[dk(d)]||[]).length>=U){n++;d.setDate(d.getDate()-1)}return n}
 const plan=()=>st.plans.find(p=>p.id===st.active&&isToday(p))||st.plans.find(isToday);
 const sumTxt=p=>{const S=sessions(p),am=p.amt===1?'نص صفحة':cnt(p.amt/2,PG);return `من ${fmt(S[0].t)} إلى ${fmt(S.at(-1).t)} · ${am} كل ${cnt(p.int,MN)}`};
@@ -306,14 +321,14 @@ function renderToday(p){
  const next=S.find(x=>!sDone(x,d)&&x.t<=nm)||S.find(x=>!sDone(x,d));
  const pc=Math.min(100,Math.round(d.length/U*100));
  $('arc').style.strokeDashoffset=326.7*(1-pc/100);$('pct').textContent=ar(pc)+'٪';
- $('mPlan').textContent='';$('mStreak').textContent=streak(p)?ar(streak(p))+' يوم متتالي':'';
+ $('mPlan').textContent='';$('mStreak').textContent=streak(p)>1?'🔥 '+cnt(streak(p),DY)+' متتالية':'';
  $('readBtn').hidden=$('doneBtn').hidden=!next;
  if(!next){$('nl').textContent='ما شاء الله';$('np').textContent='أتممت وِردك';$('ns').textContent='تقبّل الله منك';$('nc').textContent='';$('mPlan').textContent='سورة '+sur(p.s)[1]}
  else{
   const[l1,l2]=label(p,next),late=S.filter(x=>x.t<=nm&&!sDone(x,d)).length;
   $('np').textContent=l1;$('ns').textContent=l2||'سورة '+sur(p.s)[1];if(l2)$('mPlan').textContent='سورة '+sur(p.s)[1];
   if(next.t>nm){$('nl').textContent='الجلسة القادمة';$('nc').textContent=fmt(next.t)+' · بعد '+(next.t-nm>=60?ar(Math.floor((next.t-nm)/60))+' س '+ar((next.t-nm)%60)+' د':cnt(next.t-nm,MN))}
-  else{$('nl').textContent='حان وقتها';$('nc').textContent=late>1?'عليك '+cnt(late,JS)+' متأخرة':'موعدها '+fmt(next.t)}
+  else{$('nl').textContent='حان وقتها';$('nc').textContent=late>1?'متأخر عليك '+cnt(late,JS):'موعدها '+fmt(next.t)}
   $('readBtn').onclick=()=>openR(p,next);$('doneBtn').onclick=()=>mark(p,next,true);
  }
  let L=S;if(!st.tl&&next){const k=S.indexOf(next);L=S.slice(Math.max(0,k-1),k+4)}
@@ -406,7 +421,7 @@ function paintNt(msg){
  $('calMsg').hidden=!msg;if(msg)$('calMsg').textContent=msg;
  $('ntBtn').textContent=on?'🔔 التنبيهات شغّالة':'🔕 شغّل التنبيهات';
 }
-function openCal(){paintNt();$('cal').hidden=false}
+function openCal(){paintNt();const p=plan()||st.plans[0];if(p&&SUR.length){const S=sessions(p),x=S.find(y=>!sDone(y,dayDone(p)))||S[0],[l1,l2]=label(p,x);$('ntT').textContent='وِرد · '+sur(p.s)[1];$('ntW').textContent=l1+(l2?' · '+l2:'')+' — حان وقت وِردك'}$('cal').hidden=false}
 $('calGo').onclick=async()=>{
  const b=$('calGo');b.disabled=true;
  try{
@@ -430,14 +445,14 @@ const juz=pg=>JUZ.filter(a=>a<=pg).length;
 async function openR(p,x){
  aStop();R={p,x};const s=sur(p.s),qa=s[3]+(x.a>>1),qb=s[3]+(x.b>>1);$('rt').textContent=s[1]+' · ص '+(qa===qb?ar(qa):ar(qa)+'–'+ar(qb));
  $('rd').classList.add('bare');paintAud();
- if((st.hint||0)<3){st.hint=(st.hint||0)+1;lsave();const h=$('rhint');h.hidden=false;h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>{h.style.opacity=0;setTimeout(()=>h.hidden=true,700)},2600)}
+ if((st.hint||0)<3){st.hint=(st.hint||0)+1;lsave();hint('اضغط على الصفحة لتطلع الأزرار')}
  $('rb').innerHTML='<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';$('rd').hidden=false;
  let Q;try{Q=await loadS(p.s)}catch(e){$('rb').innerHTML='<div class="page"><p>تعذّر تحميل النص. تأكد من الاتصال أول مرة.</p></div>';return}
  if(!R||R.x!==x)return;
  const pa=s[3]+(x.a>>1),pb=s[3]+(x.b>>1),tot=pb-pa+1;let h='';
  for(let pg=pa;pg<=pb;pg++){
   const left=s[4]-pg,k=pg-pa+1;
-  const foot=`<div class="pf"><span>${left>0?`باقي <b>${ar(left)}</b> ${left>2&&left<11?'صفحات':'صفحة'} لآخر سورة ${s[1]}`:`<b>آخر صفحة</b> بسورة ${s[1]}`}</span><span>${tot>1?(k<tot?'اسحب للتالية':'آخر صفحة بالجلسة'):''}</span></div>`+
+  const foot=`<div class="pf"><span>${left>0?`باقي <b>${left===1?'صفحة وحدة':left===2?'صفحتين':ar(left)+(left<11?' صفحات':' صفحة')}</b> لآخر سورة ${s[1]}`:`<b>آخر صفحة</b> بسورة ${s[1]}`}</span><span>${tot>1?(k<tot?'اسحب للتالية':'آخر صفحة بالجلسة'):''}</span></div>`+
    `<div class="pn">${ar(pg)}${tot>1?' · '+ar(k)+' من '+ar(tot):''}</div>`;
   const ay=Q.get(pg)||[],cut=Math.ceil(ay.length/2),hf=(pg===pa&&x.a%2)?2:(pg===pb&&x.b%2===0)?1:0;
   const part=(a,dim)=>a.length?`<p class="qt${dim?' dim':''}" style="font-size:${st.fs}px">${a.map(([n,t])=>`<span class="ay" data-a="${n}">${esc(t)} <span class="an">﴿${ar(n)}﴾</span></span>`).join(' ')}</p>`:'';
@@ -445,9 +460,12 @@ async function openR(p,x){
   h+=`<div class="page"><div class="ph"><span>سورة ${s[1]}</span><span>الجزء <b>${ar(juz(pg))}</b> · صفحة <b>${ar(pg)}</b></span></div>${first?`<div class="sn">سورة ${s[1]}</div>${s[0]!==1&&s[0]!==9?'<p class="bs">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>':''}`:''}`+
    (hf===1?part(ay.slice(0,cut))+part(ay.slice(cut),1):hf===2?part(ay.slice(0,cut),1)+part(ay.slice(cut)):part(ay))+foot+'</div>';
  }
- $('rb').innerHTML=h;$('rb').scrollLeft=0;
+ const rb=$('rb');rb.innerHTML=h;rb.scrollLeft=0;
+ const P=st.pos;if(P&&P.id===p.id&&P.i===x.i&&P.d===today()&&P.k>0&&P.k<tot){rb.scrollLeft=(getComputedStyle(rb).direction==='rtl'?-1:1)*P.k*rb.clientWidth;hint('كمّلنا من الصفحة اللي وقفت عندها');return}
  if(hf2(x)){const q=$('rb').querySelector('.qt:not(.dim)');q&&q.scrollIntoView()}
 }
+function hint(t){const h=$('rhint');h.textContent=t;h.hidden=false;h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>{h.style.opacity=0;setTimeout(()=>h.hidden=true,700)},2600)}
+let posT=null;$('rb').addEventListener('scroll',()=>{clearTimeout(posT);posT=setTimeout(()=>{if(!R)return;const rb=$('rb'),k=Math.round(Math.abs(rb.scrollLeft)/rb.clientWidth);st.pos={id:R.p.id,i:R.x.i,d:today(),k};lsave()},250)},{passive:true});
 const hf2=x=>x.a===x.b&&x.a%2===1;
 $('rc').onclick=()=>{aStop();$('rd').hidden=true;R=null};
 $('rdone').onclick=()=>{if(!R)return;aStop();const p=R.p;mark(p,R.x,true);const n=sessions(p).find(y=>!sDone(y,dayDone(p)));if(n&&n.t<=nowMin())openR(p,n);else{$('rd').hidden=true;R=null}};
@@ -512,7 +530,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v13';
+const APPV='wird-v14';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
