@@ -39,6 +39,9 @@ h2{font-size:18px;margin:0}
 .hdr .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .hdr h1{font:700 34px/1.05 Amiri,serif;margin:0;color:var(--gold)}
 .hdr small{font-size:14px;color:#a9bcb8}
+.updBar{display:block;width:calc(100% - 36px);max-width:604px;margin:12px auto 0;min-height:44px;background:var(--gold);color:#1b1505;font-size:15px}
+.ver{text-align:center;margin:28px 0 8px;color:var(--mute);font-size:13px}
+.ver button{display:block;margin:8px auto 0;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--ink)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 18px 0;max-width:640px;margin:0 auto;scrollbar-width:none}
 .chips button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;background:var(--deep2);color:#cfdcd8;font-weight:600;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--gold);color:#1b1505}
@@ -46,6 +49,7 @@ h2{font-size:18px;margin:0}
 <header class="hdr">
  <div class="wrap"><h1>وِرد</h1><small id="date"></small></div>
  <div class="chips" id="chips"></div>
+ <button type="button" class="updBar" id="updBar" data-upd hidden>✨ في نسخة جديدة، اضغط لتاخذها</button>
 </header>
 
 <style>
@@ -125,6 +129,7 @@ h2{font-size:18px;margin:0}
  <button class="add" type="button" data-new>+ خطة جديدة</button>
  <div class="sh"><h2>خطط مقترحة</h2></div>
  <div class="sg" id="sgP"></div>
+ <div class="ver"><span id="verT"></span><button type="button" data-upd>↻ تحديث التطبيق</button></div>
 </main>
 
 <style>
@@ -450,6 +455,24 @@ fetch('data/surahs.json').then(r=>r.json()).then(j=>{setSur(j);render()}).catch(
 render();setInterval(render,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
+   The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
+const APPV='wird-v9';
+$('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
+if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
+async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
+async function hardUpdate(){
+ document.querySelectorAll('[data-upd]').forEach(b=>{b.disabled=true;b.textContent='جاري التحديث…'});
+ try{
+  for(const k of await caches.keys())await caches.delete(k);
+  if(navigator.serviceWorker)for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();
+  await Promise.all(['./','index.html','sw.js','manifest.webmanifest','data/surahs.json','data/quran.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));
+ }catch(e){}
+ location.replace(location.pathname+'?u='+Date.now());
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-upd]'))hardUpdate()});
+checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 }
 </script>
 </body>
