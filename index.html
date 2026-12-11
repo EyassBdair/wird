@@ -368,6 +368,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 .au button{flex:none;min-height:46px;padding:0 14px;border-radius:12px;background:var(--gold);color:#1b1505;white-space:nowrap}
 .au button.rp{background:var(--bg);color:var(--mute);border:1px solid var(--line);min-width:52px;padding:0 10px}
 .au button.rp[aria-pressed=true]{background:var(--deep);color:var(--gold);border-color:var(--deep)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:14;max-width:560px;margin:0 auto;background:var(--deep);color:#fff;border:1px solid var(--deep2);border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.7;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .5s}
 .am{font-size:13px;color:var(--warn);margin:-4px 0 8px}
 </style>
 <div id="ob" hidden role="dialog" aria-label="أهلا بوِرد">
@@ -387,7 +388,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
  <div class="rf">
   <div class="au" id="au"><select id="qr" aria-label="القارئ"></select><button type="button" class="rp" id="rpt" aria-label="تكرار كل آية" aria-pressed="false">١×</button><button type="button" id="play">▶ استمع</button></div>
   <p class="am" id="am" hidden></p>
-  <button type="button" id="rdone">قرأتها ✓ — التالي</button>
+  <button type="button" id="rdone">خلّصت الوِرد ✓</button>
  </div>
 </div>
 
@@ -427,10 +428,21 @@ function rng(p,d){if(KH(p)){const D=+p.days||30,n=Math.max(0,Math.min(D-1,dayN(p
 const units=(p,d)=>{const[a,b]=rng(p,d);return(b-a+1)*2};
 const short=p=>KH(p)?'ختمة القرآن':'سورة '+((sur(p.s)||[])[1]||'');
 const autoName=p=>KH(p)?'ختمة بـ '+ar(+p.days||30)+' يوم':'ورد '+((sur(p.s)||[])[1]||'');
-function sessions(p,d){
+function plan0(p,d){
  const U=units(p,d),n=Math.ceil(U/p.amt),s=toMin(p.start),o=[];
  for(let i=0;i<n;i++){const a=i*p.amt;o.push({i,a,b:Math.min(a+p.amt,U)-1,t:s+i*p.int})}
  return o;
+}
+/* st.re[id]={d,t}: on day d the reader was closed part way at minute t */
+function sessions(p,d){
+ const o=plan0(p,d),key=dk(d||new Date()),re=(st.re||{})[p.id];if(!re||re.d!==key)return o;
+ const D=(st.prog[p.id]||{})[key]||[],has=j=>D.includes(j),out=[];
+ /* what was read keeps its place and time */
+ for(const x of o){let a=-1;for(let j=x.a;j<=x.b+1;j++){if(j<=x.b&&has(j)){if(a<0)a=j}else if(a>=0){out.push({a,b:j-1,t:x.t});a=-1}}}
+ /* the rest: one session every p.int minutes after the stop, p.amt half pages each */
+ const left=[];for(let j=0;j<units(p,d);j++)if(!has(j))left.push(j);
+ for(let k=0,m=0;k<left.length;m++){let a=left[k],b=a;k++;while(k<left.length&&left[k]===b+1&&b-a+1<p.amt){b=left[k];k++}out.push({a,b,t:re.t+(m+1)*p.int})}
+ out.sort((x,y)=>x.a-y.a);out.forEach((x,i)=>x.i=i);return out;
 }
 function label(p,x,d){
  const f=rng(p,d)[0],pa=f+(x.a>>1),pb=f+(x.b>>1);
@@ -755,7 +767,7 @@ let R=null;
 const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 const juz=pg=>JUZ.filter(a=>a<=pg).length;
 async function openR(p,x){
- aStop();R={p,x};const f=rng(p)[0],qa=f+(x.a>>1),qb=f+(x.b>>1);$('rt').textContent=(KH(p)?'الختمة':sur(p.s)[1])+' · ص '+(qa===qb?ar(qa):ar(qa)+'–'+ar(qb));
+ aStop();R={p,x,r:{a:x.a,b:units(p)-1},got:0};const f=rng(p)[0],qa=f+(R.r.a>>1),qb=f+(R.r.b>>1);$('rt').textContent=(KH(p)?'الختمة':sur(p.s)[1])+' · ص '+(qa===qb?ar(qa):ar(qa)+'–'+ar(qb));
  $('rd').classList.add('bare');paintAud();applyTheme();
  if((st.hint||0)<3){st.hint=(st.hint||0)+1;lsave();hint('اضغط على الصفحة لتطلع الأزرار')}
  $('rb').innerHTML='<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';$('rd').hidden=false;
@@ -775,8 +787,8 @@ const firstA=()=>{const pg=$('rb').children[scr()];if(!pg)return 0;const A=[...p
 const BS='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 /* lay the session out screen by screen: ayahs go on until the screen is full; one ayah longer than a whole screen is split between words */
 function build(keepK){
- const{p,x,Q}=R,[f,last]=rng(p),pa=f+(x.a>>1),pb=f+(x.b>>1),rb=$('rb');rb.innerHTML='';
- const list=[];let body,q,pgc;
+ const{p,Q}=R,x=R.r,[f,last]=rng(p),pa=f+(x.a>>1),pb=f+(x.b>>1),rb=$('rb');rb.innerHTML='';
+ const list=[];let body,q,pgc,cu=0;
  const over=()=>body.scrollHeight>body.clientHeight+1;
  const newQ=()=>{q=document.createElement('p');q.className='qt';q.style.fontSize=st.fs+'px';body.appendChild(q)};
  const screen=pg=>{const el=document.createElement('div');el.className='page';
@@ -785,13 +797,13 @@ function build(keepK){
  const title=n=>{const b=document.createElement('div');b.className='stt';b.innerHTML=`<div class="sn">سورة ${sur(n)[1]}</div>${n!==1&&n!==9?'<p class="bs">'+BS+'</p>':''}`;
   const fresh=!q.childNodes.length;if(fresh)body.insertBefore(b,q);else{body.appendChild(b);newQ()}
   if(over()&&!(fresh&&body.firstChild===b)){b.remove();if(!fresh)q.remove();screen(pgc);body.insertBefore(b,q)}};
- const span=(n,a,html)=>{const e=document.createElement('span');e.className='ay';e.dataset.s=n;e.dataset.a=a;e.dataset.k=n+':'+a;e.innerHTML=html;return e};
+ const span=(n,a,html)=>{const e=document.createElement('span');e.className='ay';e.dataset.s=n;e.dataset.a=a;e.dataset.k=n+':'+a;e.dataset.u=cu;e.innerHTML=html;return e};
  const mark=a=>`&nbsp;<span class="an">${ar(a)}</span>`;
  for(let pg=pa;pg<=pb;pg++){
-  let ay=Q(pg);const cut=Math.ceil(ay.length/2);
-  if(pg===pa&&x.a%2)ay=ay.slice(cut);if(pg===pb&&x.b%2===0)ay=ay.slice(0,cut);
+  const all=Q(pg),cut=Math.ceil(all.length/2),u0=(pg-f)*2;
+  const ay=all.map((v,i)=>[...v,u0+(i<cut?0:1)]).filter(v=>v[3]>=x.a&&v[3]<=x.b);
   screen(pg);
-  for(const[n,a,t]of ay){
+  for(const[n,a,t,u]of ay){cu=u;
    if(a===1)title(n);
    let e=span(n,a,esc(t)+mark(a));q.append(e,' ');if(!over())continue;
    e.remove();if(q.querySelector('.ay')||body.querySelector('.ay')){screen(pg);q.append(e,' ');if(!over())continue;e.remove()}
@@ -808,15 +820,24 @@ function build(keepK){
  const N=list.length,sv=KH(p)?null:sur(p.s);let lastS=sv?sv[0]:(Q(pa)[0]||[1])[0];
  [...rb.children].forEach((el,j)=>{const pg=list[j],fa=el.querySelector('.ay');if(fa)lastS=+fa.dataset.s;el.querySelector('.phs').textContent='سورة '+sur(lastS)[1];
   const left=(sv?sv[4]:last)-pg,where=sv?'لآخر سورة '+sv[1]:'بوِرد اليوم';
-  el.querySelector('.pf').innerHTML=`<span>${left>0?`باقي <b>${left===1?'صفحة وحدة':left===2?'صفحتين':ar(left)+(left<11?' صفحات':' صفحة')}</b> ${where}`:`<b>آخر صفحة</b> ${sv?'بسورة '+sv[1]:'بوِرد اليوم'}`}</span><span>${j<N-1?'اسحب للتالية':'آخر الجلسة'}</span>`;
+  el.querySelector('.pf').innerHTML=`<span>${left>0?`باقي <b>${left===1?'صفحة وحدة':left===2?'صفحتين':ar(left)+(left<11?' صفحات':' صفحة')}</b> ${where}`:`<b>آخر صفحة</b> ${sv?'بسورة '+sv[1]:'بوِرد اليوم'}`}</span><span>${j<N-1?'اسحب للتالية':'آخر الوِرد ✓'}</span>`;
   el.querySelector('.pn').innerHTML=`<span>ص ${ar(pg)}</span><span class="pp"><i style="width:${(j+1)/N*100}%"></i></span><span>${ar(j+1)}/${ar(N)}</span>`});
  rb.scrollLeft=0;const j=keepK?scrOf(keepK):0;if(j>0)go(j);
 }
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,500)},5000)}
 function hint(t){const h=$('rhint');h.textContent=t;h.hidden=false;h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>{h.style.opacity=0;setTimeout(()=>h.hidden=true,700)},2600)}
-let posT=null;$('rb').addEventListener('scroll',()=>{clearTimeout(posT);posT=setTimeout(()=>{if(!R||!R.Q)return;st.pos={id:R.p.id,i:R.x.i,d:today(),a:firstA()};lsave()},250)},{passive:true});
+function passed(){if(!R||!R.Q)return;const rb=$('rb'),j=scr(),last={};
+ [...rb.children].forEach((pg,k)=>pg.querySelectorAll('.ay').forEach(e=>{last[e.dataset.u]=k}));
+ const d=dayDone(R.p);let n=0;for(const u in last)if(last[u]<j&&!d.includes(+u)){d.push(+u);n++}
+ if(n){R.got+=n;lsave()}}
+let posT=null;$('rb').addEventListener('scroll',()=>{clearTimeout(posT);posT=setTimeout(()=>{if(!R||!R.Q)return;passed();st.pos={id:R.p.id,i:R.x.i,d:today(),a:firstA()};lsave()},250)},{passive:true});
 let rsT=null;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(R&&R.Q&&!$('rd').hidden){const a=firstA();build(a)}},200)});
-$('rc').onclick=()=>{aStop();$('rd').hidden=true;R=null};
-$('rdone').onclick=()=>{if(!R)return;aStop();const p=R.p;mark(p,R.x,true);const n=sessions(p).find(y=>!sDone(y,dayDone(p)));if(n&&n.t<=nowMin())openR(p,n);else{$('rd').hidden=true;R=null}};
+$('rc').onclick=()=>{aStop();if(R&&R.Q){passed();const p=R.p;if(R.got){
+  if(pDone(p)){$('rd').hidden=true;R=null;save();render();st.tl=false;yay(p);ntClear();return}
+  (st.re||(st.re={}))[p.id]={d:today(),t:nowMin()};save();render();ntClear();
+  const n=sessions(p).find(y=>!sDone(y,dayDone(p)));$('rd').hidden=true;R=null;if(n)toast('انحفظ وين وصلت. الباقي ('+pgW(units(p)-dayDone(p).length)+') رتّبناه على جلسات، أولها '+fmt(n.t));return}}
+ $('rd').hidden=true;R=null};
+$('rdone').onclick=()=>{if(!R)return;aStop();const p=R.p,r=R.r;$('rd').hidden=true;R=null;(st.re||(st.re={}))[p.id]={d:today(),t:nowMin()};mark(p,r,true)};
 const fz=d=>{const f=Math.min(44,Math.max(20,st.fs+d));if(f===st.fs)return;st.fs=f;lsave();if(R&&R.Q){const a=firstA();build(a)}};
 $('fm').onclick=()=>fz(-2);$('fp').onclick=()=>fz(2);
 
@@ -885,7 +906,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v19';
+const APPV='wird-v20';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
