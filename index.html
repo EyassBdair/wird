@@ -368,12 +368,12 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 #rd.night{--bg:#0b1a1e;--ink:#e9e4d6;--mute:#8fa3a4;--line:#1d353c;--card:#10252b;color-scheme:dark}
 #rd{color:var(--ink)}
 /* a thin double frame around the text, like a printed mushaf page */
-.pb{border:1px solid color-mix(in oklab,var(--gold) 55%,transparent);border-radius:8px;box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px color-mix(in oklab,var(--gold) 35%,transparent);padding:6px 12px}
-.sn{font:700 21px/1.5 Amiri,serif;text-align:center;color:var(--goldt);border:1px solid color-mix(in oklab,var(--gold) 60%,transparent);border-radius:10px;padding:3px;margin:6px 0 2px;background:color-mix(in oklab,var(--gold) 10%,var(--bg));box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px color-mix(in oklab,var(--gold) 40%,transparent)}
-.sn::before,.sn::after{content:"۞";font-size:.8em;color:var(--gold);margin:0 10px;opacity:.8}
+.pb{padding:2px 4px}
+.sn{display:flex;align-items:center;gap:12px;font:700 20px/1.6 Amiri,serif;color:var(--goldt);margin:2px 0 0;white-space:nowrap}
+.sn::before,.sn::after{content:"";flex:1;height:1px;background:linear-gradient(to var(--d,right),color-mix(in oklab,var(--ink) 22%,transparent),transparent)}.sn::after{--d:left}
 .bs{font:25px/2 "Amiri Quran",serif;text-align:center;color:var(--ok);margin:0}
 .qt{font:28px/2.15 "Amiri Quran",serif;text-align:justify;text-align-last:center;margin:0}
-.an{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .12em;margin:0 .1em;border:1.5px solid color-mix(in oklab,var(--gold) 80%,transparent);border-radius:50%;font:700 .5em/1 Plex,sans-serif;color:var(--goldt);vertical-align:.35em;white-space:nowrap}
+.an{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .12em;margin:0 .1em;border:1.2px solid color-mix(in oklab,var(--ink) 28%,transparent);border-radius:50%;font:700 .5em/1 Plex,sans-serif;color:var(--mute);vertical-align:.35em;white-space:nowrap}
 .rf{position:absolute;bottom:0;inset-inline:0;z-index:2;padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line);background:var(--card);box-shadow:0 -6px 20px rgba(0,0,0,.15);transition:transform .25s,opacity .25s}
 .rf>button{width:100%;background:var(--deep);color:var(--gold);min-height:54px}
 .ay{border-radius:8px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .2s}
@@ -817,7 +817,7 @@ let R=null;
 const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 const juz=pg=>JUZ.filter(a=>a<=pg).length;
 async function openR(p,x){
- aStop();const D0=dayDone(p),U0=units(p);let a0=x.a;while(a0<U0-1&&D0.includes(a0))a0++;R={p,x,r:{a:(a0>>1)*2,b:U0-1},got:0};const f=rng(p)[0],qa=f+(R.r.a>>1),qb=f+(R.r.b>>1);$('rt').textContent=(KH(p)?'الختمة':sur(p.s)[1])+' · ص '+(qa===qb?ar(qa):ar(qa)+'–'+ar(qb));
+ aStop();const D0=dayDone(p),U0=units(p);let a0=x.a;while(a0<U0-1&&D0.includes(a0))a0++;R={p,x,r:{a:0,b:U0-1},at:a0>>1,got:0};const f=rng(p)[0],qa=f+(R.r.a>>1),qb=f+(R.r.b>>1);$('rt').textContent=(KH(p)?'الختمة':sur(p.s)[1])+' · ص '+(qa===qb?ar(qa):ar(qa)+'–'+ar(qb));
  $('rd').classList.add('bare');paintAud();applyTheme();
  if((st.hint||0)<3){st.hint=(st.hint||0)+1;lsave();hint('اضغط على الصفحة لتطلع الأزرار')}else if((st.hint2||0)<3){st.hint2=(st.hint2||0)+1;lsave();hint('اضغط مطوّل على أي آية للتفسير أو الاستماع')}
  $('rb').innerHTML='<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';$('rd').hidden=false;
@@ -826,7 +826,7 @@ async function openR(p,x){
  try{await Promise.race([document.fonts.load('28px '+qfOf()[2],'ٱلۡحَمۡدُ'),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  if(!R||R.x!==x)return;
  const P=st.pos,k=P&&P.id===p.id&&P.i===x.i&&P.d===today()?P.a:0;
- build(k);if(k&&scr()>0)hint('كمّلنا من الصفحة اللي وقفت عندها');
+ build(0);if(R.at>0){go(R.at);hint('كمّلنا من وين وصلت · اسحب لليمين للصفحات اللي قبل')}
 }
 const rtl=()=>getComputedStyle($('rb')).direction==='rtl'?-1:1;
 const scr=()=>{const rb=$('rb');return Math.round(Math.abs(rb.scrollLeft)/(rb.clientWidth||1))};
@@ -978,7 +978,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v23';
+const APPV='wird-v24';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
