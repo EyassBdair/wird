@@ -24,6 +24,8 @@
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1242x2208.png">
 <style>
 @font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran-arabic-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"KFGQPC Hafs";src:url(fonts/kfgqpc-hafs-3.0.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Scheherazade New";src:url(fonts/scheherazade-new-regular.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Amiri;font-weight:700;src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Plex;font-weight:400;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF;font-display:swap}
 @font-face{font-family:Plex;font-weight:700;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF;font-display:swap}
@@ -65,6 +67,14 @@ h2{font-size:18px;margin:0}
 .fsz{display:flex;align-items:center;gap:8px;margin-top:12px}.fsz button{flex:none;min-width:48px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .prev{flex:1;min-width:0;height:84px;border-radius:14px;display:grid;place-items:center;overflow:hidden;background:var(--rbg,var(--bg));color:var(--rink,var(--ink));border:1px solid var(--line)}
 .prev span{font-family:"Amiri Quran",serif;white-space:nowrap}
+.qfs{display:grid;gap:10px;margin-top:8px}
+.qf{display:block;width:100%;padding:0;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:var(--rbg,var(--bg));color:var(--rink,var(--ink));text-align:center;transition:border-color .2s}
+.qf[aria-pressed=true]{border-color:var(--gold)}
+.qf .qs{display:block;font-size:27px;line-height:1.9;padding:12px 10px 4px;white-space:nowrap;overflow:hidden}
+.qf small{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;font-size:13px;font-weight:700;background:var(--card);color:var(--ink);border-top:1px solid var(--line)}
+.qf small i{font-style:normal;color:var(--mute);font-weight:400}
+.qf[aria-pressed=true] small b::after{content:" ✓";color:var(--goldt)}
+#rd{--qf:"Amiri Quran"}.pin .qt,.pin .bs{font-family:var(--qf),"Amiri Quran",serif}
 #vSet:not([hidden]){animation:fd .22s}
 .ver button{display:block;margin:8px auto 0;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--ink)}
 </style>
@@ -214,7 +224,7 @@ h2{font-size:18px;margin:0}
  <div class="wtop" style="margin-top:18px"><h2 style="margin:0">الإعدادات</h2><button type="button" class="back2" id="gBack">تم</button></div>
  <div class="grp"><h3>المظهر</h3><div class="seg" id="gTheme"></div><p class="hint">«تلقائي» بيمشي مع إعداد تلفونك.</p></div>
  <div class="grp"><h3>صفحة القراءة</h3><div class="seg" id="gPaper"></div>
-  <div class="fsz"><div class="prev" id="gPrev"><span>ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ</span></div></div><p class="hint">كل شاشة = صفحة من المصحف، والخط بيتظبط لحاله ليعبّي الشاشة.</p></div>
+  <div class="lb" style="margin-top:14px">خط المصحف</div><div class="qfs" id="gFont"></div><p class="hint">كل شاشة = صفحة من المصحف، والخط بيتظبط لحاله ليعبّي الشاشة.</p></div>
  <div class="grp"><h3>الاستماع</h3><label class="lb" for="gQari">القارئ</label><select id="gQari"></select><div class="lb" style="margin-top:12px">تكرار كل آية</div><div class="seg" id="gRep"></div></div>
  <div class="grp"><h3>التنبيهات</h3><button type="button" class="row1" data-cal="1"><span id="gNt">🔔 التنبيهات</span><span>‹</span></button></div>
  <div class="grp"><h3>بياناتك</h3>
@@ -346,6 +356,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 .pin{font-size:24px}.pin .qt{font-size:1em!important;line-height:var(--lh,2.1)}.pin .bs{font-size:.9em;line-height:calc(var(--lh,2) * .95)}.pin .sn{font-size:max(17px,.72em)}
 .nx{min-height:34px;padding:0 12px;border-radius:10px;background:var(--deep);color:var(--gold);font-size:13px;font-weight:700;flex:none}
 .pf{align-items:center}
+.nw{white-space:nowrap}
 #rd{overflow:hidden;overflow:clip}.page{overflow:clip}
 .ph{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px;flex:none}
 .ph b{color:var(--ink);font-weight:700}
@@ -476,16 +487,21 @@ const sumTxt=p=>{const S=sessions(p),am=p.amt===1?'نص صفحة':cnt(p.amt/2,PG
 
 let view='t',W=null,back='t',per='w';
 /* appearance: auto follows the phone; light/dark force it */
+const QF=[['amiri','أميري','"Amiri Quran"','الخط الأصلي · الافتراضي'],['hafs','مصحف المدينة','"KFGQPC Hafs"','خط مجمّع الملك فهد'],['sch','شهرزاد','"Scheherazade New"','نسخي واضح وعريض']];
+const qfOf=()=>QF.find(f=>f[0]===st.qf)||QF[0];
 const THEMES=[['auto','تلقائي'],['light','فاتح'],['dark','داكن']],PAPERS=[['auto','مثل التطبيق'],['paper','ورقي'],['dark','داكن']];
-function applyTheme(){const t=st.theme||'auto',r=document.documentElement;r.style.colorScheme=t==='auto'?'light dark':t;
+function applyTheme(){const t=st.theme||'auto',r=document.documentElement;$('rd').style.setProperty('--qf',qfOf()[2]);r.style.colorScheme=t==='auto'?'light dark':t;
  const rd=$('rd');rd.classList.toggle('paper',st.paper==='paper');rd.classList.toggle('night',st.paper==='dark')}
 applyTheme();
 function renderSet(){
  seg($('gTheme'),THEMES,st.theme||'auto',v=>{st.theme=v;lsave();applyTheme();renderSet()});
  seg($('gPaper'),PAPERS,st.paper||'auto',v=>{st.paper=v;lsave();applyTheme();renderSet()});
  seg($('gRep'),REPS.map(n=>[n,ar(n)+'×']),st.rep||1,v=>{st.rep=+v;lsave();paintRep&&paintRep()});
- const pv=$('gPrev');pv.style.setProperty('--rbg',st.paper==='paper'?'#f6eedb':st.paper==='dark'?'#0b1a1e':'');pv.style.setProperty('--rink',st.paper==='paper'?'#2a2216':st.paper==='dark'?'#e9e4d6':'');
- pv.firstChild.style.fontSize='26px';$('gNt').textContent=ntOn()?'🔔 التنبيهات شغّالة':'🔕 التنبيهات مسكّرة';
+ const bg=st.paper==='paper'?'#f6eedb':st.paper==='dark'?'#0b1a1e':'',ink=st.paper==='paper'?'#2a2216':st.paper==='dark'?'#e9e4d6':'',g=$('gFont');
+ g.style.setProperty('--rbg',bg||'var(--bg)');g.style.setProperty('--rink',ink||'var(--ink)');
+ g.innerHTML=QF.map(([k,n,ff,d])=>`<button type="button" class="qf" data-qf="${k}" aria-pressed="${k===qfOf()[0]}"><span class="qs" style='font-family:${ff},serif'>ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ</span><small><b>${n}</b><i>${d}</i></small></button>`).join('');
+ g.onclick=e=>{const b=e.target.closest('[data-qf]');if(!b)return;st.qf=b.dataset.qf;lsave();applyTheme();renderSet()};
+ $('gNt').textContent=ntOn()?'🔔 التنبيهات شغّالة':'🔕 التنبيهات مسكّرة';
 }
 $('gear').onclick=()=>{if(view!=='g'&&view!=='w')back=view;view='g';render();scrollTo(0,0)};
 $('gBack').onclick=()=>{view=back||'t';render();scrollTo(0,0)};
@@ -494,7 +510,7 @@ $('gQari').onchange=e=>{st.qari=e.target.value;lsave();$('qr').value=st.qari};
 /* backup: one JSON file with the wirds and their history (no device id, no notification keys) */
 function gMsg(t){$('gMsg').hidden=false;$('gMsg').textContent=t}
 $('gExp').onclick=async()=>{
- const o={app:'wird',v:1,at:new Date().toISOString(),data:{plans:st.plans,prog:st.prog,fs:st.fs,qari:st.qari,rep:st.rep,theme:st.theme,paper:st.paper}};
+ const o={app:'wird',v:1,at:new Date().toISOString(),data:{plans:st.plans,prog:st.prog,fs:st.fs,qari:st.qari,rep:st.rep,theme:st.theme,paper:st.paper,qf:st.qf}};
  const name='wird-backup-'+today()+'.json',file=new File([JSON.stringify(o)],name,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'نسخة وِرد الاحتياطية'});gMsg('✓ جاهزة. احفظها بـ«الملفات» أو ابعتها لحالك.');return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);gMsg('✓ انحفظت النسخة: '+name);
@@ -503,7 +519,7 @@ $('gImp').onclick=()=>$('gFile').click();
 $('gFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const o=JSON.parse(await f.text());if(!o||o.app!=='wird'||!o.data||!Array.isArray(o.data.plans))throw 0;
   if(!confirm('رح نحط مكان وِرداتك الحالية '+cnt(o.data.plans.length,['وِرد','وِردين','وِردات'])+' من النسخة، مع سجلّهم. متأكد؟'))return;
-  Object.assign(st,{plans:o.data.plans,prog:o.data.prog||{}},...['fs','qari','rep','theme','paper'].filter(k=>o.data[k]!=null).map(k=>({[k]:o.data[k]})));
+  Object.assign(st,{plans:o.data.plans,prog:o.data.prog||{}},...['fs','qari','rep','theme','paper','qf'].filter(k=>o.data[k]!=null).map(k=>({[k]:o.data[k]})));
   save();applyTheme();render();gMsg('✓ رجعت وِرداتك وسجلّك.')}catch(err){gMsg('هالملف مش نسخة وِرد صحيحة.')}};
 /* first run: three short screens, then how to put wird on the home screen (iPhone, not installed yet) */
 function openOb(){const home=isIOS&&!installed();$('obHome').hidden=!home;const n=home?4:3;$('obD').innerHTML='<i></i>'.repeat(n);$('ob').hidden=false;$('obS').scrollLeft=0;obPaint()}
@@ -777,7 +793,7 @@ async function openR(p,x){
  $('rb').innerHTML='<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';$('rd').hidden=false;
  let M;try{M=await loadQ()}catch(e){$('rb').innerHTML='<div class="page"><p>تعذّر تحميل النص. تأكد من الاتصال أول مرة.</p></div>';return}
  if(!R||R.x!==x)return;R.Q=pg=>(M.get(pg)||[]).filter(a=>KH(p)||a[0]===p.s);
- try{await Promise.race([document.fonts.load(st.fs+'px "Amiri Quran"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+ try{await Promise.race([document.fonts.load('28px '+qfOf()[2],'ٱلۡحَمۡدُ'),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  if(!R||R.x!==x)return;
  const P=st.pos,k=P&&P.id===p.id&&P.i===x.i&&P.d===today()?P.a:0;
  build(k);if(k&&scr()>0)hint('كمّلنا من الصفحة اللي وقفت عندها');
@@ -804,7 +820,7 @@ function build(keepK){
   all.forEach(([n,a,t],i)=>{
    if(a===1){box.insertAdjacentHTML('beforeend',`<div class="stt"><div class="sn">سورة ${sur(n)[1]}</div>${n!==1&&n!==9?'<p class="bs">'+BS+'</p>':''}</div>`);q=null}
    if(!q){q=document.createElement('p');q.className='qt';box.appendChild(q)}
-   q.append(span(n,a,u0+(i<cut?0:1),esc(t)+mark(a)),' ');
+   const sp=t.lastIndexOf(' ');q.append(span(n,a,u0+(i<cut?0:1),esc(t.slice(0,sp+1))+'<span class="nw">'+esc(t.slice(sp+1))+mark(a)+'</span>'),' ');
   });
  }
  /* the same page always fills its screen: the biggest text that fits, then the lines spread to the bottom */
@@ -904,7 +920,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v21';
+const APPV='wird-v22';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
