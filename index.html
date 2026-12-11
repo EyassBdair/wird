@@ -96,7 +96,7 @@ h2{font-size:18px;margin:0}
 .it:first-child{border-top:0}
 .it .t{width:78px;flex:none;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .it .p{flex:1;cursor:pointer}.it .p small{display:block;color:var(--mute);font-size:13px}
-.ck{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
+.ck{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid light-dark(#cbbfa6,#4a717a);flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
 .it.d .ck{background:var(--ok);border-color:var(--ok)}
 .it.d .p,.it.d .t{color:var(--mute)}
 .it.cur{background:light-dark(#fbf4e2,#163840)}
@@ -277,8 +277,10 @@ function label(p,x){
  const f=sur(p.s)[3],pa=f+(x.a>>1),pb=f+(x.b>>1);
  if(x.a===x.b)return['صفحة '+ar(pa),x.a%2?'النصف الثاني':'النصف الأول'];
  if(pa===pb)return['صفحة '+ar(pa),''];
- return['صفحة '+ar(pa)+'–'+ar(pb),ar(pb-pa+1)+' صفحات'];
+ return['صفحة '+ar(pa)+'–'+ar(pb),cnt(pb-pa+1,PG)];
 }
+const cnt=(n,w)=>n===1?w[0]:n===2?w[1]:ar(n)+' '+(n<=10?w[2]:w[0]);
+const PG=['صفحة','صفحتين','صفحات'],MN=['دقيقة','دقيقتين','دقائق'],JS=['جلسة','جلستين','جلسات'];
 const today=()=>dk(new Date());
 const isToday=p=>p.rep==='daily'||p.date===today();
 const dayDone=p=>{const P=st.prog[p.id]||(st.prog[p.id]={});return P[today()]||(P[today()]=[])};
@@ -286,7 +288,7 @@ const sDone=(x,d)=>{for(let j=x.a;j<=x.b;j++)if(!d.includes(j))return false;retu
 function mark(p,x,v){const d=dayDone(p);for(let j=x.a;j<=x.b;j++){const k=d.indexOf(j);if(v&&k<0)d.push(j);if(!v&&k>=0)d.splice(k,1)}save();render()}
 function streak(p){const P=st.prog[p.id]||{},U=units(p);let n=0,d=new Date();if((P[dk(d)]||[]).length<U)d.setDate(d.getDate()-1);while((P[dk(d)]||[]).length>=U){n++;d.setDate(d.getDate()-1)}return n}
 const plan=()=>st.plans.find(p=>p.id===st.active&&isToday(p))||st.plans.find(isToday);
-const sumTxt=p=>{const S=sessions(p),am=AMTS.find(a=>a[0]===p.amt)[1];return `من ${fmt(S[0].t)} إلى ${fmt(S.at(-1).t)} · ${am} صفحة كل ${ar(p.int)} د`};
+const sumTxt=p=>{const S=sessions(p),am=p.amt===1?'نص صفحة':cnt(p.amt/2,PG);return `من ${fmt(S[0].t)} إلى ${fmt(S.at(-1).t)} · ${am} كل ${cnt(p.int,MN)}`};
 
 let view='t';
 function render(){
@@ -304,14 +306,14 @@ function renderToday(p){
  const next=S.find(x=>!sDone(x,d)&&x.t<=nm)||S.find(x=>!sDone(x,d));
  const pc=Math.min(100,Math.round(d.length/U*100));
  $('arc').style.strokeDashoffset=326.7*(1-pc/100);$('pct').textContent=ar(pc)+'٪';
- $('mPlan').textContent='سورة '+sur(p.s)[1];$('mStreak').textContent=streak(p)?ar(streak(p))+' يوم متتالي':'';
+ $('mPlan').textContent='';$('mStreak').textContent=streak(p)?ar(streak(p))+' يوم متتالي':'';
  $('readBtn').hidden=$('doneBtn').hidden=!next;
- if(!next){$('nl').textContent='ما شاء الله';$('np').textContent='أتممت وِردك';$('ns').textContent='تقبّل الله منك';$('nc').textContent=''}
+ if(!next){$('nl').textContent='ما شاء الله';$('np').textContent='أتممت وِردك';$('ns').textContent='تقبّل الله منك';$('nc').textContent='';$('mPlan').textContent='سورة '+sur(p.s)[1]}
  else{
   const[l1,l2]=label(p,next),late=S.filter(x=>x.t<=nm&&!sDone(x,d)).length;
-  $('np').textContent=l1;$('ns').textContent=l2||'سورة '+sur(p.s)[1];
-  if(next.t>nm){$('nl').textContent='الجلسة القادمة';$('nc').textContent=fmt(next.t)+' · بعد '+(next.t-nm>=60?ar(Math.floor((next.t-nm)/60))+' س '+ar((next.t-nm)%60)+' د':ar(next.t-nm)+' دقيقة')}
-  else{$('nl').textContent='حان وقتها';$('nc').textContent=late>1?'عليك '+ar(late)+' جلسات متأخرة':'موعدها '+fmt(next.t)}
+  $('np').textContent=l1;$('ns').textContent=l2||'سورة '+sur(p.s)[1];if(l2)$('mPlan').textContent='سورة '+sur(p.s)[1];
+  if(next.t>nm){$('nl').textContent='الجلسة القادمة';$('nc').textContent=fmt(next.t)+' · بعد '+(next.t-nm>=60?ar(Math.floor((next.t-nm)/60))+' س '+ar((next.t-nm)%60)+' د':cnt(next.t-nm,MN))}
+  else{$('nl').textContent='حان وقتها';$('nc').textContent=late>1?'عليك '+cnt(late,JS)+' متأخرة':'موعدها '+fmt(next.t)}
   $('readBtn').onclick=()=>openR(p,next);$('doneBtn').onclick=()=>mark(p,next,true);
  }
  let L=S;if(!st.tl&&next){const k=S.indexOf(next);L=S.slice(Math.max(0,k-1),k+4)}
@@ -510,7 +512,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v12';
+const APPV='wird-v13';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
