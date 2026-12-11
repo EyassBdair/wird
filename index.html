@@ -68,14 +68,7 @@ h2{font-size:18px;margin:0}
 </style>
 <main id="vToday">
  <section class="hero">
-  <div class="wrap" id="heroBox">
-   <div class="hn"><b id="hName"></b><span id="mStreak"></span></div>
-   <div class="in">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1f4a55" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#e2b54a" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b id="pct">٠٪</b><span>اليوم</span></div>
-    <div><div class="nl" id="nl"></div><div class="np" id="np"></div><div class="ns" id="ns"></div><div class="nc" id="nc"></div></div>
-   </div>
-   <div class="acts"><button class="pri" id="readBtn" type="button">اقرأ الآن</button><button class="ok2" id="doneBtn" type="button">قرأتها ✓</button></div>
-  </div>
+  <div class="wrap" id="dHero"></div>
   <div class="wrap empty" id="emptyBox" hidden>
    <div class="np" style="color:var(--gold)">ابدأ وِردك</div>
    <p>اختر سورة، ونقسّمها لك على جلسات قصيرة تبدأ من هلأ.</p>
@@ -98,9 +91,45 @@ h2{font-size:18px;margin:0}
 .it.d .p,.it.d .t{color:var(--mute)}
 .it.cur{background:light-dark(#fbf4e2,#163840)}
 .it.late .t{color:var(--warn)}
-.it.sum{width:100%;border-radius:0;background:none;color:var(--mute);font-weight:600;font-size:14px;justify-content:flex-start;min-height:50px}
+.tl .it.sum{display:flex;align-items:center;gap:14px;text-align:right;width:100%;border-radius:0;background:none;color:var(--mute);font-weight:600;font-size:14px;justify-content:flex-start;min-height:50px}
 .it.sum .ck{background:var(--ok);border-color:var(--ok)}
 .wl{display:grid;gap:10px}
+.shs{font-size:13px;color:var(--mute)}
+.wtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.back{min-height:40px;padding:0 14px;background:var(--deep2);color:#fff;font-size:14px;border-radius:12px}
+.wn{font:700 30px/1.2 Amiri,serif;color:var(--gold);margin:0}
+.ws{color:#a9bcb8;font-size:14px;margin:2px 0 18px}
+.blk{margin-top:26px}.blk>h3{font-size:17px;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.tile b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--mute)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.wk span{font-size:12px;color:var(--mute)}
+.dot{width:30px;height:30px;margin:6px auto 0;border-radius:50%;border:2px solid var(--line)}
+.dot.f{background:var(--gold);border-color:var(--gold)}
+.dot.h{border-color:var(--gold);background:conic-gradient(var(--gold) var(--v),transparent 0)}
+.dot.x{border-style:dashed;opacity:.35}
+.dot.t{border-color:var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.cal>span{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
+.cal button{min-height:0;aspect-ratio:1;padding:0;border-radius:8px;font-size:12px;font-weight:600;color:var(--ink)}
+.l0{background:light-dark(#efe9db,#18343b)}.l1{background:color-mix(in oklab,var(--gold) 28%,var(--card))}.l2{background:color-mix(in oklab,var(--gold) 52%,var(--card))}.l3{background:color-mix(in oklab,var(--gold) 76%,var(--card))}.l4{background:var(--gold);color:#1b1505!important}
+.cal .na{background:none;color:var(--mute);opacity:.45}.cal .td{outline:2px solid var(--gold);outline-offset:-2px}
+.lgd{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--mute);margin-top:8px}.lgd i{width:12px;height:12px;border-radius:3px}
+.cap{font-size:13px;color:var(--mute);min-height:20px;margin-top:8px;text-align:center}
+.bars{display:flex;align-items:flex-end;gap:6px;height:170px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px 0}
+.bars button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0;min-height:0;border-radius:0;gap:4px}
+.bars i{display:block;width:64%;max-width:28px;border-radius:4px 4px 0 0;background:var(--gold)}
+.bars i.z{background:var(--line);height:2px!important}
+.bars em{font-style:normal;font-size:12px;font-weight:700;color:var(--ink);min-height:16px}
+.bars small{font-size:11px;color:var(--mute);padding:5px 0 8px;border-top:1px solid var(--line);width:100%;text-align:center}
+.bars button.td small{color:var(--ink);font-weight:700}
+.wc .st{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--mute)}
+.wc .st.ok{background:var(--ok);color:#fff}.wc .st.go2{background:color-mix(in oklab,var(--gold) 25%,var(--card));color:var(--ink)}
+.set{display:grid;gap:8px}.set button{min-height:50px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:right;display:flex;justify-content:space-between;align-items:center}
+.set .del{color:var(--warn)}
+.pc{cursor:pointer}.pc .wk{background:none;border:0;padding:10px 0 0}.pc .dot{width:22px;height:22px;margin-top:4px}
 .wc{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-height:72px;color:var(--ink)}
 .wc .x{flex:1;min-width:0}.wc b{display:block;font-size:16px}.wc small{display:block;color:var(--mute);font-size:13px;font-weight:500;margin-top:2px}
 .wc .bar{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.wc .bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
@@ -108,14 +137,23 @@ h2{font-size:18px;margin:0}
 .wc.due{border-color:var(--gold)}.wc.due small{color:var(--warn)}
 .wc.dn{min-height:54px;padding:10px 16px;opacity:.75}.wc.dn .go{width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center}
 </style>
+ <section class="wrap" id="wlBox" hidden>
+  <div class="sh"><h2>وِرداتك اليوم</h2><small class="shs" id="wlSum"></small></div>
+  <div class="wl" id="wl"></div>
+ </section>
+</main>
+<main id="vWird" hidden>
+ <section class="hero"><div class="wrap">
+  <div class="wtop"><button type="button" class="back" id="wBack">→ رجوع</button><span class="badge" id="wBadge"></span></div>
+  <h2 class="wn" id="wName"></h2><p class="ws" id="wSub"></p>
+  <div id="wHero"></div>
+ </div></section>
  <section class="wrap" id="tlBox">
   <div class="sh"><h2 id="tlH">جدول اليوم</h2><button type="button" id="tlToggle">عرض الكل</button></div>
   <div class="tl" id="tl"></div>
  </section>
- <section class="wrap" id="wlBox" hidden>
-  <div class="sh"><h2>وِرداتك التانية اليوم</h2></div>
-  <div class="wl" id="wl"></div>
- </section>
+ <section class="wrap" id="wStats"></section>
+ <section class="wrap" id="wSet"></section>
 </main>
 
 <style>
@@ -134,26 +172,32 @@ h2{font-size:18px;margin:0}
 .hero .sg button{background:var(--deep2);border-color:#24525d;color:#fff}.hero .sg small{color:#a9bcb8}
 </style>
 <main id="vPlans" class="wrap" hidden>
- <div class="sh"><h2>خططي</h2><button type="button" id="ntBtn" data-cal="1">🔕 شغّل التنبيهات</button></div>
+ <div class="sh"><h2>وِرداتي</h2><button type="button" id="ntBtn" data-cal="1">🔕 شغّل التنبيهات</button></div>
  <div id="plans"></div>
  <button class="add" type="button" data-new>+ خطة جديدة</button>
  <div class="sh"><h2>خطط مقترحة</h2></div>
  <div class="sg" id="sgP"></div>
  <div class="ver"><span id="verT"></span><button type="button" data-upd>↻ تحديث التطبيق</button></div>
 </main>
+<main id="vStats" class="wrap" hidden>
+ <div class="sh"><h2>إنجازي</h2></div>
+ <div class="seg" id="sPer"></div>
+ <div id="sBody"></div>
+</main>
 
 <style>
-.tabs{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabs button{min-height:62px;border-radius:0;color:var(--mute);font-size:15px}
 .tabs button[aria-pressed=true]{color:var(--ink)}
 .tabs button[aria-pressed=true]::after{content:"";display:block;width:28px;height:3px;border-radius:3px;background:var(--gold);margin:4px auto 0}
 </style>
-<nav class="tabs"><button type="button" id="tT" aria-pressed="true">اليوم</button><button type="button" id="tP" aria-pressed="false">خططي</button></nav>
+<nav class="tabs"><button type="button" id="tT" aria-pressed="true">اليوم</button><button type="button" id="tS" aria-pressed="false">إنجازي</button><button type="button" id="tP" aria-pressed="false">وِرداتي</button></nav>
 
 <style>
 @keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.4}}@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}}@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-120px);opacity:0}}
 button{transition:transform .12s,opacity .12s}button:active:not(:disabled){transform:scale(.97)}
-#arc{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.arc{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+#vWird:not([hidden]),#vStats:not([hidden]){animation:fd .22s}
 .sheet:not([hidden]){animation:fd .2s}.sheet:not([hidden])>div{animation:up .3s cubic-bezier(.2,.8,.2,1)}
 #rd:not([hidden]){animation:fd .18s}#vToday:not([hidden]),#vPlans:not([hidden]){animation:fd .22s}
 #yay{position:fixed;inset:0;z-index:12;background:rgba(5,15,18,.72);display:grid;place-items:center;padding:24px;animation:fd .25s}
@@ -322,48 +366,112 @@ const pDone=p=>dayDone(p).length>=units(p);
 const plan=()=>{const T=st.plans.filter(isToday),a=T.find(p=>p.id===st.active);if(a&&!pDone(a))return a;const u=T.filter(p=>!pDone(p)).sort((x,y)=>nextOf(x).t-nextOf(y).t);return u[0]||a||T[0]};
 const sumTxt=p=>{const S=sessions(p),am=p.amt===1?'نص صفحة':cnt(p.amt/2,PG);return `من ${fmt(S[0].t)} إلى ${fmt(S.at(-1).t)} · ${am} كل ${cnt(p.int,MN)}`};
 
-let view='t';
+let view='t',W=null,back='t',per='w';
+const cur=()=>st.plans.find(x=>x.id===W);
+function openW(id){if(view!=='w')back=view;W=id;st.tl=false;view='w';render();scrollTo(0,0)}
+$('wBack').onclick=()=>{view=back||'t';render();scrollTo(0,0)};
 function render(){
  $('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
  const act=st.plans.filter(isToday),p=plan();
- $('vToday').hidden=view!=='t';$('vPlans').hidden=view!=='p';
- $('tT').setAttribute('aria-pressed',view==='t');$('tP').setAttribute('aria-pressed',view==='p');
- $('heroBox').hidden=!p;$('emptyBox').hidden=!!p;$('tlBox').hidden=!p;
- if(p&&SUR.length){renderToday(p);renderOthers(act.filter(x=>x!==p))}else $('wlBox').hidden=true;
+ if(view==='w'&&!cur())view=back||'t';
+ for(const[v,id]of[['t','vToday'],['p','vPlans'],['s','vStats'],['w','vWird']])$(id).hidden=view!==v;
+ const tab=view==='w'?back:view;$('tT').setAttribute('aria-pressed',tab==='t');$('tP').setAttribute('aria-pressed',tab==='p');$('tS').setAttribute('aria-pressed',tab==='s');
+ $('dHero').hidden=!st.plans.length;$('emptyBox').hidden=!!st.plans.length;
+ if(SUR.length){renderDash(act);if(view==='w')renderWird(cur());if(view==='s')renderStats()}
  renderPlans();paintNt();
 }
-function renderToday(p){
- const S=sessions(p),d=dayDone(p),nm=nowMin(),U=units(p);
- const next=S.find(x=>!sDone(x,d)&&x.t<=nm)||S.find(x=>!sDone(x,d));
- const pc=Math.min(100,Math.round(d.length/U*100));
- $('arc').style.strokeDashoffset=326.7*(1-pc/100);$('pct').textContent=ar(pc)+'٪';
- $('hName').textContent=p.name;$('mStreak').textContent=streak(p)>1?'🔥 '+cnt(streak(p),p.rep==='weekly'?WK:DY)+' ورا بعض':'';$('tlH').textContent='جلسات '+p.name;
- $('readBtn').hidden=$('doneBtn').hidden=!next;
- if(!next){$('nl').textContent='ما شاء الله';$('np').textContent='أتممت وِردك';$('ns').textContent='سورة '+sur(p.s)[1]+' · تقبّل الله منك';$('nc').textContent=''}
- else{
-  const[l1,l2]=label(p,next),late=S.filter(x=>x.t<=nm&&!sDone(x,d)).length;
-  $('np').textContent=l1;$('ns').textContent='سورة '+sur(p.s)[1]+(l2?' · '+l2:'');
-  if(next.t>nm){$('nl').textContent='الجلسة القادمة';$('nc').textContent=fmt(next.t)+' · بعد '+(next.t-nm>=60?ar(Math.floor((next.t-nm)/60))+' س '+ar((next.t-nm)%60)+' د':cnt(next.t-nm,MN))}
-  else{$('nl').textContent='حان وقتها';$('nc').textContent=late>1?'متأخر عليك '+cnt(late,JS):'موعدها '+fmt(next.t)}
-  $('readBtn').onclick=()=>openR(p,next);$('doneBtn').onclick=()=>mark(p,next,true);
- }
+/* ---- shared pieces ---- */
+const WS=['ح','ن','ث','ر','خ','ج','س'];
+const ring=pc=>`<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1f4a55" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#e2b54a" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pc/100)}"/></svg><b>${ar(pc)}٪</b><span>اليوم</span></div>`;
+const hero=o=>`<div class="hn"><b>${o.name}</b><span>${o.streak||''}</span></div><div class="in">${ring(o.pc)}<div><div class="nl">${o.nl}</div><div class="np">${o.np}</div><div class="ns">${o.ns||''}</div><div class="nc">${o.nc||''}</div></div></div>${o.k?`<div class="acts"><button class="pri" type="button" data-rd="${o.k}">اقرأ الآن</button><button class="ok2" type="button" data-dn="${o.k}">قرأتها ✓</button></div>`:''}`;
+function nextInfo(p){const S=sessions(p),d=dayDone(p),nm=nowMin(),x=nextOf(p);if(!x)return null;const[l1,l2]=label(p,x),late=S.filter(y=>y.t<=nm&&!sDone(y,d)).length;
+ return{x,l1,ns:'سورة '+sur(p.s)[1]+(l2?' · '+l2:''),nl:x.t>nm?'الجلسة القادمة':'حان وقتها',nc:x.t>nm?fmt(x.t)+' · بعد '+(x.t-nm>=60?ar(Math.floor((x.t-nm)/60))+' س '+ar((x.t-nm)%60)+' د':cnt(x.t-nm,MN)):late>1?'متأخر عليك '+cnt(late,JS):'موعدها '+fmt(x.t),k:p.id+':'+x.i}}
+const pct=p=>Math.min(100,Math.round(dayDone(p).length/units(p)*100));
+const rpt=p=>p.rep==='daily'?'كل يوم':p.rep==='weekly'?'كل '+WD[+p.wd].replace('ال',''):p.date<today()?'انتهت':'مرة وحدة';
+/* history: what was read on a day, and whether a wird was due that day */
+const born=p=>{const t=+String(p.id).slice(1),d=t>1e12?new Date(t):new Date(2000,0,1);d.setHours(0,0,0,0);return d};
+const due=(p,d)=>p.rep==='once'?dk(d)===p.date:d>=born(p)&&(p.rep==='daily'||d.getDay()===+p.wd);
+const got=(p,d)=>Math.min(units(p),((st.prog[p.id]||{})[dk(d)]||[]).length);
+const day0=(n=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d};
+const pgs=u=>{const v=u/2;return v%1?(v<1?'نص':ar(Math.floor(v))+'٫٥'):ar(v)};
+const pgW=u=>{const v=u/2;return !u?'ولا صفحة':v%1?(v<1?'نص صفحة':pgs(u)+' صفحة'):cnt(v,PG)};
+function readStreak(){let n=0,d=day0();const any=d=>st.plans.some(p=>got(p,d));if(!any(d))d.setDate(d.getDate()-1);while(any(d)&&n<3650){n++;d.setDate(d.getDate()-1)}return n}
+function best(p){let b=0,c=0;for(let d=new Date(born(p));d<=day0();d.setDate(d.getDate()+1)){if(!due(p,d))continue;if(got(p,d)>=units(p)){c++;b=Math.max(b,c)}else if(dk(d)!==today())c=0}return b}
+/* the last 7 days; for a weekly wird the last 7 times it was due */
+function week(p){let h='';const wkl=p.rep==='weekly',t0=day0(),back0=wkl?(t0.getDay()-+p.wd+7)%7:0;for(let k=6;k>=0;k--){const d=day0(wkl?back0+k*7:k),u=units(p),g=got(p,d),isT=dk(d)===today();
+ const c=!due(p,d)?(g?'h':'x'):g>=u?'f':g?'h':isT?'t':'';h+=`<div><span>${wkl?ar(d.getDate())+'/'+ar(d.getMonth()+1):WS[d.getDay()]}</span><div class="dot ${c}" style="--v:${Math.round(g/u*100)}%" title="${d.toLocaleDateString('ar-EG',{weekday:'long'})}"></div></div>`}return `<div class="wk">${h}</div>`}
+function month(val,cap){/* val(d) -> [level 0..4 or -1 when nothing was due, caption] */
+ const t=day0(),f=new Date(t.getFullYear(),t.getMonth(),1),n=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),off=(f.getDay()+1)%7;
+ let h=['س','ح','ن','ث','ر','خ','ج'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(off);
+ for(let i=1;i<=n;i++){const d=new Date(f.getFullYear(),f.getMonth(),i);if(d>t){h+=`<button type="button" class="na" disabled>${ar(i)}</button>`;continue}const[l,c]=val(d);
+  h+=`<button type="button" class="${l<0?'na':'l'+l}${i===t.getDate()?' td':''}" data-cap="${esc(d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+': '+c)}" data-cid="${cap}">${ar(i)}</button>`}
+ return `<div class="cal">${h}</div><div class="lgd">أقل <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> أكتر</div><div class="cap" id="${cap}">اضغط على يوم لتشوف شو قرأت فيه</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cap]');if(b){$(b.dataset.cid).textContent=b.dataset.cap}});
+
+/* ---- Today: the next session across all wirds, then every wird of today with what is read and what is not ---- */
+function renderDash(T){
+ const tot=T.reduce((a,p)=>a+units(p),0),dn=T.reduce((a,p)=>a+Math.min(units(p),dayDone(p).length),0),pc=tot?Math.min(100,Math.round(dn/tot*100)):0,fin=T.filter(pDone).length,rs=readStreak();
+ const u=T.filter(p=>!pDone(p)).sort((a,b)=>nextOf(a).t-nextOf(b).t)[0],sk=rs>1?'🔥 '+cnt(rs,DY)+' ورا بعض':'';
+ let o;
+ if(u){const i=nextInfo(u);o={name:'اليوم',streak:sk,pc,nl:i.nl+' · '+esc(u.name),np:i.l1,ns:i.ns,nc:i.nc,k:i.k}}
+ else if(T.length)o={name:'اليوم',streak:sk,pc:100,nl:'ما شاء الله',np:'خلصت وِرد اليوم',ns:'قرأت '+pgW(dn)+' · تقبّل الله',nc:''};
+ else{const nx=st.plans.filter(p=>p.rep==='weekly').sort((a,b)=>((+a.wd-new Date().getDay()+7)%7)-((+b.wd-new Date().getDay()+7)%7))[0];
+  o={name:'اليوم',streak:sk,pc:0,nl:'ما في وِرد اليوم',np:'استراحة',ns:nx?esc(nx.name)+' · يوم '+WD[+nx.wd]:'',nc:''}}
+ $('dHero').innerHTML=hero(o);
+ $('wlBox').hidden=!T.length;$('wlSum').textContent=T.length?'خلصت '+ar(fin)+' من '+ar(T.length)+' · قرأت '+pgW(dn):'';
+ const O=[...T].sort((a,b)=>pDone(a)-pDone(b)||(nextOf(a)||{t:0}).t-(nextOf(b)||{t:0}).t);
+ $('wl').innerHTML=O.map(p=>{const n=nextOf(p),nm=nowMin(),c=pct(p),S=sessions(p),k=S.filter(x=>sDone(x,dayDone(p))).length;
+  if(!n)return `<button type="button" class="wc dn" data-w="${p.id}"><span class="x"><b>${esc(p.name)}</b><small>قرأت ${cnt(S.length,JS)} · تقبّل الله</small></span><span class="st ok">✓ خلص</span></button>`;
+  const[l1]=label(p,n),dueN=n.t<=nm;
+  return `<button type="button" class="wc${dueN?' due':''}" data-w="${p.id}"><span class="x"><b>${esc(p.name)}</b><small>${dueN?'حان وقتها · ':fmt(n.t)+' · '}${l1} · قرأت ${ar(k)} من ${ar(S.length)}</small><span class="bar"><i style="width:${c}%"></i></span></span><span class="st${k?' go2':''}">${k?ar(c)+'٪':'لسا'}</span></button>`}).join('');
+}
+
+/* ---- one wird's own page: today, its sessions, its week and month, its settings ---- */
+function renderWird(p){
+ const s=sur(p.s);$('wName').textContent=p.name;$('wBadge').textContent=rpt(p);$('wSub').textContent='سورة '+s[1]+' · '+sumTxt(p);
+ const sk=streak(p)>1?'🔥 '+cnt(streak(p),p.rep==='weekly'?WK:DY)+' ورا بعض':'';let o;
+ if(!isToday(p))o={name:'اليوم',streak:sk,pc:0,nl:'مش اليوم',np:p.rep==='weekly'?'يوم '+WD[+p.wd]:'انتهت',ns:p.rep==='weekly'?'بيرجع '+WD[+p.wd]+' الجاي':'كانت '+p.date,nc:''};
+ else{const i=nextInfo(p);o=i?{name:'اليوم',streak:sk,pc:pct(p),nl:i.nl,np:i.l1,ns:i.ns,nc:i.nc,k:i.k}:{name:'اليوم',streak:sk,pc:100,nl:'ما شاء الله',np:'أتممته اليوم',ns:'سورة '+s[1]+' · تقبّل الله منك',nc:''}}
+ $('wHero').innerHTML=hero(o);
+ $('tlBox').hidden=!isToday(p);if(isToday(p))renderTl(p);
+ let pages=0,full=0;for(const[k,v]of Object.entries(st.prog[p.id]||{})){pages+=v.length;if(v.length>=units(p))full++}
+ $('wStats').innerHTML=`<div class="blk"><h3>سجلّه</h3><div class="tiles">
+  <div class="tile"><b>${pgs(pages)}</b><span>صفحة قرأتها فيه</span></div><div class="tile"><b>${ar(full)}</b><span>${p.rep==='weekly'?'مرة':'يوم'} كمّلته</span></div>
+  <div class="tile"><b>${ar(streak(p))}</b><span>السلسلة هلأ</span></div><div class="tile"><b>${ar(best(p))}</b><span>أطول سلسلة</span></div></div></div>
+  <div class="blk"><h3>${p.rep==='weekly'?'آخر ٧ مرات':'آخر ٧ أيام'}</h3>${week(p)}</div>
+  <div class="blk"><h3>هالشهر</h3>${month(d=>{if(!due(p,d)){const g=got(p,d);return[g?1:-1,g?'قرأت '+pgW(g):'مش يومه']}const g=got(p,d),u=units(p);return[g>=u?4:g?Math.max(1,Math.ceil(g/u*3)):0,g>=u?'كمّلته ✓':g?'قرأت '+pgs(g)+' من '+pgW(u):'ما قرأت']},'wCap')}</div>`;
+ $('wSet').innerHTML=`<div class="blk"><h3>إعداداته</h3><div class="set">${PUSH?`<button type="button" data-nt="${p.id}"><span>${p.noti===false?'🔕 التنبيه مسكّر لهالوِرد':'🔔 التنبيه شغّال لهالوِرد'}</span><span>${p.noti===false?'شغّل':'سكّر'}</span></button>`:''}<button type="button" data-ed="${p.id}"><span>✏️ تعديل الوِرد</span><span>‹</span></button><button type="button" class="del" data-del="${p.id}"><span>🗑 حذف الوِرد</span><span></span></button></div></div>`;
+}
+function renderTl(p){
+ const S=sessions(p),d=dayDone(p),nm=nowMin(),next=nextOf(p);$('tlH').textContent='جلسات اليوم';
  /* sessions already read fold into one line; when the whole wird is read, the schedule folds away */
  const D=S.filter(x=>sDone(x,d)),L=st.tl?S:S.filter(x=>!sDone(x,d)).slice(0,4);
  $('tlToggle').textContent=st.tl?'إخفاء':'عرض الكل ('+ar(S.length)+')';
  $('tl').innerHTML=(!st.tl&&D.length?`<button type="button" class="it sum" id="tlDone"><span class="ck">✓</span>قرأت ${cnt(D.length,JS)} من ${ar(S.length)}</button>`:'')+L.map(x=>{const[l1,l2]=label(p,x),dn=sDone(x,d);
   return `<div class="it${dn?' d':''}${next&&x.i===next.i?' cur':''}${!dn&&x.t<=nm?' late':''}"><span class="t">${fmt(x.t)}</span><span class="p" data-o="${x.i}">${l1}<small>${l2||'&nbsp;'}</small></span><button type="button" class="ck" data-i="${x.i}" aria-label="تمّت">${dn?'✓':''}</button></div>`}).join('');
 }
-function renderOthers(O){
- $('wlBox').hidden=!O.length;O.sort((a,b)=>pDone(a)-pDone(b));
- $('wl').innerHTML=O.map(p=>{const d=dayDone(p),U=units(p),n=nextOf(p),nm=nowMin(),pc=Math.min(100,Math.round(d.length/U*100));
-  if(!n)return `<button type="button" class="wc dn" data-p="${p.id}"><span class="x"><b>${esc(p.name)}</b><small>خلص اليوم · تقبّل الله</small></span><span class="go">✓</span></button>`;
-  const[l1]=label(p,n),due=n.t<=nm;
-  return `<button type="button" class="wc${due?' due':''}" data-p="${p.id}"><span class="x"><b>${esc(p.name)}</b><small>${due?'حان وقتها · ':fmt(n.t)+' · '}${l1}</small><span class="bar"><i style="width:${pc}%"></i></span></span><span class="go">${ar(pc)}٪</span></button>`}).join('');
+
+/* ---- إنجازي: today / this week / this month ---- */
+function renderStats(){
+ seg($('sPer'),[['d','اليوم'],['w','الأسبوع'],['m','الشهر']],per,v=>{per=v;render()});
+ const N=per==='d'?1:per==='w'?7:day0().getDate(),D=[...Array(N)].map((_,i)=>day0(N-1-i));
+ let pages=0,full=0,dueN=0,active=0;const tot=d=>st.plans.reduce((a,p)=>a+got(p,d),0);
+ for(const d of D){const t=tot(d);pages+=t;if(t)active++;for(const p of st.plans)if(due(p,d)){dueN++;if(got(p,d)>=units(p))full++}}
+ let h=`<div class="blk" style="margin-top:14px"><div class="tiles">
+  <div class="tile"><b>${pgs(pages)}</b><span>صفحة قرأتها</span></div><div class="tile"><b>${ar(full)}<small style="font-size:15px;color:var(--mute)"> من ${ar(dueN)}</small></b><span>وِرد كمّلته</span></div>
+  ${per!=='d'?`<div class="tile"><b>${ar(active)}<small style="font-size:15px;color:var(--mute)"> من ${ar(N)}</small></b><span>يوم قرأت فيه</span></div>`:''}<div class="tile"><b>${ar(readStreak())}</b><span>يوم ورا بعض</span></div></div></div>`;
+ if(per==='w'){const v=D.map(tot),mx=Math.max(1,...v);
+  h+=`<div class="blk"><h3>صفحات كل يوم</h3><div class="bars">${D.map((d,i)=>{const isT=i===6,lab=v[i]&&(isT||v[i]===mx);return `<button type="button" class="${isT?'td':''}" data-cap="${esc(d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+': '+(v[i]?'قرأت '+pgW(v[i]):'ما قرأت'))}" data-cid="sCap"><em>${lab?pgs(v[i]):''}</em><i class="${v[i]?'':'z'}" style="height:${v[i]/mx*100}%"></i><small>${isT?'اليوم':WS[d.getDay()]}</small></button>`}).join('')}</div><div class="cap" id="sCap">اضغط على يوم لتشوف شو قرأت فيه</div></div>`}
+ if(per==='m'){const mx=Math.max(1,...D.map(tot));h+=`<div class="blk"><h3>كل يوم بالشهر</h3>${month(d=>{const t=tot(d),dd=st.plans.filter(p=>due(p,d)),c=dd.filter(p=>got(p,d)>=units(p)).length;return[t?Math.max(1,Math.ceil(t/mx*4)):dd.length?0:-1,(t?'قرأت '+pgW(t):'ما قرأت')+(dd.length?' · كمّلت '+ar(c)+' من '+ar(dd.length):'')]},'sCap')}</div>`}
+ const P=st.plans.filter(p=>D.some(d=>due(p,d)||got(p,d)));
+ h+=`<div class="blk"><h3>${per==='d'?'شو قرأت اليوم وشو لأ':'كل وِرد'}</h3><div class="wl">${P.length?P.map(p=>{const dd=D.filter(d=>due(p,d)),c=dd.filter(d=>got(p,d)>=units(p)).length,g=D.reduce((a,d)=>a+got(p,d),0),r=dd.length?Math.round(c/dd.length*100):0;
+  const stt=per==='d'?(c?'<span class="st ok">✓ خلص</span>':g?`<span class="st go2">${ar(Math.round(g/units(p)*100))}٪</span>`:'<span class="st">لسا</span>'):`<span class="st${r>=100?' ok':r?' go2':''}">${ar(c)}/${ar(dd.length)}</span>`;
+  return `<button type="button" class="wc" data-w="${p.id}"><span class="x"><b>${esc(p.name)}</b><small>قرأت ${pgW(g)}${per!=='d'&&dd.length?' · كمّلته '+ar(c)+' من '+ar(dd.length):''}</small><span class="bar"><i style="width:${per==='d'?Math.round(g/units(p)*100):r}%"></i></span></span>${stt}</button>`}).join(''):'<p style="color:var(--mute)">ما في وِرد بهالفترة.</p>'}</div></div>`;
+ $('sBody').innerHTML=h;
 }
 function renderPlans(){
  $('plans').innerHTML=st.plans.length?st.plans.map(p=>{const s=sur(p.s);const old=p.rep==='once'&&p.date<today();
-  return `<div class="pc"><div class="h"><div><h3>${esc(p.name)}</h3><p>سورة ${s?s[1]:''} · ${s?sumTxt(p):''}</p></div><span class="badge">${p.rep==='daily'?'كل يوم':p.rep==='weekly'?'كل '+WD[+p.wd].replace('ال',''):old?'انتهت':'اليوم فقط'}</span></div>
-  <div class="a">${PUSH?`<button type="button" data-nt="${p.id}" aria-label="تنبيهات هالخطة">${p.noti===false?'🔕 بدون تنبيه':'🔔 تنبيه'}</button>`:''}<button type="button" data-ed="${p.id}">تعديل</button><button type="button" class="del" data-del="${p.id}">حذف</button></div></div>`}).join(''):'<p style="color:var(--mute)">لا توجد خطط بعد.</p>';
+  return `<div class="pc" data-w="${p.id}" role="button" tabindex="0"><div class="h"><div><h3>${esc(p.name)}</h3><p>سورة ${s?s[1]:''} · ${s?sumTxt(p):''}${PUSH&&p.noti===false?' · 🔕':''}</p></div><span class="badge">${rpt(p)}</span></div>${s&&p.rep!=='once'?week(p):''}</div>`}).join(''):'<p style="color:var(--mute)">ما في وِردات لسا.</p>';
  const sg=SUR.length?SG.map((g,i)=>{const s=sur(g.s);return `<button type="button" data-sg="${i}"><b>${g.name}</b><small>${g.note} · ${ar(s[4]-s[3]+1)} ص</small></button>`}).join(''):'';
  $('sgT').innerHTML=$('sgP').innerHTML=sg;
 }
@@ -401,7 +509,7 @@ $('edX').onclick=()=>{$('ed').hidden=true};
 $('edOk').onclick=()=>{
  const p=Object.assign({},E);if(E._auto||!p.name)p.name='ورد '+sur(p.s)[1];delete p._auto;if(p.rep==='once')p.date=today();if(p.rep!=='weekly')delete p.wd;
  const k=st.plans.findIndex(x=>x.id===p.id);if(k>=0)st.plans[k]=p;else st.plans.push(p);
- st.active=p.id;save();$('ed').hidden=true;view='t';render();if(PUSH&&!ntOn()&&!st.ntAsked){st.ntAsked=1;lsave();openCal()}
+ st.active=p.id;save();$('ed').hidden=true;if(view!=='w')back=view==='s'?'t':view;W=p.id;view='w';render();scrollTo(0,0);if(PUSH&&!ntOn()&&!st.ntAsked){st.ntAsked=1;lsave();openCal()}
 };
 
 /* ---------- notifications: Web Push from our small server (wird-push on Cloudflare).
@@ -565,20 +673,23 @@ $('rpt').onclick=()=>{st.rep=REPS[(REPS.indexOf(st.rep||1)+1)%REPS.length];lsave
 
 /* events */
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-new],[data-sg],[data-p],[data-ed],[data-del],[data-cal],[data-nt],[data-i],[data-o]');if(!t)return;const p=plan();
+ const t=e.target.closest('[data-new],[data-sg],[data-w],[data-rd],[data-dn],[data-ed],[data-del],[data-cal],[data-nt],[data-i],[data-o]');if(!t)return;const p=cur();
+ const pk=k=>{const[a,b]=k.split(':'),g=st.plans.find(x=>x.id===a);return g&&[g,sessions(g)[+b]]};
  if(t.hasAttribute('data-new')){if(SUR.length)openEd()}
- else if(t.dataset.p){const g=st.plans.find(x=>x.id===t.dataset.p);if(g&&!pDone(g)){st.active=g.id;st.tl=false;lsave();render();scrollTo({top:0,behavior:'smooth'})}}
+ else if(t.dataset.w)openW(t.dataset.w);
+ else if(t.dataset.rd){const r=pk(t.dataset.rd);if(r)openR(...r)}
+ else if(t.dataset.dn){const r=pk(t.dataset.dn);if(r)mark(r[0],r[1],true)}
  else if(t.dataset.ed)openEd(st.plans.find(x=>x.id===t.dataset.ed));
  else if(t.dataset.cal)openCal();
  else if(t.dataset.nt){const g=st.plans.find(x=>x.id===t.dataset.nt);if(g){g.noti=g.noti===false;if(g.noti)delete g.noti;else g.noti=false;save();render();if(g.noti!==false&&!ntOn())openCal()}}
  else if(t.dataset.sg)openEd(null,SG[+t.dataset.sg]);
- else if(t.dataset.del){if(t.dataset.sure){const g=st.plans.find(x=>x.id===t.dataset.del);st.plans=st.plans.filter(x=>x.id!==t.dataset.del);delete st.prog[t.dataset.del];save();render()}else{t.dataset.sure=1;t.textContent='تأكيد الحذف'}}
+ else if(t.dataset.del){if(t.dataset.sure){const g=st.plans.find(x=>x.id===t.dataset.del);st.plans=st.plans.filter(x=>x.id!==t.dataset.del);delete st.prog[t.dataset.del];if(view==='w')view=back||'p';save();render()}else{t.dataset.sure=1;t.textContent='تأكيد الحذف'}}
  else if(t.dataset.i&&p){const x=sessions(p)[+t.dataset.i];mark(p,x,!sDone(x,dayDone(p)))}
  else if(t.dataset.o&&p)openR(p,sessions(p)[+t.dataset.o]);
 });
 $('tlToggle').onclick=()=>{st.tl=!st.tl;lsave();render()};
 document.addEventListener('click',e=>{if(e.target.closest('#tlDone')){st.tl=true;lsave();render()}});
-$('tT').onclick=()=>{view='t';render()};$('tP').onclick=()=>{view='p';render()};
+$('tT').onclick=()=>{view='t';render();scrollTo(0,0)};$('tP').onclick=()=>{view='p';render();scrollTo(0,0)};$('tS').onclick=()=>{view='s';render();scrollTo(0,0)};
 $('ed').onclick=e=>{if(e.target===$('ed'))$('ed').hidden=true};$('cal').onclick=e=>{if(e.target===$('cal'))$('cal').hidden=true};
 
 fetch('data/surahs.json').then(r=>r.json()).then(j=>{setSur(j);render();ntSync();ntClear()}).catch(()=>render());
@@ -588,7 +699,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v15';
+const APPV='wird-v16';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
