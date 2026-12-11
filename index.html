@@ -59,7 +59,7 @@ h2{font-size:18px;margin:0}
 .wc .go,.wc .st.go2{color:var(--goldt)}
 .updBar{display:block;width:calc(100% - 36px);max-width:604px;margin:12px auto 0;min-height:44px;background:var(--gold);color:#1b1505;font-size:15px}
 .ver{text-align:center;margin:20px 0 8px;color:var(--mute);font-size:13px}
-.sh2{font-size:17px;margin:22px 0 10px}.wc.gone{opacity:.7}.wc.gone em{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}.sh3{font-size:15px;margin:16px 0 8px}
+.sh2{font-size:17px;margin:22px 0 10px}.wpl{margin:0;padding-inline-start:20px;line-height:1.9;font-size:15px}.wc.gone{opacity:.7}.wc.gone em{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}.sh3{font-size:15px;margin:16px 0 8px}
 .frc{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--deep);color:#fff;border-radius:18px;padding:14px 16px;min-height:64px}
 .frc b{display:block;font-size:16px;color:var(--gold)}.frc small{display:block;font-size:13px;color:#a9bcb8;margin-top:2px}.frc span:last-child{margin-inline-start:auto;font-size:22px;color:var(--gold)}
 .frp{display:flex;align-items:center;gap:8px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 8px}
@@ -258,7 +258,8 @@ h2{font-size:18px;margin:0}
   <button type="button" class="row1" id="gExp"><span>⬇️ احفظ نسخة احتياطية</span><span>‹</span></button>
   <button type="button" class="row1" id="gImp"><span>⬆️ رجّع من نسخة احتياطية</span><span>‹</span></button>
   <input type="file" id="gFile" accept=".json,application/json" hidden>
-  <p class="hint" id="gMsg" hidden></p></div>
+  <p class="hint" id="gMsg" hidden></p>
+  <button type="button" class="row1" id="gWipe" style="color:var(--warn)"><span>🗑️ امسح كل إشي وابدأ من جديد</span><span>‹</span></button></div>
  <div class="grp"><h3>عن وِرد</h3>
   <p class="hint" style="margin-top:0">وِرد بيساعدك تقسّم قراءتك للقرآن على جلسات قصيرة خلال اليوم. ما في حساب ولا تسجيل دخول. كل إشي على جهازك، والسيرفر الصغير للتنبيهات بيعرف بس رقم عشوائي لجهازك ومواعيد جلساتك.</p>
   <p class="hint">النص القرآني برسم المصحف (رواية حفص)، والتلاوات من everyayah.com.</p>
@@ -370,6 +371,18 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
   <ol class="ist" id="instS"></ol>
   <div class="tip" id="instN"></div>
   <button class="sec" type="button" id="instX" style="width:100%;margin-top:12px">تم</button>
+ </div>
+</div>
+<div class="sheet" id="wipe" hidden>
+ <div role="dialog" aria-labelledby="wipeT">
+  <div class="grab"></div>
+  <h2 id="wipeT">تمسح كل إشي؟</h2>
+  <p style="margin:0 0 10px">بيرجع وِرد متل أول مرة فتحته. رح ينمسح:</p>
+  <ul class="wpl"><li>كل وِرداتك وجلساتها</li><li>سجلّك كله: الصفحات والأيام والسلسلة بـ«إنجازي»</li><li>علاماتك 🔖 ووين وصلت بالمصحف</li><li>إعداداتك، والتنبيهات على هالتلفون</li></ul>
+  <div class="tip" style="color:var(--warn)"><b>ما في رجعة</b> إلا إذا عندك نسخة احتياطية. احفظ نسخة أول إذا ممكن تحتاجها.</div>
+  <button class="sec" type="button" id="wipeB" style="width:100%;margin-top:14px">⬇️ احفظ نسخة احتياطية أول</button>
+  <button class="pri" type="button" id="wipeGo" style="width:100%;margin-top:10px;background:var(--warn);color:#fff">امسح كل إشي</button>
+  <button class="sec" type="button" id="wipeX" style="width:100%;margin-top:10px">لا، رجّعني</button>
  </div>
 </div>
 <div class="sheet" id="cal" hidden>
@@ -614,6 +627,16 @@ $('gExp').onclick=async()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);gMsg('✓ انحفظت النسخة: '+name);
 };
 $('gImp').onclick=()=>$('gFile').click();
+/* clear everything: notifications off on the server and on this phone, every stored thing gone, then start like the first time */
+$('gWipe').onclick=()=>{$('wipe').hidden=false};
+$('wipeX').onclick=()=>{$('wipe').hidden=true};
+$('wipeB').onclick=()=>$('gExp').click();
+$('wipeGo').onclick=async()=>{const b=$('wipeGo');b.disabled=true;b.textContent='جاري المسح…';
+ const T=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+ try{if(st.push||localStorage.getItem(DEVK))await T(api('/off',{id:devId()}),4000)}catch(e){}
+ try{if(navigator.serviceWorker){const r=await T(navigator.serviceWorker.getRegistration(),2000);if(r){const s2=await T(r.pushManager.getSubscription(),2000);if(s2)await T(s2.unsubscribe(),2000);(await T(r.getNotifications(),2000)||[]).forEach(n=>n.close())}}}catch(e){}
+ clearTimeout(ntT);try{localStorage.clear()}catch(e){}st=null;
+ location.replace(location.pathname)};
 $('gFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const o=JSON.parse(await f.text());if(!o||o.app!=='wird'||!o.data||!Array.isArray(o.data.plans))throw 0;
   if(!confirm('رح نحط مكان وِرداتك الحالية '+cnt(o.data.plans.length,['وِرد','وِردين','وِردات'])+' من النسخة، مع سجلّهم. متأكد؟'))return;
@@ -1101,7 +1124,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|work
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v29';
+const APPV='wird-v30';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
