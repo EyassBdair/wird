@@ -1,0 +1,622 @@
+/* The reader: pages, ayah marks, listening bar, ayah sheet. */
+
+#rd {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9;
+  overflow: hidden;
+}
+/* the bars float over the page, so showing or hiding them never moves the text */
+.rh {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 2;
+  background: var(--deep);
+  color: #eadfc6;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.25s,
+    opacity 0.25s;
+}
+.rh b {
+  flex: 1;
+  font-size: 16px;
+  padding-inline-start: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rh #aud[aria-pressed="true"] {
+  background: var(--gold);
+  color: #1b1505;
+}
+.rh button {
+  background: var(--deep2);
+  color: #fff;
+  min-height: 42px;
+  min-width: 44px;
+  padding: 0 12px;
+}
+#rd.bare .rh {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+#rd.bare .rf {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+#rhint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + 2px);
+  font-size: 13px !important;
+  padding: 7px 14px !important;
+  transform: translateX(-50%);
+  background: var(--deep);
+  color: #eadfc6;
+  font-size: 14px;
+  padding: 10px 16px;
+  border-radius: 99px;
+  pointer-events: none;
+  transition: opacity 0.6s;
+  white-space: nowrap;
+}
+/* every screen is exactly one phone screen: a mushaf page that does not fit at this font size continues on the next screen */
+#rb {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+#rb::-webkit-scrollbar {
+  display: none;
+}
+.page {
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 10px);
+  overflow: hidden;
+}
+.page > * {
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+}
+.pb {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pin {
+  font-size: 24px;
+}
+.pin .qt {
+  font-size: 1em !important;
+  line-height: var(--lh, 2.1);
+}
+.pin .bs {
+  font-size: 0.9em;
+  line-height: calc(var(--lh, 2) * 0.95);
+}
+.pin .sn {
+  font-size: max(17px, 0.72em);
+}
+.nx {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--deep);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  flex: none;
+}
+.pf {
+  align-items: center;
+}
+.nw {
+  white-space: nowrap;
+}
+#rd {
+  overflow: hidden;
+  overflow: clip;
+}
+.page {
+  overflow: clip;
+}
+.ph {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--mute);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  flex: none;
+}
+.ph b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.pf {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--mute);
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 6px;
+  flex: none;
+}
+.pf b {
+  color: var(--gold);
+  font-weight: 700;
+}
+.pn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    700 14px Plex,
+    sans-serif;
+  color: var(--mute);
+  margin-top: 6px;
+  flex: none;
+}
+.pn .pp {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.pn .pp i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+#rd.paper {
+  --bg: #f6eedb;
+  --ink: #2a2216;
+  --mute: #7d6f57;
+  --line: #e2d3b0;
+  --card: #fbf5e6;
+  color-scheme: light;
+}
+#rd.night {
+  --bg: #0b1a1e;
+  --ink: #e9e4d6;
+  --mute: #8fa3a4;
+  --line: #1d353c;
+  --card: #10252b;
+  color-scheme: dark;
+}
+#rd {
+  color: var(--ink);
+}
+/* a thin double frame around the text, like a printed mushaf page */
+.pb {
+  padding: 2px 4px;
+}
+.sn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    700 20px/1.6 Amiri,
+    serif;
+  color: var(--goldt);
+  margin: 2px 0 0;
+  white-space: nowrap;
+}
+.sn::before,
+.sn::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to var(--d, right), color-mix(in oklab, var(--ink) 22%, transparent), transparent);
+}
+.sn::after {
+  --d: left;
+}
+.bs {
+  font:
+    25px/2 "Amiri Quran",
+    serif;
+  text-align: center;
+  color: var(--ok);
+  margin: 0;
+}
+.qt {
+  font:
+    28px/2.15 "Amiri Quran",
+    serif;
+  text-align: justify;
+  text-align-last: center;
+  margin: 0;
+}
+.an {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25em;
+  height: 1.25em;
+  padding: 0 0.12em;
+  margin: 0 0.1em;
+  border: 1.2px solid color-mix(in oklab, var(--ink) 28%, transparent);
+  border-radius: 50%;
+  font:
+    700 0.5em/1 Plex,
+    sans-serif;
+  color: var(--mute);
+  vertical-align: 0.35em;
+  white-space: nowrap;
+}
+.rf {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 2;
+  padding: 12px 18px calc(env(safe-area-inset-bottom) + 12px);
+  border-top: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.15);
+  transition:
+    transform 0.25s,
+    opacity 0.25s;
+}
+.rf > button.stop {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.rf > button {
+  width: 100%;
+  background: var(--deep);
+  color: var(--gold);
+  min-height: 54px;
+}
+.ay {
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background 0.2s;
+}
+.ay.on {
+  background: color-mix(in oklab, var(--gold) 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 22%, transparent);
+}
+.ay.on .an {
+  background: var(--gold);
+  color: #1b1505;
+  border-color: var(--gold);
+}
+#rd.tst .ay:not(.rv) {
+  color: transparent;
+  text-decoration: underline dotted color-mix(in oklab, var(--ink) 30%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+#rd.tst .ay:not(.rv) .an {
+  color: var(--mute);
+}
+#tst[aria-pressed="true"] {
+  background: var(--gold);
+  color: #1b1505;
+}
+.ay.hold {
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+}
+#rb {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* listening: a small floating player over the page footer, the text stays clear */
+#mp {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--deep) 94%, transparent);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: fd 0.25s;
+}
+#rd:not(.bare) #mp {
+  display: none;
+}
+#mp button {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--deep2);
+  color: #eadfc6;
+  font-size: 18px;
+}
+#mp #mpP {
+  background: var(--gold);
+  color: #1b1505;
+  font-size: 16px;
+}
+.mpt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.35;
+}
+.mpt b {
+  font-size: 15px;
+}
+.mpt small {
+  font-size: 12px;
+  color: #a9bcb8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the ayah sheet: long press on any ayah */
+#ayS {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(0, 0, 0, 0.38);
+  display: flex;
+  align-items: flex-end;
+  animation: fd 0.2s;
+}
+.ays {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  max-height: 82%;
+  overflow: auto;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 24px 24px 0 0;
+  padding: 8px 18px calc(env(safe-area-inset-bottom) + 18px);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+  animation: up 0.25s;
+}
+@keyframes up {
+  from {
+    transform: translateY(40px);
+    opacity: 0.4;
+  }
+}
+.ayh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 4px;
+}
+.ayh b {
+  font-size: 15px;
+  color: var(--goldt);
+}
+.ayh button {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--mute);
+}
+.ayq {
+  font-family: var(--qf), "Amiri Quran", serif;
+  font-size: 25px;
+  line-height: 2.1;
+  text-align: center;
+  margin: 6px 0 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--bg);
+}
+.ayb {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.ayb #ayB[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: color-mix(in oklab, var(--gold) 14%, var(--bg));
+}
+.page:has(.ay.bm) .phs::after {
+  content: " 🔖";
+  font-size: 12px;
+}
+.ay.bm .an {
+  border-color: var(--gold);
+  color: var(--goldt);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 25%, transparent);
+}
+.bml {
+  display: grid;
+  gap: 8px;
+}
+.bmi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: right;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  color: var(--ink);
+}
+.bmi .bq {
+  flex: 1;
+  min-width: 0;
+}
+.bmi b {
+  display: block;
+  font-size: 15px;
+}
+.bmi small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--qf), "Amiri Quran", serif;
+  font-size: 16px;
+  margin-top: 2px;
+}
+.bmi .bx {
+  flex: none;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--mute);
+}
+.ayb button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 66px;
+  padding: 8px 2px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ayb button i {
+  font-style: normal;
+  font-size: 19px;
+  color: var(--goldt);
+}
+.ayb #ayP {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: #fff;
+}
+.ayb #ayP i {
+  color: var(--gold);
+}
+.ayf {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 1.95;
+}
+.ayf h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--goldt);
+}
+.ayf small {
+  display: block;
+  margin-top: 8px;
+  color: var(--mute);
+  font-size: 12px;
+}
+.au {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.au select {
+  flex: 1 1 100% !important;
+}
+.au #play {
+  flex: 1;
+}
+.au select {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0 10px;
+  font-size: 15px;
+}
+.au button {
+  flex: none;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--gold);
+  color: #1b1505;
+  white-space: nowrap;
+}
+.au button.rp {
+  background: var(--bg);
+  color: var(--mute);
+  border: 1px solid var(--line);
+  min-width: 52px;
+  padding: 0 10px;
+}
+.au button.rp[aria-pressed="true"] {
+  background: var(--deep);
+  color: var(--gold);
+  border-color: var(--deep);
+}
+#toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom) + 84px);
+  z-index: 14;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--deep);
+  color: #fff;
+  border: 1px solid var(--deep2);
+  border-radius: 16px;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.5s;
+}
+.am {
+  font-size: 13px;
+  color: var(--warn);
+  margin: -4px 0 8px;
+}

@@ -1,0 +1,31 @@
+/* Bottom tab bar. */
+
+.tabs {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 5;
+}
+.tabs button {
+  min-height: 62px;
+  border-radius: 0;
+  color: var(--mute);
+  font-size: 15px;
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.tabs button[aria-pressed="true"]::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--gold);
+  margin: 4px auto 0;
+}

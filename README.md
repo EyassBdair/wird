@@ -14,14 +14,23 @@
 - خطط مقترحة (يس، الملك، الكهف، الواقعة، الرحمن، البقرة في يوم) بتبدأ من الوقت الحالي.
 
 ## البنية
-- `index.html` — التطبيق كله.
+- `index.html` — الشاشات (HTML بس).
+- `css/` — التنسيق، ٨ ملفات بالترتيب.
+- `js/` — الكود، مقسوم طبقات (core ← domain ← services ← ui). الشرح الكامل بـ [js/README.md](js/README.md).
+- `sw.js` — الـ service worker: بيخلي التطبيق يشتغل بدون نت وبيخزّن الصوت اللي نزّلته.
 - `data/surahs.json` — فهرس السور: `[رقم، الاسم، عدد الآيات، أول صفحة، آخر صفحة]`.
 - `data/quran.json` — كل السور: `{رقم السورة: [[صفحة، [[آية، نص], ...]], ...]}`.
 - `fonts/` — خطوط Amiri Quran و Amiri و IBM Plex Sans Arabic (رخصة OFL).
+- السيرفر (التنبيهات والختمة الجماعية) بمستودع لحاله: wird-push.
 
 ## المصادر
 - النص: الرسم العثماني من موسوعة القرآن الكريم (QuranEnc) عبر حزمة `quran-json`.
 - حدود الصفحات: مصحف المدينة (604 صفحات، حفص) من حزمة `quran-meta`.
 
 ## النشر
-Settings → Pages → Deploy from a branch → `main` / root. ثم افتح الرابط في سفاري ← مشاركة ← إضافة إلى الشاشة الرئيسية.
+الرابط: https://wird.wird-push.workers.dev (Cloudflare Worker اسمه `wird`، ملفات ثابتة بس).
+1. غيّر النسخة: `C='wird-vN'` بـ `sw.js` و`APPV` بـ `js/services/update.js` مع بعض.
+2. من هالمجلد: `npx wrangler deploy --config wrangler.jsonc`.
+3. تأكد إن `https://wird.wird-push.workers.dev/sw.js` فيه النسخة الجديدة.
+
+للتثبيت عالتلفون: افتح الرابط بسفاري ← مشاركة ← إضافة إلى الشاشة الرئيسية.

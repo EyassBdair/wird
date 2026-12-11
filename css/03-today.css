@@ -1,0 +1,95 @@
+/* Today screen pieces: next session, ring, buttons. */
+
+.hero {
+  background: var(--deep);
+  color: #fff;
+  padding: 22px 0 34px;
+  border-radius: 0 0 30px 30px;
+}
+.hero .in {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+}
+.ring {
+  width: 118px;
+  height: 118px;
+  position: relative;
+}
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: var(--gold);
+}
+.ring span {
+  position: absolute;
+  bottom: 26px;
+  inset-inline: 0;
+  text-align: center;
+  font-size: 12px;
+  color: #a9bcb8;
+}
+.nl {
+  font-size: 14px;
+  color: #a9bcb8;
+}
+.np {
+  font:
+    700 clamp(30px, 10vw, 44px)/1.1 Amiri,
+    serif;
+  margin: 2px 0;
+  white-space: nowrap;
+}
+.ns {
+  font-size: 15px;
+  color: var(--gold);
+  min-height: 24px;
+}
+.nc {
+  font-size: 14px;
+  color: #a9bcb8;
+  min-height: 22px;
+}
+.acts {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+  margin-top: 22px;
+}
+.acts .ok2 {
+  background: var(--deep2);
+  color: #fff;
+}
+.hn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: #a9bcb8;
+}
+.hn b {
+  font-size: 17px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.empty {
+  text-align: center;
+  padding: 30px 0 10px;
+}
+.empty p {
+  color: #a9bcb8;
+  margin: 6px 0 18px;
+}

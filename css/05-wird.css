@@ -1,0 +1,91 @@
+/* One wird's screen: cards, timeline, stats tiles, khatma map. */
+
+.pc {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 12px;
+}
+.pc .h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pc h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: light-dark(#efe6cf, #22424a);
+  color: light-dark(#7a5a12, var(--gold));
+  white-space: nowrap;
+}
+.pc p {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 14px;
+}
+.pc .a {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.pc .a button {
+  min-height: 42px;
+  font-size: 14px;
+  padding: 0 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.pc .a .del {
+  color: var(--warn);
+  margin-inline-start: auto;
+}
+.add {
+  width: 100%;
+  border: 2px dashed var(--line);
+  color: var(--mute);
+  min-height: 60px;
+}
+.sg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: right;
+}
+.sg button {
+  display: block;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  min-height: 74px;
+  text-align: right;
+}
+.sg b {
+  display: block;
+  font-size: 15px;
+}
+.sg small {
+  display: block;
+  color: var(--mute);
+  font-weight: 400;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.hero .sg button {
+  background: var(--deep2);
+  border-color: #24525d;
+  color: #fff;
+}
+.hero .sg small {
+  color: #a9bcb8;
+}

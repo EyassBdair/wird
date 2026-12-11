@@ -1,0 +1,114 @@
+// Which notifications this phone should get: one per session, the evening reminder, the weekly summary.
+
+/* weekly summary: Friday about 21:00 (each phone a few minutes apart) */
+function weekRem() {
+  if (st.wk === false || !st.plans.length) return null;
+  const at = new Date();
+  at.setHours(21, 0, 0, 0);
+  at.setMinutes(devShift());
+  at.setDate(at.getDate() + ((5 - at.getDay() + 7) % 7));
+  if (at.getTime() < Date.now() - 60000) at.setDate(at.getDate() + 7);
+  /* the 7 days ending that Friday; what is read later will sync again and update this */
+  let u = 0,
+    days = 0;
+  for (let k = 0; k < 7; k++) {
+    const d = new Date(at);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - k);
+    if (d > day0()) continue;
+    const g = allP().reduce((a, p) => a + got(p, d), 0);
+    u += g;
+    if (g) days++;
+  }
+  const body = u
+    ? 'قرأت ' +
+      pgW(u) +
+      ' هالأسبوع، ' +
+      (days === 7 ? 'كل يوم' : days === 1 ? 'بيوم واحد من ٧' : 'بـ ' + cnt(days, DY) + ' من ٧') +
+      '. تقبّل الله منك 🌙'
+    : 'ما قرأت هالأسبوع. الأسبوع الجاي فرصة جديدة، ولو صفحة وحدة 🌙';
+  return {
+    min: at.getUTCHours() * 60 + at.getUTCMinutes(),
+    day: at.toISOString().slice(0, 10),
+    skip: null,
+    title: 'وِرد · ملخص أسبوعك',
+    body,
+    tag: 'week',
+  };
+}
+function rems() {
+  const out = [],
+    now = Date.now(),
+    td = new Date();
+  td.setHours(0, 0, 0, 0);
+  {
+    const w = weekRem();
+    if (w) out.push(w);
+  }
+  /* evening: about 20:30 (each phone a few minutes apart), what is left of that day's wird
+     (today from what is read; the next two days in full, if the app is not opened) */
+  if (st.eve !== false)
+    for (let k = 0; k < 3; k++) {
+      const d = new Date(td);
+      d.setDate(d.getDate() + k);
+      const at = new Date(d);
+      at.setHours(20, 30 + devShift(), 0, 0);
+      if (at.getTime() < now) continue;
+      const P = st.plans.filter((p) => p.noti !== false && due(p, d));
+      if (!P.length) continue;
+      const tot = P.reduce((a, p) => a + units(p, d), 0),
+        left = P.reduce((a, p) => a + Math.max(0, units(p, d) - (k === 0 ? dayDone(p).length : 0)), 0);
+      if (!left) continue;
+      out.push({
+        min: at.getUTCHours() * 60 + at.getUTCMinutes(),
+        day: at.toISOString().slice(0, 10),
+        skip: null,
+        title: 'وِرد · تذكير المسا',
+        body:
+          (left < tot ? 'ضايلك ' + pgW(left) + ' من وِرد اليوم' : 'لسا ما قرأت وِرد اليوم (' + pgW(left) + ')') +
+          '. ولو صفحة وحدة 🌙',
+        tag: 'eve',
+      });
+    }
+  /* each session becomes one reminder: daily ones by UTC minute of day, one-day ones with their UTC date; a session ticked today is skipped today */
+  for (const p of st.plans) {
+    if (p.noti === false || (p.rep === 'once' && p.date < today())) continue;
+    const s = sur(p.s);
+    if (!s && !DR(p)) continue;
+    const days = DR(p)
+      ? [0, 1, 2, 3]
+          .map((k) => {
+            const d = new Date(td);
+            d.setDate(d.getDate() + k);
+            return d;
+          })
+          .filter((d) => due(p, d))
+      : p.rep === 'daily'
+        ? [td]
+        : p.rep === 'weekly'
+          ? [0, 1, 2, 3].map((w) => {
+              const d = new Date(td);
+              d.setDate(d.getDate() + ((+p.wd - d.getDay() + 7) % 7) + w * 7);
+              return d;
+            })
+          : [new Date(...p.date.split('-').map((v, i) => (i === 1 ? v - 1 : +v)))];
+    for (const base of days) {
+      const d0 = p.rep === 'daily' ? dayDone(p) : (st.prog[p.id] || {})[dk(base)] || [];
+      for (const x of sessions(p, base)) {
+        const at = new Date(base.getTime() + x.t * 60000),
+          done = sDone(x, d0),
+          [l1, l2] = label(p, x, base);
+        if (p.rep !== 'daily' && (done || at.getTime() < now - 60000)) continue;
+        out.push({
+          min: at.getUTCHours() * 60 + at.getUTCMinutes(),
+          day: p.rep === 'daily' ? null : at.toISOString().slice(0, 10),
+          skip: p.rep === 'daily' && done ? at.toISOString().slice(0, 10) : null,
+          title: 'وِرد · ' + ttl(p),
+          body: l1 + (l2 ? ' · ' + l2 : '') + ' — حان وقت وِردك',
+          tag: p.id + '-' + x.i,
+        });
+      }
+    }
+  }
+  return out.slice(0, 400);
+}
