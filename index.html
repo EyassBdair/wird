@@ -216,12 +216,24 @@ h2{font-size:18px;margin:0}
 .qt.dim{opacity:.3}
 .an{color:var(--gold);font-size:.8em;padding:0 2px;white-space:nowrap}
 .rf{padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line);background:var(--card)}
-.rf button{width:100%;background:var(--deep);color:var(--gold);min-height:54px}
+.rf>button{width:100%;background:var(--deep);color:var(--gold);min-height:54px}
+.ay{border-radius:8px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .2s}
+.ay.on{background:light-dark(#f3e3b5,#2a5560)}
+.au{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.au select{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:15px}
+.au button{flex:none;min-height:46px;padding:0 14px;border-radius:12px;background:var(--gold);color:#1b1505;white-space:nowrap}
+.au button.rp{background:var(--bg);color:var(--mute);border:1px solid var(--line);min-width:52px;padding:0 10px}
+.au button.rp[aria-pressed=true]{background:var(--deep);color:var(--gold);border-color:var(--deep)}
+.am{font-size:13px;color:var(--warn);margin:-4px 0 8px}
 </style>
 <div id="rd" hidden role="dialog" aria-label="القراءة">
  <div class="rh"><b id="rt"></b><button type="button" id="fm" aria-label="تصغير الخط">أ−</button><button type="button" id="fp" aria-label="تكبير الخط">أ+</button><button type="button" id="rc">إغلاق</button></div>
  <div id="rb"></div>
- <div class="rf"><button type="button" id="rdone">قرأتها ✓ — التالي</button></div>
+ <div class="rf">
+  <div class="au"><select id="qr" aria-label="القارئ"></select><button type="button" class="rp" id="rpt" aria-label="تكرار كل آية" aria-pressed="false">١×</button><button type="button" id="play">▶ استمع</button></div>
+  <p class="am" id="am" hidden></p>
+  <button type="button" id="rdone">قرأتها ✓ — التالي</button>
+ </div>
 </div>
 
 <script>
@@ -456,14 +468,14 @@ $('calX').onclick=()=>{$('cal').hidden=true};
 /* reader */
 let R=null;
 async function openR(p,x){
- R={p,x};const[l1,l2]=label(p,x),s=sur(p.s);$('rt').textContent=s[1]+' · '+l1+(l2?' · '+l2:'');
+ aStop();R={p,x};const[l1,l2]=label(p,x),s=sur(p.s);$('rt').textContent=s[1]+' · '+l1+(l2?' · '+l2:'');
  $('rb').innerHTML='<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';$('rd').hidden=false;
  let Q;try{Q=await loadS(p.s)}catch(e){$('rb').innerHTML='<div class="page"><p>تعذّر تحميل النص. تأكد من الاتصال أول مرة.</p></div>';return}
  if(!R||R.x!==x)return;
  const pa=s[3]+(x.a>>1),pb=s[3]+(x.b>>1);let h='';
  for(let pg=pa;pg<=pb;pg++){
   const ay=Q.get(pg)||[],cut=Math.ceil(ay.length/2),hf=(pg===pa&&x.a%2)?2:(pg===pb&&x.b%2===0)?1:0;
-  const part=(a,dim)=>a.length?`<p class="qt${dim?' dim':''}" style="font-size:${st.fs}px">${a.map(([n,t])=>esc(t)+' <span class="an">﴿'+ar(n)+'﴾</span>').join(' ')}</p>`:'';
+  const part=(a,dim)=>a.length?`<p class="qt${dim?' dim':''}" style="font-size:${st.fs}px">${a.map(([n,t])=>`<span class="ay" data-a="${n}">${esc(t)} <span class="an">﴿${ar(n)}﴾</span></span>`).join(' ')}</p>`:'';
   const first=ay.length&&ay[0][0]===1;
   h+=`<div class="page"><div class="ph"><span>سورة ${s[1]}</span><span>صفحة ${ar(pg)}</span></div>${first?`<div class="sn">سورة ${s[1]}</div>${s[0]!==1&&s[0]!==9?'<p class="bs">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>':''}`:''}`+
    (hf===1?part(ay.slice(0,cut))+part(ay.slice(cut),1):hf===2?part(ay.slice(0,cut),1)+part(ay.slice(cut)):part(ay))+'</div>';
@@ -472,10 +484,36 @@ async function openR(p,x){
  if(hf2(x)){const q=$('rb').querySelector('.qt:not(.dim)');q&&q.scrollIntoView()}
 }
 const hf2=x=>x.a===x.b&&x.a%2===1;
-$('rc').onclick=()=>{$('rd').hidden=true;R=null};
-$('rdone').onclick=()=>{if(!R)return;const p=R.p;mark(p,R.x,true);const n=sessions(p).find(y=>!sDone(y,dayDone(p)));if(n&&n.t<=nowMin())openR(p,n);else{$('rd').hidden=true;R=null}};
+$('rc').onclick=()=>{aStop();$('rd').hidden=true;R=null};
+$('rdone').onclick=()=>{if(!R)return;aStop();const p=R.p;mark(p,R.x,true);const n=sessions(p).find(y=>!sDone(y,dayDone(p)));if(n&&n.t<=nowMin())openR(p,n);else{$('rd').hidden=true;R=null}};
 const fz=d=>{st.fs=Math.min(44,Math.max(20,st.fs+d));lsave();document.querySelectorAll('.qt').forEach(q=>q.style.fontSize=st.fs+'px')};
 $('fm').onclick=()=>fz(-2);$('fp').onclick=()=>fz(2);
+
+/* audio: one ayah at a time from everyayah.com, in the reciter this person picked; tap any ayah to start from it */
+const QARI=[['Alafasy_128kbps','مشاري العفاسي'],['Abdul_Basit_Murattal_192kbps','عبد الباسط عبد الصمد'],['Husary_128kbps','محمود خليل الحصري'],['Minshawy_Murattal_128kbps','محمد صديق المنشاوي'],['Abdurrahmaan_As-Sudais_192kbps','عبد الرحمن السديس'],['Saood_ash-Shuraym_128kbps','سعود الشريم'],['MaherAlMuaiqly128kbps','ماهر المعيقلي'],['Ghamadi_40kbps','سعد الغامدي'],['Yasser_Ad-Dussary_128kbps','ياسر الدوسري'],['Abu_Bakr_Ash-Shaatree_128kbps','أبو بكر الشاطري'],['Hani_Rifai_192kbps','هاني الرفاعي'],['Nasser_Alqatami_128kbps','ناصر القطامي'],['Muhammad_Ayyoub_128kbps','محمد أيوب']];
+const REPS=[1,3,5],au=new Audio();au.preload='auto';
+let AQ=[],AI=-1,AR=0;
+if(!QARI.some(q=>q[0]===st.qari))st.qari=QARI[0][0];
+$('qr').innerHTML=QARI.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('qr').value=st.qari;
+const pad=n=>String(n).padStart(3,'0');
+const aBtn=()=>{$('play').textContent=AI>=0&&!au.paused?'❚❚ إيقاف':'▶ استمع'};
+function aMark(){document.querySelectorAll('.ay.on').forEach(e=>e.classList.remove('on'));const el=AQ[AI];if(el){el.classList.add('on');el.scrollIntoView({block:'center',behavior:'smooth'})}aBtn()}
+function aPlay(i){
+ if(!R||i<0||i>=AQ.length){aStop();return}
+ AI=i;AR=0;const n=+AQ[i].dataset.a;au.src=`https://everyayah.com/data/${st.qari}/${pad(R.p.s)}${pad(n)}.mp3`;$('am').hidden=true;
+ au.play().catch(()=>{});aMark();
+ if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'سورة '+sur(R.p.s)[1]+' · آية '+ar(n),artist:QARI.find(q=>q[0]===st.qari)[1],album:'وِرد'});
+}
+function aStop(){au.pause();au.removeAttribute('src');AI=-1;aMark()}
+const queue=()=>[...$('rb').querySelectorAll('.qt:not(.dim) .ay')];
+au.onplay=au.onpause=aBtn;
+au.onended=()=>{if(++AR<(st.rep||1)){au.currentTime=0;au.play().catch(()=>{});return}aPlay(AI+1)};
+au.onerror=()=>{if(AI<0)return;$('am').textContent=navigator.onLine?'ما قدرت أشغّل الصوت، جرّب كمان مرة أو قارئ تاني':'الصوت بدّه إنترنت';$('am').hidden=false;AI=-1;aMark()};
+$('play').onclick=()=>{if(AI>=0){au.paused?au.play().catch(()=>{}):au.pause();return}AQ=queue();aPlay(0)};
+$('rb').onclick=e=>{const a=e.target.closest('.ay');if(!a)return;AQ=queue();if(!AQ.includes(a))AQ=[...$('rb').querySelectorAll('.ay')];aPlay(AQ.indexOf(a))};
+$('qr').onchange=e=>{st.qari=e.target.value;lsave();if(AI>=0)aPlay(AI)};
+const paintRep=()=>{const r=st.rep||1;$('rpt').textContent=ar(r)+'×';$('rpt').setAttribute('aria-pressed',r>1)};
+$('rpt').onclick=()=>{st.rep=REPS[(REPS.indexOf(st.rep||1)+1)%REPS.length];lsave();paintRep()};paintRep();
 
 /* events */
 document.addEventListener('click',e=>{
