@@ -27,32 +27,16 @@ function renderSet() {
       renderSet();
     },
   );
-  seg(
-    $('gEve'),
-    [
-      ['1', 'شغّال'],
-      ['0', 'مسكّر'],
-    ],
-    st.eve === false ? '0' : '1',
-    (v) => {
-      st.eve = v === '1';
-      save();
-      renderSet();
-    },
-  );
-  seg(
-    $('gWk'),
-    [
-      ['1', 'شغّال'],
-      ['0', 'مسكّر'],
-    ],
-    st.wk === false ? '0' : '1',
-    (v) => {
-      st.wk = v === '1';
-      save();
-      renderSet();
-    },
-  );
+  toggle($('gEve'), st.eve !== false, (on) => {
+    st.eve = on;
+    save();
+    renderSet();
+  });
+  toggle($('gWk'), st.wk !== false, (on) => {
+    st.wk = on;
+    save();
+    renderSet();
+  });
   $('gTft').textContent = st.tfOK ? '✓ التفسير محمّل وبيشتغل بدون إنترنت' : '⬇️ نزّله ليشتغل بدون إنترنت (٠٫٦ ميغا)';
   seg($('gTheme'), THEMES, st.theme || 'auto', (v) => {
     st.theme = v;
@@ -162,9 +146,6 @@ $('gPaste').onclick = () => {
   $('codeS').hidden = false;
   setTimeout(() => $('codeT').focus(), 300);
 };
-$('codeX').onclick = () => {
-  $('codeS').hidden = true;
-};
 $('codeGo').onclick = async () => {
   const t = $('codeT');
   if ($('codeGo').dataset.m === 'copy') {
@@ -200,9 +181,6 @@ $('codeGo').onclick = async () => {
 /* clear everything: notifications off on the server and on this phone, every stored thing gone, then start like the first time */
 $('gWipe').onclick = () => {
   $('wipe').hidden = false;
-};
-$('wipeX').onclick = () => {
-  $('wipe').hidden = true;
 };
 $('wipeB').onclick = () => $('gExp').click();
 $('wipeGo').onclick = async () => {

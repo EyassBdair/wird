@@ -44,10 +44,7 @@ function render() {
     $(id).hidden = view !== v;
   const tab = view === 'w' || view === 'g' ? back : view;
   if (view === 'g') renderSet();
-  $('tT').setAttribute('aria-pressed', tab === 't');
-  $('tP').setAttribute('aria-pressed', tab === 'p');
-  $('tS').setAttribute('aria-pressed', tab === 's');
-  $('tM').setAttribute('aria-pressed', tab === 'm');
+  document.querySelectorAll('.tabs [data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === tab));
   if (view === 'm') renderMus();
   $('dHero').hidden = !st.plans.length;
   $('emptyBox').hidden = !!st.plans.length;
@@ -118,29 +115,11 @@ document.addEventListener('click', (e) => {
     mark(p, x, !sDone(x, dayDone(p)));
   } else if (t.dataset.o && p) openR(p, sessions(p)[+t.dataset.o]);
 });
-$('tT').onclick = () => {
-  view = 't';
+/* bottom tabs: each button carries the screen it opens in data-view */
+document.querySelector('.tabs').onclick = (e) => {
+  const b = e.target.closest('[data-view]');
+  if (!b) return;
+  view = b.dataset.view;
   render();
   scrollTo(0, 0);
-};
-$('tP').onclick = () => {
-  view = 'p';
-  render();
-  scrollTo(0, 0);
-};
-$('tS').onclick = () => {
-  view = 's';
-  render();
-  scrollTo(0, 0);
-};
-$('tM').onclick = () => {
-  view = 'm';
-  render();
-  scrollTo(0, 0);
-};
-$('ed').onclick = (e) => {
-  if (e.target === $('ed')) $('ed').hidden = true;
-};
-$('cal').onclick = (e) => {
-  if (e.target === $('cal')) $('cal').hidden = true;
 };

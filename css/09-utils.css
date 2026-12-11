@@ -1,0 +1,111 @@
+/* Shared component and utility classes, used across the screens instead of inline styles.
+   The utility classes use !important so they win like the inline styles they replace. */
+
+/* components (see js/ui/components.js) */
+.tile .of {
+  font-size: 15px;
+  color: var(--mute);
+}
+.code {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  padding: 10px;
+  font: 12px/1.4 monospace;
+  word-break: break-all;
+}
+/* a hint pulled up under its heading */
+.lead {
+  margin: -4px 0 10px !important;
+}
+
+/* colours */
+.muted {
+  color: var(--mute) !important;
+}
+.t-warn {
+  color: var(--warn) !important;
+}
+.t-gold {
+  color: var(--gold) !important;
+}
+.danger {
+  background: var(--warn) !important;
+  color: #fff !important;
+}
+
+/* size and layout */
+.wide {
+  width: 100% !important;
+}
+.block {
+  display: block !important;
+}
+.fs13 {
+  font-size: 13px !important;
+}
+.fs20 {
+  font-size: 20px !important;
+}
+.fs24 {
+  font-size: 24px !important;
+}
+.pb0 {
+  padding-bottom: 0 !important;
+}
+
+/* spacing */
+.m0 {
+  margin: 0 !important;
+}
+.mx0 {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.mtn6 {
+  margin-top: -6px !important;
+}
+.mt0 {
+  margin-top: 0 !important;
+}
+.mt4 {
+  margin-top: 4px !important;
+}
+.mt8 {
+  margin-top: 8px !important;
+}
+.mt10 {
+  margin-top: 10px !important;
+}
+.mt12 {
+  margin-top: 12px !important;
+}
+.mt14 {
+  margin-top: 14px !important;
+}
+.mt16 {
+  margin-top: 16px !important;
+}
+.mt18 {
+  margin-top: 18px !important;
+}
+.mt22 {
+  margin-top: 22px !important;
+}
+.mt26 {
+  margin-top: 26px !important;
+}
+.mb0 {
+  margin-bottom: 0 !important;
+}
+.mb6 {
+  margin-bottom: 6px !important;
+}
+.mb10 {
+  margin-bottom: 10px !important;
+}
+.mb12 {
+  margin-bottom: 12px !important;
+}

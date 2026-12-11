@@ -47,3 +47,11 @@ function toast(t) {
     setTimeout(() => (e.hidden = true), 500);
   }, 5000);
 }
+
+/* a number typed with Arabic or Latin digits, and ٫ or , as the decimal point */
+const num = (t) =>
+  parseFloat(
+    String(t)
+      .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[٫,]/g, '.'),
+  );

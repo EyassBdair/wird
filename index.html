@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="css/06-tabs.css">
 <link rel="stylesheet" href="css/07-sheets.css">
 <link rel="stylesheet" href="css/08-reader.css">
+<link rel="stylesheet" href="css/09-utils.css">
 </head>
 <body>
 
@@ -41,14 +42,14 @@
 
 <main id="vToday">
  <section class="hero">
- <div class="wrap" style="padding-bottom:0" id="tCards" hidden></div>
- <div class="wrap" style="padding-bottom:0" id="instW" hidden><div class="instB" role="button" tabindex="0" id="instB"><span class="e">📲</span><span><b>ثبّت وِرد على تلفونك</b><small>عشان توصلك التنبيهات ويفتح كتطبيق كامل</small></span><button type="button" class="x" id="instBx" aria-label="مش هلأ">✕</button></div></div>
+ <div class="wrap pb0" id="tCards" hidden></div>
+ <div class="wrap pb0" id="instW" hidden><div class="instB" role="button" tabindex="0" id="instB"><span class="e">📲</span><span><b>ثبّت وِرد على تلفونك</b><small>عشان توصلك التنبيهات ويفتح كتطبيق كامل</small></span><button type="button" class="x" id="instBx" aria-label="مش هلأ">✕</button></div></div>
   <div class="wrap" id="dHero"></div>
   <div class="wrap empty" id="emptyBox" hidden>
-   <div class="np" style="color:var(--gold)">ابدأ وِردك</div>
+   <div class="np t-gold">ابدأ وِردك</div>
    <p>اختر سورة، ونقسّمها لك على جلسات قصيرة تبدأ من هلأ.</p>
    <button class="pri" type="button" data-new>اعمل وِردك</button>
-   <div class="nl" style="margin:26px 0 10px">أو اختار وِرد جاهز</div>
+   <div class="nl mt26 mb10 mx0">أو اختار وِرد جاهز</div>
    <div class="sg" id="sgT"></div>
   </div>
  </section>
@@ -77,19 +78,19 @@
  <div id="plans"></div>
  <button class="add" type="button" data-new>+ وِرد جديد</button>
  <div class="sh"><h2>ختمة جماعية</h2></div>
- <p class="hint" style="margin-top:-6px">ختمة مع العيلة أو الأصحاب: كل واحد بياخد جزء، وبتشوفوا مين خلّص.</p>
+ <p class="hint mtn6">ختمة مع العيلة أو الأصحاب: كل واحد بياخد جزء، وبتشوفوا مين خلّص.</p>
  <div class="wl" id="grL"></div>
- <div class="row" style="margin-top:8px"><button class="sec" type="button" id="grNew">+ اعمل ختمة جماعية</button><button class="sec" type="button" id="grJoin">انضم بلينك</button></div>
+ <div class="row mt8"><button class="sec" type="button" id="grNew">+ اعمل ختمة جماعية</button><button class="sec" type="button" id="grJoin">انضم بلينك</button></div>
  <div class="sh"><h2>وِردات جاهزة</h2></div>
  <div class="sg" id="sgP"></div>
 </main>
 <main id="vMus" class="wrap" hidden>
- <h2 class="sh2" style="margin-top:22px">المصحف</h2>
- <p class="hint" style="margin:-4px 0 12px">قراءة حرّة: افتح من أي سورة أو جزء أو صفحة، وكمّل لقدّام أو ارجع لورا بالمصحف كله. ما بتنحسب من وِرداتك.</p>
+ <h2 class="sh2 mt22">المصحف</h2>
+ <p class="hint lead mb12">قراءة حرّة: افتح من أي سورة أو جزء أو صفحة، وكمّل لقدّام أو ارجع لورا بالمصحف كله. ما بتنحسب من وِرداتك.</p>
  <button type="button" class="frc" id="frC" hidden></button>
  <div id="bmBox" hidden><h3 class="sh3">🔖 علاماتك</h3><div class="bml" id="bmL"></div></div>
  <div class="frp"><label for="frPg">افتح صفحة</label><input id="frPg" inputmode="numeric" placeholder="١–٦٠٤" enterkeyhint="go"><button type="button" id="frGo">افتح</button></div>
- <div class="seg" id="frK" style="margin-top:14px"></div>
+ <div class="seg mt14" id="frK"></div>
  <input id="frQ" type="search" placeholder="ابحث عن سورة أو كلمة…" class="frs">
  <div class="frl" id="frL"></div>
  <div class="frl" id="frA"></div>
@@ -100,34 +101,34 @@
  <div id="sBody"></div>
 </main>
 <main id="vSet" class="wrap" hidden>
- <div class="wtop" style="margin-top:18px"><h2 style="margin:0">الإعدادات</h2><button type="button" class="back2" id="gBack">تم</button></div>
+ <div class="wtop mt18"><h2 class="m0">الإعدادات</h2><button type="button" class="back2" id="gBack">تم</button></div>
  <div class="grp"><h3>المظهر</h3><div class="seg" id="gTheme"></div><p class="hint">«تلقائي» بيمشي مع إعداد تلفونك.</p></div>
  <div class="grp"><h3>صفحة القراءة</h3><div class="seg" id="gPaper"></div>
-  <div class="lb" style="margin-top:14px">الرسم</div><div class="seg" id="gRasm"></div>
-  <div class="lb" style="margin-top:14px">خط المصحف</div><div class="qfs" id="gFont"></div><p class="hint">كل شاشة = صفحة من المصحف، والخط بيتظبط لحاله ليعبّي الشاشة.</p></div>
- <div class="grp"><h3>الاستماع</h3><label class="lb" for="gQari">القارئ</label><select id="gQari"></select><div class="lb" style="margin-top:12px">تكرار كل آية</div><div class="seg" id="gRep"></div></div>
+  <div class="lb mt14">الرسم</div><div class="seg" id="gRasm"></div>
+  <div class="lb mt14">خط المصحف</div><div class="qfs" id="gFont"></div><p class="hint">كل شاشة = صفحة من المصحف، والخط بيتظبط لحاله ليعبّي الشاشة.</p></div>
+ <div class="grp"><h3>الاستماع</h3><label class="lb" for="gQari">القارئ</label><select id="gQari"></select><div class="lb mt12">تكرار كل آية</div><div class="seg" id="gRep"></div></div>
  <div class="grp"><h3>التنبيهات</h3><button type="button" class="row1" data-cal="1"><span id="gNt">🔔 التنبيهات</span><span>‹</span></button>
-  <div class="lb" style="margin-top:14px">ملخص أسبوعي (الجمعة ٩ المسا)</div><div class="seg" id="gWk"></div><p class="hint">تنبيه فيه كم صفحة قرأت بالأسبوع وكم يوم.</p>
-  <div class="lb" style="margin-top:14px">تذكير المسا (٨:٣٠)</div><div class="seg" id="gEve"></div><p class="hint">إذا ضايلك إشي من وِرد اليوم، بيذكّرك مرة وحدة بالمسا.</p></div>
- <div class="grp"><h3>التفسير</h3><p class="hint" style="margin-top:0">التفسير الميسّر (مجمّع الملك فهد). اضغط مطوّل على أي آية وأنت بتقرأ.</p><button type="button" class="row1" id="gTf"><span id="gTft">⬇️ نزّله ليشتغل بدون إنترنت (٠٫٦ ميغا)</span><span>‹</span></button></div>
+  <div class="lb mt14">ملخص أسبوعي (الجمعة ٩ المسا)</div><div class="seg" id="gWk"></div><p class="hint">تنبيه فيه كم صفحة قرأت بالأسبوع وكم يوم.</p>
+  <div class="lb mt14">تذكير المسا (٨:٣٠)</div><div class="seg" id="gEve"></div><p class="hint">إذا ضايلك إشي من وِرد اليوم، بيذكّرك مرة وحدة بالمسا.</p></div>
+ <div class="grp"><h3>التفسير</h3><p class="hint mt0">التفسير الميسّر (مجمّع الملك فهد). اضغط مطوّل على أي آية وأنت بتقرأ.</p><button type="button" class="row1" id="gTf"><span id="gTft">⬇️ نزّله ليشتغل بدون إنترنت (٠٫٦ ميغا)</span><span>‹</span></button></div>
  <div class="grp"><h3>بياناتك</h3>
-  <p class="hint" style="margin-top:0">وِرداتك وسجلّك محفوظين على هالجهاز بس. خُد نسخة احتياطية قبل ما تغيّر تلفونك أو تمسح سفاري.</p>
+  <p class="hint mt0">وِرداتك وسجلّك محفوظين على هالجهاز بس. خُد نسخة احتياطية قبل ما تغيّر تلفونك أو تمسح سفاري.</p>
   <button type="button" class="row1" id="gExp"><span>⬇️ احفظ نسخة احتياطية</span><span>‹</span></button>
   <button type="button" class="row1" id="gImp"><span>⬆️ رجّع من نسخة احتياطية</span><span>‹</span></button>
   <button type="button" class="row1" id="gCode"><span>📋 انسخ كود بياناتك</span><span>‹</span></button>
   <button type="button" class="row1" id="gPaste"><span>📥 الصق كود من تلفون تاني</span><span>‹</span></button>
   <input type="file" id="gFile" accept=".json,application/json" hidden>
   <p class="hint" id="gMsg" hidden></p>
-  <button type="button" class="row1" id="gWipe" style="color:var(--warn)"><span>🗑️ امسح كل إشي وابدأ من جديد</span><span>‹</span></button></div>
+  <button type="button" class="row1 t-warn" id="gWipe"><span>🗑️ امسح كل إشي وابدأ من جديد</span><span>‹</span></button></div>
  <div class="grp"><h3>عن وِرد</h3>
-  <p class="hint" style="margin-top:0">وِرد بيساعدك تقسّم قراءتك للقرآن على جلسات قصيرة خلال اليوم. ما في حساب ولا تسجيل دخول. كل إشي على جهازك، والسيرفر الصغير للتنبيهات بيعرف بس رقم عشوائي لجهازك ومواعيد جلساتك.</p>
+  <p class="hint mt0">وِرد بيساعدك تقسّم قراءتك للقرآن على جلسات قصيرة خلال اليوم. ما في حساب ولا تسجيل دخول. كل إشي على جهازك، والسيرفر الصغير للتنبيهات بيعرف بس رقم عشوائي لجهازك ومواعيد جلساتك.</p>
   <p class="hint">النص القرآني برسم المصحف (رواية حفص)، والتلاوات من everyayah.com.</p>
   <button type="button" class="row1" id="gInst" hidden><span>📲 ثبّت وِرد على تلفونك</span><span>‹</span></button>
   <button type="button" class="row1" id="gOb"><span>👋 شوف الشرح من جديد</span><span>‹</span></button>
   <div class="ver"><span id="verT"></span><button type="button" data-upd>↻ تحديث التطبيق</button></div></div>
 </main>
 
-<nav class="tabs"><button type="button" id="tT" aria-pressed="true">اليوم</button><button type="button" id="tS" aria-pressed="false">إنجازي</button><button type="button" id="tP" aria-pressed="false">وِرداتي</button><button type="button" id="tM" aria-pressed="false">المصحف</button></nav>
+<nav class="tabs"><button type="button" id="tT" data-view="t" aria-pressed="true">اليوم</button><button type="button" id="tS" data-view="s" aria-pressed="false">إنجازي</button><button type="button" id="tP" data-view="p" aria-pressed="false">وِرداتي</button><button type="button" id="tM" data-view="m" aria-pressed="false">المصحف</button></nav>
 
 <div class="sheet" id="ed" hidden>
  <div role="dialog" aria-labelledby="edT">
@@ -136,7 +137,7 @@
   <div class="f"><div class="lb">شو بدك تقرأ؟</div><div class="seg" id="fK"></div></div>
   <div class="f" id="fSb"><label for="fS">السورة</label><select id="fS"></select></div>
   <div id="fHb" hidden>
-   <div class="f"><div class="lb">من صفحة · <span id="fHs" style="color:var(--mute)"></span></div><div class="stp" id="fHa"></div></div>
+   <div class="f"><div class="lb">من صفحة · <span class="muted" id="fHs"></span></div><div class="stp" id="fHa"></div></div>
    <div class="f"><div class="lb">كم صفحة</div><div class="stp" id="fHn"></div></div><div class="f"><div class="lb">كم مرة تقرأها باليوم</div><div class="stp" id="fHt"></div></div>
    <div class="f"><div class="lb">لكم يوم تكرّرها؟</div><div class="stp" id="fHd"></div></div>
   </div>
@@ -147,7 +148,7 @@
   <div class="f" id="fRb"><div class="lb">التكرار</div><div class="seg" id="fR"></div></div>
   <div class="f" id="fWb" hidden><div class="lb">بأي يوم؟</div><div class="seg wd" id="fW"></div></div>
   <div class="sum"><div><b id="sN"></b><span>جلسة</span></div><div><b id="sE"></b><span>آخر جلسة</span></div><div><b id="sP"></b><span>صفحة</span></div></div>
-  <div class="row"><button class="sec" type="button" id="edX">إلغاء</button><button class="pri" type="button" id="edOk">حفظ الوِرد</button></div>
+  <div class="row"><button class="sec" type="button" id="edX" data-close="ed">إلغاء</button><button class="pri" type="button" id="edOk">حفظ الوِرد</button></div>
  </div>
 </div>
 
@@ -156,10 +157,10 @@
   <div class="grab"></div>
   <div class="ih"><img src="icon-180.png" alt=""><div><h2 id="instT">ثبّت وِرد على تلفونك</h2><p>بياخد ثواني، ومجاني، وبيصير تطبيق كامل.</p></div></div>
   <div class="ib"><div><span>🔔</span>تنبيه لكل جلسة</div><div><span>📱</span>شاشة كاملة</div><div><span>✈️</span>بيشتغل بدون نت</div><div><span>⚡</span>بيفتح من أيقونته</div></div>
-  <button class="pri" type="button" id="instGo" style="width:100%;margin-top:16px" hidden>📲 ثبّته هلأ</button>
+  <button class="pri wide mt16" type="button" id="instGo" hidden>📲 ثبّته هلأ</button>
   <ol class="ist" id="instS"></ol>
   <div class="tip" id="instN"></div>
-  <button class="sec" type="button" id="instX" style="width:100%;margin-top:12px">تم</button>
+  <button class="sec wide mt12" type="button" id="instX" data-close="inst">تم</button>
  </div>
 </div>
 <div class="sheet" id="grS" hidden>
@@ -168,57 +169,57 @@
   <div id="grC">
    <h2>ختمة جماعية جديدة</h2>
    <label class="lb" for="grNm">اسم الختمة</label><input id="grNm" class="frs" maxlength="40" value="ختمة العيلة">
-   <label class="lb" for="grMe" style="margin-top:12px;display:block">اسمك (بيبين للباقيين)</label><input id="grMe" class="frs" maxlength="30">
-   <button class="pri" type="button" id="grMk" style="width:100%;margin-top:14px">اعملها وابعت اللينك</button>
+   <label class="lb mt12 block" for="grMe">اسمك (بيبين للباقيين)</label><input id="grMe" class="frs" maxlength="30">
+   <button class="pri wide mt14" type="button" id="grMk">اعملها وابعت اللينك</button>
   </div>
   <div id="grV">
    <div class="ayh"><b id="grT"></b><button type="button" id="grR" aria-label="حدّث">↻</button></div>
-   <p class="hint" id="grP" style="margin-top:4px"></p>
-   <div id="grWhoR" hidden style="margin-top:10px"><label class="lb" for="grWho">اسمك (بيبين للباقيين لما تاخد جزء)</label><input id="grWho" class="frs" maxlength="30"></div>
+   <p class="hint mt4" id="grP"></p>
+   <div class="mt10" id="grWhoR" hidden><label class="lb" for="grWho">اسمك (بيبين للباقيين لما تاخد جزء)</label><input id="grWho" class="frs" maxlength="30"></div>
    <div class="gjs" id="grJ"></div>
    <div class="grA" id="grA" hidden></div>
-   <button class="pri" type="button" id="grSh" style="width:100%;margin-top:14px">↗ ابعت اللينك للعيلة</button>
-   <button class="sec" type="button" id="grRs" style="width:100%;margin-top:10px" hidden>🌙 ابدأوا ختمة جديدة</button>
-   <button class="sec" type="button" id="grLv" style="width:100%;margin-top:10px;color:var(--warn)">اطلع من هالختمة</button>
+   <button class="pri wide mt14" type="button" id="grSh">↗ ابعت اللينك للعيلة</button>
+   <button class="sec wide mt10" type="button" id="grRs" hidden>🌙 ابدأوا ختمة جديدة</button>
+   <button class="sec wide mt10 t-warn" type="button" id="grLv">اطلع من هالختمة</button>
   </div>
-  <button class="sec" type="button" id="grX" style="width:100%;margin-top:10px">تم</button>
+  <button class="sec wide mt10" type="button" id="grX" data-close="grS">تم</button>
  </div>
 </div>
 <div class="sheet" id="codeS" hidden>
  <div role="dialog" aria-labelledby="codeTt">
   <div class="grab"></div>
   <h2 id="codeTt">كود بياناتك</h2>
-  <p class="hint" id="codeH" style="margin-top:0"></p>
-  <textarea id="codeT" rows="5" dir="ltr" spellcheck="false" style="width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:12px/1.4 monospace;word-break:break-all"></textarea>
-  <button class="pri" type="button" id="codeGo" style="width:100%;margin-top:12px"></button>
-  <button class="sec" type="button" id="codeX" style="width:100%;margin-top:10px">إلغاء</button>
+  <p class="hint mt0" id="codeH"></p>
+  <textarea class="code" id="codeT" rows="5" dir="ltr" spellcheck="false"></textarea>
+  <button class="pri wide mt12" type="button" id="codeGo"></button>
+  <button class="sec wide mt10" type="button" id="codeX" data-close="codeS">إلغاء</button>
  </div>
 </div>
 <div class="sheet" id="wipe" hidden>
  <div role="dialog" aria-labelledby="wipeT">
   <div class="grab"></div>
   <h2 id="wipeT">تمسح كل إشي؟</h2>
-  <p style="margin:0 0 10px">بيرجع وِرد متل أول مرة فتحته. رح ينمسح:</p>
+  <p class="mt0 mb10 mx0">بيرجع وِرد متل أول مرة فتحته. رح ينمسح:</p>
   <ul class="wpl"><li>كل وِرداتك وجلساتها</li><li>سجلّك كله: الصفحات والأيام والسلسلة بـ«إنجازي»</li><li>علاماتك 🔖 ووين وصلت بالمصحف</li><li>إعداداتك، والتنبيهات على هالتلفون، والصوت اللي نزّلته</li><li>الختمات الجماعية بتطلع منها، والأجزاء اللي لسا ما خلّصتها بترجع متاحة</li></ul>
-  <div class="tip" style="color:var(--warn)"><b>ما في رجعة</b> إلا إذا عندك نسخة احتياطية. احفظ نسخة أول إذا ممكن تحتاجها.</div>
-  <button class="sec" type="button" id="wipeB" style="width:100%;margin-top:14px">⬇️ احفظ نسخة احتياطية أول</button>
-  <button class="pri" type="button" id="wipeGo" style="width:100%;margin-top:10px;background:var(--warn);color:#fff">امسح كل إشي</button>
-  <button class="sec" type="button" id="wipeX" style="width:100%;margin-top:10px">لا، رجّعني</button>
+  <div class="tip t-warn"><b>ما في رجعة</b> إلا إذا عندك نسخة احتياطية. احفظ نسخة أول إذا ممكن تحتاجها.</div>
+  <button class="sec wide mt14" type="button" id="wipeB">⬇️ احفظ نسخة احتياطية أول</button>
+  <button class="pri wide mt10 danger" type="button" id="wipeGo">امسح كل إشي</button>
+  <button class="sec wide mt10" type="button" id="wipeX" data-close="wipe">لا، رجّعني</button>
  </div>
 </div>
 <div class="sheet" id="cal" hidden>
  <div role="dialog" aria-labelledby="calT">
   <div class="grab"></div>
   <h2 id="calT">التنبيهات</h2>
-  <div class="lb" style="font-size:13px;color:var(--mute);margin-bottom:6px">هيك بيطلع التنبيه بوقت كل جلسة:</div>
+  <div class="lb fs13 muted mb6">هيك بيطلع التنبيه بوقت كل جلسة:</div>
   <div class="nt"><img class="ni" src="icon-180.png" alt=""><div><div class="nh"><b>وِرد</b><span>الآن</span></div><b id="ntT">وِرد · يس</b><span id="ntW">صفحة ٤٤٠ — حان وقت وِردك</span></div></div>
-  <p id="calP" style="margin:14px 0 0"></p>
+  <p class="mt14 mb0 mx0" id="calP"></p>
   <div class="tip" id="calHome" hidden><b>أول خطوة:</b> التنبيهات بتشتغل بس لما وِرد يكون على الشاشة الرئيسية. بسفاري: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح وِرد من أيقونته وارجع لهون.</div>
-  <button class="pri" type="button" id="calGo" style="width:100%;margin-top:14px">🔔 شغّل التنبيهات</button>
-  <div class="row" id="calOn" style="margin-top:14px"><button class="sec" type="button" id="calTest">جرّب تنبيه</button><button class="sec" type="button" id="calOff" style="color:var(--warn)">وقّف التنبيهات</button></div>
+  <button class="pri wide mt14" type="button" id="calGo">🔔 شغّل التنبيهات</button>
+  <div class="row mt14" id="calOn"><button class="sec" type="button" id="calTest">جرّب تنبيه</button><button class="sec t-warn" type="button" id="calOff">وقّف التنبيهات</button></div>
   <p class="tip" id="calMsg" hidden></p>
   <div class="tip">بتوصلك من «وِرد» نفسه، بدون ما ينضاف إشي على التقويم. لما تعلّم على جلسة إنك قرأتها، ما بيوصلك تنبيهها. وفيك تسكّر تنبيه أي وِرد من صفحته ← «إعداداته».</div>
-  <button class="sec" type="button" id="calX" style="width:100%;margin-top:12px">تم</button>
+  <button class="sec wide mt12" type="button" id="calX" data-close="cal">تم</button>
  </div>
 </div>
 
@@ -267,6 +268,7 @@
 <script src="js/services/push.js"></script>
 <script src="js/services/groups.js"></script>
 <script src="js/services/update.js"></script>
+<script src="js/ui/components.js"></script>
 <script src="js/ui/shell.js"></script>
 <script src="js/ui/theme.js"></script>
 <script src="js/ui/celebrate.js"></script>

@@ -9,7 +9,7 @@ function renderPlans() {
           return `<div class="pc" data-w="${p.id}" role="button" tabindex="0"><div class="h"><div><h3>${esc(p.name)}</h3><p>${short(p)} · ${s ? sumTxt(p) : ''}${PUSH && p.noti === false ? ' · 🔕' : ''}</p></div><span class="badge">${rpt(p)}</span></div>${s && p.rep !== 'once' ? week(p) : ''}</div>`;
         })
         .join('')
-    : '<p style="color:var(--mute)">ما في وِردات لسا.</p>';
+    : empty('ما في وِردات لسا.');
   const sg = SUR.length
     ? SG.map((g, i) => {
         const s = sur(g.s);

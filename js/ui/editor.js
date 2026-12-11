@@ -2,80 +2,6 @@
 
 /* editor */
 let E = null;
-const num = (t) =>
-  parseFloat(
-    String(t)
-      .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-      .replace(/[٫,]/g, '.'),
-  );
-/* o: {min,max,step,show(v),unit(v)} ; fn(v) gets a value already clamped and snapped to the step */
-function stp(el, v, o, fn) {
-  const fix = (x) => Math.min(o.max, Math.max(o.min, Math.round(x / o.step) * o.step));
-  if (!el._b) {
-    el.innerHTML =
-      '<button type="button" data-d="-1" aria-label="أقل">−</button><label><input inputmode="decimal" enterkeyhint="done"><small></small></label><button type="button" data-d="1" aria-label="أكثر">+</button>';
-    const inp = el.querySelector('input');
-    let t1, t2;
-    const bump = (d) => {
-      const n = fix(el._v + d * el._o.step);
-      if (n !== el._v) el._fn(n);
-    };
-    const stop = () => {
-      clearTimeout(t1);
-      clearInterval(t2);
-    };
-    el.querySelectorAll('button').forEach((b) => {
-      const d = +b.dataset.d;
-      b.onpointerdown = (e) => {
-        e.preventDefault();
-        bump(d);
-        let k = 0;
-        t1 = setTimeout(
-          () =>
-            (t2 = setInterval(() => {
-              bump(d * (++k > 12 ? 5 : 1));
-            }, 90)),
-          420,
-        );
-      };
-      b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
-      b.onclick = (e) => {
-        if (e.detail === 0) bump(d);
-      };
-    });
-    inp.onfocus = () => inp.select();
-    inp.onchange = inp.onblur = () => {
-      const n = num(inp.value);
-      if (isNaN(n)) {
-        inp.value = el._o.show(el._v);
-        return;
-      }
-      const f = fix(n);
-      f === el._v ? (inp.value = el._o.show(f)) : el._fn(f);
-    };
-    inp.onkeydown = (e) => {
-      if (e.key === 'Enter') inp.blur();
-    };
-    el._b = 1;
-  }
-  el._v = v;
-  el._o = o;
-  el._fn = fn;
-  const inp = el.querySelector('input');
-  if (document.activeElement !== inp) inp.value = o.show(v);
-  el.querySelector('small').textContent = o.unit(v);
-  el.querySelector('[data-d="-1"]').disabled = v <= o.min;
-  el.querySelector('[data-d="1"]').disabled = v >= o.max;
-}
-function seg(el, items, cur, fn) {
-  el.innerHTML = items
-    .map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`)
-    .join('');
-  el.onclick = (e) => {
-    const b = e.target.closest('button');
-    if (b) fn(b.dataset.v);
-  };
-}
 function edRender() {
   const kind = KH(E) ? 'k' : HZ(E) ? 'h' : 's';
   seg(
@@ -302,9 +228,6 @@ $('fA').onchange = (e) => {
     E.start = e.target.value;
     edRender();
   }
-};
-$('edX').onclick = () => {
-  $('ed').hidden = true;
 };
 $('edOk').onclick = () => {
   const p = Object.assign({}, E);

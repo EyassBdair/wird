@@ -37,7 +37,10 @@ function kMap(p) {
   }).join('');
   $('wStats').insertAdjacentHTML(
     'afterbegin',
-    `<div class="blk"><h3>خريطة الختمة</h3><p class="hint" style="margin:-4px 0 10px">قرأت ${ar(tot)} من ٦٠٤ صفحة · كل مربع جزء</p><div class="kmap">${cells}</div></div>`,
+    block(
+      'خريطة الختمة',
+      `<p class="hint lead">قرأت ${ar(tot)} من ٦٠٤ صفحة · كل مربع جزء</p><div class="kmap">${cells}</div>`,
+    ),
   );
 }
 function renderWird(p) {
@@ -88,11 +91,13 @@ function renderWird(p) {
     pages += v.length;
     if (v.length >= units(p)) full++;
   }
-  $('wStats').innerHTML = `<div class="blk"><h3>سجلّه</h3><div class="tiles">
-  <div class="tile"><b>${pgs(pages)}</b><span>${pgL(pages)} قرأتها فيه</span></div><div class="tile"><b>${ar(full)}</b><span>${p.rep === 'weekly' ? 'مرة' : 'يوم'} كمّلته</span></div>
-  <div class="tile"><b>${ar(streak(p))}</b><span>السلسلة هلأ</span></div><div class="tile"><b>${ar(best(p))}</b><span>أطول سلسلة</span></div></div></div>
-  <div class="blk"><h3>${p.rep === 'weekly' ? 'آخر ٧ مرات' : 'آخر ٧ أيام'}</h3>${week(p)}</div>
-  <div class="blk"><h3>هالشهر</h3>${month((d) => {
+  const tiles = [
+    tile(pgs(pages), pgL(pages) + ' قرأتها فيه'),
+    tile(ar(full), (p.rep === 'weekly' ? 'مرة' : 'يوم') + ' كمّلته'),
+    tile(ar(streak(p)), 'السلسلة هلأ'),
+    tile(ar(best(p)), 'أطول سلسلة'),
+  ];
+  const monthMap = month((d) => {
     if (!due(p, d)) {
       const g = got(p, d);
       return [g ? 1 : -1, g ? 'قرأت ' + pgW(g) : 'مش يومه'];
@@ -103,9 +108,15 @@ function renderWird(p) {
       g >= u ? 4 : g ? Math.max(1, Math.ceil((g / u) * 3)) : 0,
       g >= u ? 'كمّلته ✓' : g ? 'قرأت ' + pgs(g) + ' من ' + pgW(u) : 'ما قرأت',
     ];
-  }, 'wCap')}</div>`;
-  $('wSet').innerHTML =
-    `<div class="blk"><h3>إعداداته</h3><div class="set">${PUSH ? `<button type="button" data-nt="${p.id}"><span>${p.noti === false ? '🔕 التنبيه مسكّر لهالوِرد' : '🔔 التنبيه شغّال لهالوِرد'}</span><span>${p.noti === false ? 'شغّل' : 'سكّر'}</span></button>` : ''}<button type="button" data-ed="${p.id}"><span>✏️ تعديل الوِرد</span><span>‹</span></button><button type="button" class="del" data-del="${p.id}"><span>🗑 حذف الوِرد</span><span></span></button></div></div>`;
+  }, 'wCap');
+  $('wStats').innerHTML =
+    block('سجلّه', `<div class="tiles">${tiles.join('')}</div>`) +
+    block(p.rep === 'weekly' ? 'آخر ٧ مرات' : 'آخر ٧ أيام', week(p)) +
+    block('هالشهر', monthMap);
+  $('wSet').innerHTML = block(
+    'إعداداته',
+    `<div class="set">${PUSH ? `<button type="button" data-nt="${p.id}"><span>${p.noti === false ? '🔕 التنبيه مسكّر لهالوِرد' : '🔔 التنبيه شغّال لهالوِرد'}</span><span>${p.noti === false ? 'شغّل' : 'سكّر'}</span></button>` : ''}<button type="button" data-ed="${p.id}"><span>✏️ تعديل الوِرد</span><span>‹</span></button><button type="button" class="del" data-del="${p.id}"><span>🗑 حذف الوِرد</span><span></span></button></div>`,
+  );
 }
 function renderTl(p) {
   const S = sessions(p),

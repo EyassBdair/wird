@@ -70,6 +70,3 @@ $('calOff').onclick = async () => {
   lsave();
   paintNt('وقفت التنبيهات.');
 };
-$('calX').onclick = () => {
-  $('cal').hidden = true;
-};

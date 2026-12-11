@@ -39,7 +39,7 @@ async function openR(p, x) {
     lsave();
     hint('اضغط مطوّل على أي آية للتفسير أو الاستماع');
   }
-  $('rb').innerHTML = '<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';
+  $('rb').innerHTML = '<div class="page">' + empty('جارٍ التحميل…') + '</div>';
   $('rd').hidden = false;
   let M;
   try {

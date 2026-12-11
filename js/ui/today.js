@@ -119,10 +119,23 @@ function renderDash(T) {
       S = sessions(p),
       k = S.filter((x) => sDone(x, dayDone(p))).length;
     if (!n)
-      return `<button type="button" class="wc dn" data-w="${p.id}"><span class="x"><b>${esc(p.name)}</b><small>قرأت ${cnt(S.length, JS)} · تقبّل الله</small></span><span class="st ok">✓ خلص</span></button>`;
+      return card({
+        cls: 'dn',
+        attrs: ` data-w="${p.id}"`,
+        title: esc(p.name),
+        sub: 'قرأت ' + cnt(S.length, JS) + ' · تقبّل الله',
+        side: pill('✓ خلص', 'ok'),
+      });
     const [l1] = label(p, n),
       dueN = n.t <= nm;
-    return `<button type="button" class="wc${dueN ? ' due' : ''}" data-w="${p.id}"><span class="x"><b>${esc(p.name)}</b><small>${dueN ? 'حان وقتها · ' : fmt(n.t) + ' · '}${l1} · قرأت ${ar(k)} من ${ar(S.length)}</small><span class="bar"><i style="width:${c}%"></i></span></span><span class="st${k ? ' go2' : ''}">${k ? ar(c) + '٪' : 'لسا'}</span></button>`;
+    return card({
+      cls: dueN ? 'due' : '',
+      attrs: ` data-w="${p.id}"`,
+      title: esc(p.name),
+      sub: (dueN ? 'حان وقتها · ' : fmt(n.t) + ' · ') + l1 + ' · قرأت ' + ar(k) + ' من ' + ar(S.length),
+      bar: c,
+      side: pill(k ? ar(c) + '٪' : 'لسا', k ? 'go2' : ''),
+    });
   }).join('');
 }
 $('tCards').onclick = (e) => {

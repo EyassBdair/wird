@@ -59,7 +59,7 @@ function renderMus() {
   if (f) {
     const su = SUR.find((x) => x[3] <= f.pg && x[4] >= f.pg);
     $('frC').innerHTML =
-      `<span style="font-size:24px">📖</span><span><b>كمّل القراءة</b><small>صفحة ${ar(f.pg)} · سورة ${su ? su[1] : ''} · الجزء ${ar(juz(f.pg))}</small></span><span>‹</span>`;
+      `<span class="fs24">📖</span><span><b>كمّل القراءة</b><small>صفحة ${ar(f.pg)} · سورة ${su ? su[1] : ''} · الجزء ${ar(juz(f.pg))}</small></span><span>‹</span>`;
   }
   seg(
     $('frK'),
@@ -186,7 +186,7 @@ function renderBm() {
   if (!L.length) return;
   $('bmL').innerHTML = L.map(
     (b, i) =>
-      `<div class="bmi" role="button" tabindex="0" data-bm="${i}"><span style="font-size:20px">🔖</span><div class="bq"><b>${ayRef(b.k)} · ص ${ar(b.pg)}</b><small>${esc(b.t)}…</small></div><button type="button" class="bx" data-bmx="${i}" aria-label="شيل العلامة">✕</button></div>`,
+      `<div class="bmi" role="button" tabindex="0" data-bm="${i}"><span class="fs20">🔖</span><div class="bq"><b>${ayRef(b.k)} · ص ${ar(b.pg)}</b><small>${esc(b.t)}…</small></div><button type="button" class="bx" data-bmx="${i}" aria-label="شيل العلامة">✕</button></div>`,
   ).join('');
 }
 $('bmL').onclick = (e) => {

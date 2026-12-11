@@ -65,9 +65,22 @@ setInterval(async () => {
 }, 6000);
 function renderGr() {
   const L = (st.grps || []).filter(grVis);
-  $('grL').innerHTML = L.map(
-    (g) =>
-      `<button type="button" class="wc" data-g="${g.id}"><span class="x"><b>${esc(g.name)}</b><small>خلص ${ar(g.n || 0)} من ٣٠ جزء${(g.my || []).length ? ' · جزءك ' + g.my.map((x) => ar(x[0])).join('، ') : g.t >= 30 ? '' : ' · ' + ar(30 - (g.t || 0)) + ' متاح'}</small><span class="bar"><i style="width:${((g.n || 0) / 30) * 100}%"></i></span></span><span class="go">افتح</span></button>`,
+  $('grL').innerHTML = L.map((g) =>
+    card({
+      attrs: ` data-g="${g.id}"`,
+      title: esc(g.name),
+      sub:
+        'خلص ' +
+        ar(g.n || 0) +
+        ' من ٣٠ جزء' +
+        ((g.my || []).length
+          ? ' · جزءك ' + g.my.map((x) => ar(x[0])).join('، ')
+          : g.t >= 30
+            ? ''
+            : ' · ' + ar(30 - (g.t || 0)) + ' متاح'),
+      bar: ((g.n || 0) / 30) * 100,
+      side: '<span class="go">افتح</span>',
+    }),
   ).join('');
 }
 function grShow(m) {
@@ -221,9 +234,6 @@ $('grSh').onclick = async () => {
 };
 $('grR').onclick = () => {
   if (G) openGr(G.id);
-};
-$('grX').onclick = () => {
-  $('grS').hidden = true;
 };
 $('grLv').onclick = async () => {
   if (
