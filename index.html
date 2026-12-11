@@ -124,7 +124,7 @@ h2{font-size:18px;margin:0}
 .hero .sg button{background:var(--deep2);border-color:#24525d;color:#fff}.hero .sg small{color:#a9bcb8}
 </style>
 <main id="vPlans" class="wrap" hidden>
- <div class="sh"><h2>خططي</h2></div>
+ <div class="sh"><h2>خططي</h2><button type="button" id="ntBtn" data-cal="1">🔕 شغّل التنبيهات</button></div>
  <div id="plans"></div>
  <button class="add" type="button" data-new>+ خطة جديدة</button>
  <div class="sh"><h2>خطط مقترحة</h2></div>
@@ -181,19 +181,15 @@ h2{font-size:18px;margin:0}
 <div class="sheet" id="cal" hidden>
  <div role="dialog" aria-labelledby="calT">
   <div class="grab"></div>
-  <h2 id="calT">التذكيرات</h2>
-  <p id="calP" style="margin-top:0"></p>
-  <div id="calAdd">
-   <div class="lb" style="font-size:13px;color:var(--mute);margin-bottom:6px">هيك بيطلع التنبيه على شاشة القفل:</div>
-   <div class="nt"><span class="ni">٣١</span><div><div class="nh"><b>التقويم</b><span>الآن</span></div><b id="ntT"></b><span id="ntW"></span></div></div>
-   <button class="pri" type="button" id="calGo" style="width:100%;margin-top:14px">أضف التذكيرات للتقويم</button>
-   <p class="tip" id="calMsg" hidden></p>
-   <div class="tip"><b>كيف بتنضاف:</b> بينفتح ملف، اضغط «إضافة الكل». الأفضل تختار تقويم جديد اسمه «وِرد»، هيك بتشيلهم كلهم مرة وحدة.</div>
-  </div>
-  <div class="tip"><b>لإلغائها:</b> التطبيق ما بيقدر يمسح من تقويم الآيفون، فبتشيلها من هناك:<br>
-   • افتح «التقويم» ← اضغط على أي تذكير منها ← «حذف الحدث» ← «حذف كل الأحداث المستقبلية».<br>
-   • أو إذا ضفتها بتقويم «وِرد»: «التقويمات» ← (i) جنب وِرد ← «حذف التقويم»، فبيروحوا كلهم.</div>
-  <div class="tip"><b>لنغمة خاصة:</b> الإعدادات ← الأصوات والحس اللمسي ← تنبيهات التقويم.</div>
+  <h2 id="calT">التنبيهات</h2>
+  <div class="lb" style="font-size:13px;color:var(--mute);margin-bottom:6px">هيك بيطلع التنبيه بوقت كل جلسة:</div>
+  <div class="nt"><img class="ni" src="icon-180.png" alt=""><div><div class="nh"><b>وِرد</b><span>الآن</span></div><b id="ntT">وِرد · يس</b><span id="ntW">صفحة ٤٤٠ — حان وقت وِردك</span></div></div>
+  <p id="calP" style="margin:14px 0 0"></p>
+  <div class="tip" id="calHome" hidden><b>أول خطوة:</b> التنبيهات بتشتغل بس لما وِرد يكون على الشاشة الرئيسية. بسفاري: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح وِرد من أيقونته وارجع لهون.</div>
+  <button class="pri" type="button" id="calGo" style="width:100%;margin-top:14px">🔔 شغّل التنبيهات</button>
+  <div class="row" id="calOn" style="margin-top:14px"><button class="sec" type="button" id="calTest">جرّب تنبيه</button><button class="sec" type="button" id="calOff" style="color:var(--warn)">وقّف التنبيهات</button></div>
+  <p class="tip" id="calMsg" hidden></p>
+  <div class="tip">بتوصلك من «وِرد» نفسه، بدون ما ينضاف إشي على التقويم. لما تعلّم على جلسة إنك قرأتها، ما بيوصلك تنبيهها. وفيك توقّف تنبيه خطة معيّنة من زر 🔔 على الخطة.</div>
   <button class="sec" type="button" id="calX" style="width:100%;margin-top:12px">تم</button>
  </div>
 </div>
@@ -201,7 +197,12 @@ h2{font-size:18px;margin:0}
 <style>
 #rd{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column}
 .rh{background:var(--deep);color:#eadfc6;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;gap:8px}
-.rh b{flex:1;font-size:16px;padding-inline-start:6px}
+.rh b{flex:1;font-size:16px;padding-inline-start:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh #aud[aria-pressed=true]{background:var(--gold);color:#1b1505}
+/* bare: only the Quran on screen; a tap on the page brings the bars back */
+#rd.bare .rh,#rd.bare .rf{display:none}
+#rd.bare .page{padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
+#rhint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--deep);color:#eadfc6;font-size:14px;padding:10px 16px;border-radius:99px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .rh button{background:var(--deep2);color:#fff;min-height:42px;min-width:44px;padding:0 12px}
 /* pages sit side by side and snap one at a time, like turning a mushaf page; each page scrolls down on its own if it is taller than the screen */
 #rb{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -230,10 +231,11 @@ h2{font-size:18px;margin:0}
 .am{font-size:13px;color:var(--warn);margin:-4px 0 8px}
 </style>
 <div id="rd" hidden role="dialog" aria-label="القراءة">
- <div class="rh"><b id="rt"></b><button type="button" id="fm" aria-label="تصغير الخط">أ−</button><button type="button" id="fp" aria-label="تكبير الخط">أ+</button><button type="button" id="rc">إغلاق</button></div>
+ <div class="rh"><b id="rt"></b><button type="button" id="aud" aria-label="الاستماع" aria-pressed="false">🎧</button><button type="button" id="fm" aria-label="تصغير الخط">أ−</button><button type="button" id="fp" aria-label="تكبير الخط">أ+</button><button type="button" id="rc">إغلاق</button></div>
  <div id="rb"></div>
+ <div id="rhint" hidden>اضغط على الصفحة لتطلع الأزرار</div>
  <div class="rf">
-  <div class="au"><select id="qr" aria-label="القارئ"></select><button type="button" class="rp" id="rpt" aria-label="تكرار كل آية" aria-pressed="false">١×</button><button type="button" id="play">▶ استمع</button></div>
+  <div class="au" id="au"><select id="qr" aria-label="القارئ"></select><button type="button" class="rp" id="rpt" aria-label="تكرار كل آية" aria-pressed="false">١×</button><button type="button" id="play">▶ استمع</button></div>
   <p class="am" id="am" hidden></p>
   <button type="button" id="rdone">قرأتها ✓ — التالي</button>
  </div>
@@ -255,7 +257,7 @@ let st={plans:[],active:null,prog:{},fs:28,tl:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 try{const o=JSON.parse(localStorage.getItem('bq-wird-v1')||'null');if(o&&!st.plans.length){const id='p'+Date.now();st.plans.push({id,name:'ورد البقرة',s:2,rep:'daily',date:dk(new Date()),start:o.start||'08:00',int:o.int||15,amt:o.amt||2});st.active=id;st.prog[id]=o.days||{}}}catch(e){}
 /* everything lives in this browser's localStorage: each person's phone keeps its own plans and progress */
-const lsave=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},save=lsave;
+const lsave=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},save=()=>{lsave();ntSync()};
 try{localStorage.removeItem('wird-gh');localStorage.removeItem('wird-sync')}catch(e){}
 
 
@@ -295,7 +297,7 @@ function render(){
  $('tT').setAttribute('aria-pressed',view==='t');$('tP').setAttribute('aria-pressed',view==='p');
  $('heroBox').hidden=!p;$('emptyBox').hidden=!!p;$('tlBox').hidden=!p;
  if(p&&SUR.length)renderToday(p);
- renderPlans();
+ renderPlans();paintNt();
 }
 function renderToday(p){
  const S=sessions(p),d=dayDone(p),nm=nowMin(),U=units(p);
@@ -320,7 +322,7 @@ function renderToday(p){
 function renderPlans(){
  $('plans').innerHTML=st.plans.length?st.plans.map(p=>{const s=sur(p.s);const old=p.rep==='once'&&p.date<today();
   return `<div class="pc"><div class="h"><div><h3>${esc(p.name)}</h3><p>سورة ${s?s[1]:''} · ${s?sumTxt(p):''}</p></div><span class="badge">${p.rep==='daily'?'كل يوم':old?'انتهت':'اليوم فقط'}</span></div>
-  <div class="a"><button type="button" data-cal="${p.id}">التذكيرات</button><button type="button" data-ed="${p.id}">تعديل</button><button type="button" class="del" data-del="${p.id}">حذف</button></div></div>`}).join(''):'<p style="color:var(--mute)">لا توجد خطط بعد.</p>';
+  <div class="a">${PUSH?`<button type="button" data-nt="${p.id}" aria-label="تنبيهات هالخطة">${p.noti===false?'🔕 بدون تنبيه':'🔔 تنبيه'}</button>`:''}<button type="button" data-ed="${p.id}">تعديل</button><button type="button" class="del" data-del="${p.id}">حذف</button></div></div>`}).join(''):'<p style="color:var(--mute)">لا توجد خطط بعد.</p>';
  const sg=SUR.length?SG.map((g,i)=>{const s=sur(g.s);return `<button type="button" data-sg="${i}"><b>${g.name}</b><small>${g.note} · ${ar(s[4]-s[3]+1)} ص</small></button>`}).join(''):'';
  $('sgT').innerHTML=$('sgP').innerHTML=sg;
 }
@@ -357,39 +359,65 @@ $('edX').onclick=()=>{$('ed').hidden=true};
 $('edOk').onclick=()=>{
  const p=Object.assign({},E);if(E._auto||!p.name)p.name='ورد '+sur(p.s)[1];delete p._auto;if(p.rep==='once')p.date=today();
  const k=st.plans.findIndex(x=>x.id===p.id);if(k>=0)st.plans[k]=p;else st.plans.push(p);
- st.active=p.id;save();$('ed').hidden=true;view='t';render();
+ st.active=p.id;save();$('ed').hidden=true;view='t';render();if(PUSH&&!ntOn()&&!st.ntAsked){st.ntAsked=1;lsave();openCal()}
 };
 
-/* calendar */
-let C=null;
-const evTitle=(p,x)=>{const[l1,l2]=label(p,x);return sur(p.s)[1]+' – '+l1+(l2?' ('+l2+')':'')};
-function openCal(p){
- C=p;const x=sessions(p)[0];$('calT').textContent='التذكيرات';$('calAdd').hidden=false;
- $('calP').textContent=`${p.name}: ${ar(sessions(p).length)} تذكير ${p.rep==='daily'?'يتكرر كل يوم':'لليوم فقط'}، ${sumTxt(p)}.`;
- $('ntT').textContent=evTitle(p,x);$('ntW').textContent=(p.rep==='daily'?'كل يوم ':'اليوم ')+fmt(x.t);
- $('calMsg').hidden=true;$('cal').hidden=false;
+/* ---------- notifications: Web Push from our small server (wird-push on Cloudflare).
+   The server gets only a random device id, this phone's push address, and each session's time + title. ---------- */
+const PUSH='',VAPID='BNzc-OBExPcZDaXSJiJISRo-5GUvYCwowCOGO_TUiuIy2C6Iu-zxdYgvloqK8RcIJNxFGbib-f_WLjPBT7At56M';
+const DEVK='wird-dev';
+const devId=()=>{let d=localStorage.getItem(DEVK);if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));localStorage.setItem(DEVK,d)}return d};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const ntOn=()=>!!PUSH&&!!st.push&&pushOK()&&Notification.permission==='granted';
+/* each session becomes one reminder: daily ones by UTC minute of day, one-day ones with their UTC date; a session ticked today is skipped today */
+function rems(){
+ const out=[],now=Date.now(),td=new Date();td.setHours(0,0,0,0);
+ for(const p of st.plans){
+  if(p.noti===false||!isToday(p)&&p.rep!=='daily')continue;
+  const s=sur(p.s);if(!s)continue;
+  const base=p.rep==='daily'?td:new Date(...p.date.split('-').map((v,i)=>i===1?v-1:+v)),d0=p.rep==='daily'?dayDone(p):(st.prog[p.id]||{})[p.date]||[];
+  for(const x of sessions(p)){
+   const at=new Date(base.getTime()+x.t*60000),done=sDone(x,d0),[l1,l2]=label(p,x);
+   if(p.rep!=='daily'&&(done||at.getTime()<now-60000))continue;
+   out.push({min:at.getUTCHours()*60+at.getUTCMinutes(),day:p.rep==='daily'?null:at.toISOString().slice(0,10),skip:p.rep==='daily'&&done?at.toISOString().slice(0,10):null,
+    title:'وِرد · '+s[1],body:l1+(l2?' · '+l2:'')+' — حان وقت وِردك',tag:p.id+'-'+x.i});
+  }
+ }
+ return out.slice(0,400);
 }
-/* after deleting a plan whose reminders were added: the calendar still has them, say how to remove them */
-function openCalOff(p){C=null;$('calT').textContent='شيل تذكيرات «'+p.name+'»';$('calAdd').hidden=true;$('calP').textContent='انحذفت الخطة من التطبيق، بس تذكيراتها لسا بتقويم الآيفون:';$('cal').hidden=false}
-function ics(p){
- const S=sessions(p),ds=(p.rep==='daily'?today():p.date).replace(/-/g,''),st0=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//wird//ar','CALSCALE:GREGORIAN','X-WR-CALNAME:وِرد'];
- const url=location.href.split('#')[0];
- S.forEach(x=>{const day=Math.floor(x.t/1440),d=new Date(+ds.slice(0,4),+ds.slice(4,6)-1,+ds.slice(6)+day),dd=dk(d).replace(/-/g,'');
-  L.push('BEGIN:VEVENT','UID:'+p.id+'-'+x.i+'@wird','DTSTAMP:'+st0,'DTSTART:'+dd+'T'+hhmm(x.t).replace(':','')+'00','DURATION:PT5M');
-  if(p.rep==='daily')L.push('RRULE:FREQ=DAILY');
-  L.push('SUMMARY:'+evTitle(p,x),'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:حان وقت وِردك','TRIGGER:PT0S','END:VALARM','END:VEVENT')});
- L.push('END:VCALENDAR');return L.join('\r\n');
+const api=(path,body)=>fetch(PUSH+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
+async function subscription(ask){
+ const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(!sub&&ask)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+ return sub;
 }
+let ntT=null;
+function ntSync(){clearTimeout(ntT);ntT=setTimeout(async()=>{if(!ntOn())return;try{const sub=await subscription(false);if(sub)await api('/sync',{id:devId(),sub:sub.toJSON(),rems:rems()})}catch(e){}},1200)}
+function paintNt(msg){
+ $('ntBtn').hidden=!PUSH;const on=ntOn(),need=isIOS&&!installed();
+ $('calHome').hidden=!need;$('calGo').hidden=on||need;$('calOn').hidden=!on;
+ const n=st.plans.filter(p=>p.noti!==false&&(isToday(p)||p.rep==='daily')).reduce((a,p)=>a+sessions(p).length,0);
+ $('calP').textContent=on?`التنبيهات شغّالة ✓ (${ar(n)} تنبيه لخططك).`:!pushOK()&&!need?'هالمتصفح ما بيدعم التنبيهات.':window.Notification&&Notification.permission==='denied'?'التنبيهات مقفلة لوِرد. افتحها من الإعدادات ← الإشعارات ← وِرد.':'التنبيهات مش شغّالة.';
+ $('calMsg').hidden=!msg;if(msg)$('calMsg').textContent=msg;
+ $('ntBtn').textContent=on?'🔔 التنبيهات شغّالة':'🔕 شغّل التنبيهات';
+}
+function openCal(){paintNt();$('cal').hidden=false}
 $('calGo').onclick=async()=>{
- const t=ics(C),name='wird-'+C.s+'.ics';
+ const b=$('calGo');b.disabled=true;
  try{
-  if(window.claude&&claude.downloads&&claude.downloads.save){await claude.downloads.save({filename:name,mimeType:'text/calendar',data:t});}
-  else{const u=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-  C.cal=true;const g=st.plans.find(x=>x.id===C.id);if(g){g.cal=true;save()}
-  $('calMsg').textContent='افتح الملف واختر «إضافة الكل». إذا عدّلت الخطة بعدين، ضيفها مرة تانية وبتتحدّث نفس التذكيرات بدل ما تتكرر.';
- }catch(e){$('calMsg').textContent='لم يفتح الملف هنا. افتح التطبيق من رابطه في سفاري وجرّب مرة ثانية.'}
- $('calMsg').hidden=false;
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){paintNt('ما سمحت بالتنبيهات. إذا غيّرت رأيك: الإعدادات ← الإشعارات ← وِرد.');return}
+  const sub=await subscription(true);
+  const r=await api('/sync',{id:devId(),sub:sub.toJSON(),rems:rems()});if(!r.ok)throw 0;
+  st.push=true;lsave();paintNt('تمام! رح يوصلك تنبيه بوقت كل جلسة.');
+ }catch(e){paintNt('ما زبط تشغيل التنبيهات، تأكد من النت وجرّب كمان مرة.')}
+ finally{b.disabled=false}
 };
+$('calTest').onclick=async()=>{try{const r=await api('/test',{id:devId(),title:'وِرد',body:'هيك بيوصلك تنبيه الجلسة ✓'});paintNt(r.ok?'انبعت، لازم يوصلك هلأ.':'ما وصل، جرّب توقّف التنبيهات وتشغّلها من جديد.')}catch(e){paintNt('ما في نت.')}};
+$('calOff').onclick=async()=>{try{await api('/off',{id:devId()});const sub=await subscription(false);if(sub)await sub.unsubscribe()}catch(e){}st.push=false;lsave();paintNt('وقفت التنبيهات.')};
 $('calX').onclick=()=>{$('cal').hidden=true};
 
 /* reader */
@@ -398,7 +426,9 @@ let R=null;
 const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 const juz=pg=>JUZ.filter(a=>a<=pg).length;
 async function openR(p,x){
- aStop();R={p,x};const[l1,l2]=label(p,x),s=sur(p.s);$('rt').textContent=s[1]+' · '+l1+(l2?' · '+l2:'');
+ aStop();R={p,x};const s=sur(p.s),qa=s[3]+(x.a>>1),qb=s[3]+(x.b>>1);$('rt').textContent=s[1]+' · ص '+(qa===qb?ar(qa):ar(qa)+'–'+ar(qb));
+ $('rd').classList.add('bare');paintAud();
+ if((st.hint||0)<3){st.hint=(st.hint||0)+1;lsave();const h=$('rhint');h.hidden=false;h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>{h.style.opacity=0;setTimeout(()=>h.hidden=true,700)},2600)}
  $('rb').innerHTML='<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';$('rd').hidden=false;
  let Q;try{Q=await loadS(p.s)}catch(e){$('rb').innerHTML='<div class="page"><p>تعذّر تحميل النص. تأكد من الاتصال أول مرة.</p></div>';return}
  if(!R||R.x!==x)return;
@@ -443,20 +473,29 @@ au.onplay=au.onpause=aBtn;
 au.onended=()=>{if(++AR<(st.rep||1)){au.currentTime=0;au.play().catch(()=>{});return}aPlay(AI+1)};
 au.onerror=()=>{if(AI<0)return;$('am').textContent=navigator.onLine?'ما قدرت أشغّل الصوت، جرّب كمان مرة أو قارئ تاني':'الصوت بدّه إنترنت';$('am').hidden=false;AI=-1;aMark()};
 $('play').onclick=()=>{if(AI>=0){au.paused?au.play().catch(()=>{}):au.pause();return}AQ=queue();aPlay(0)};
-$('rb').onclick=e=>{const a=e.target.closest('.ay');if(!a)return;AQ=queue();if(!AQ.includes(a))AQ=[...$('rb').querySelectorAll('.ay')];aPlay(AQ.indexOf(a))};
+/* tap the page: bare -> show the bars; bars shown -> with listening on, a tap on an ayah plays it, anywhere else hides the bars again */
+$('rb').onclick=e=>{
+ const rd=$('rd');if(rd.classList.contains('bare')){rd.classList.remove('bare');return}
+ const a=st.audio&&e.target.closest('.ay');
+ if(!a){rd.classList.add('bare');return}
+ AQ=queue();if(!AQ.includes(a))AQ=[...$('rb').querySelectorAll('.ay')];aPlay(AQ.indexOf(a));
+};
+function paintAud(){$('au').hidden=!st.audio;$('aud').setAttribute('aria-pressed',!!st.audio);if(!st.audio)aStop()}
+$('aud').onclick=()=>{st.audio=!st.audio;lsave();paintAud()};
 $('qr').onchange=e=>{st.qari=e.target.value;lsave();if(AI>=0)aPlay(AI)};
 const paintRep=()=>{const r=st.rep||1;$('rpt').textContent=ar(r)+'×';$('rpt').setAttribute('aria-pressed',r>1)};
 $('rpt').onclick=()=>{st.rep=REPS[(REPS.indexOf(st.rep||1)+1)%REPS.length];lsave();paintRep()};paintRep();
 
 /* events */
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-new],[data-sg],[data-p],[data-ed],[data-del],[data-cal],[data-i],[data-o]');if(!t)return;const p=plan();
+ const t=e.target.closest('[data-new],[data-sg],[data-p],[data-ed],[data-del],[data-cal],[data-nt],[data-i],[data-o]');if(!t)return;const p=plan();
  if(t.hasAttribute('data-new')){if(SUR.length)openEd()}
  else if(t.dataset.p){st.active=t.dataset.p;lsave();render()}
  else if(t.dataset.ed)openEd(st.plans.find(x=>x.id===t.dataset.ed));
- else if(t.dataset.cal)openCal(st.plans.find(x=>x.id===t.dataset.cal));
+ else if(t.dataset.cal)openCal();
+ else if(t.dataset.nt){const g=st.plans.find(x=>x.id===t.dataset.nt);if(g){g.noti=g.noti===false;if(g.noti)delete g.noti;else g.noti=false;save();render();if(g.noti!==false&&!ntOn())openCal()}}
  else if(t.dataset.sg)openEd(null,SG[+t.dataset.sg]);
- else if(t.dataset.del){if(t.dataset.sure){const g=st.plans.find(x=>x.id===t.dataset.del);st.plans=st.plans.filter(x=>x.id!==t.dataset.del);delete st.prog[t.dataset.del];save();render();if(g&&g.cal)openCalOff(g)}else{t.dataset.sure=1;t.textContent='تأكيد الحذف'}}
+ else if(t.dataset.del){if(t.dataset.sure){const g=st.plans.find(x=>x.id===t.dataset.del);st.plans=st.plans.filter(x=>x.id!==t.dataset.del);delete st.prog[t.dataset.del];save();render()}else{t.dataset.sure=1;t.textContent='تأكيد الحذف'}}
  else if(t.dataset.i&&p){const x=sessions(p)[+t.dataset.i];mark(p,x,!sDone(x,dayDone(p)))}
  else if(t.dataset.o&&p)openR(p,sessions(p)[+t.dataset.o]);
 });
@@ -464,14 +503,14 @@ $('tlToggle').onclick=()=>{st.tl=!st.tl;lsave();render()};
 $('tT').onclick=()=>{view='t';render()};$('tP').onclick=()=>{view='p';render()};
 $('ed').onclick=e=>{if(e.target===$('ed'))$('ed').hidden=true};$('cal').onclick=e=>{if(e.target===$('cal'))$('cal').hidden=true};
 
-fetch('data/surahs.json').then(r=>r.json()).then(j=>{setSur(j);render()}).catch(()=>render());
+fetch('data/surahs.json').then(r=>r.json()).then(j=>{setSur(j);render();ntSync()}).catch(()=>render());
 render();setInterval(render,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v10';
+const APPV='wird-v11';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
