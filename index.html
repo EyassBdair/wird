@@ -203,9 +203,16 @@ h2{font-size:18px;margin:0}
 .rh{background:var(--deep);color:#eadfc6;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;gap:8px}
 .rh b{flex:1;font-size:16px;padding-inline-start:6px}
 .rh button{background:var(--deep2);color:#fff;min-height:42px;min-width:44px;padding:0 12px}
-#rb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.page{max-width:640px;margin:0 auto;padding:16px 20px 6px}
+/* pages sit side by side and snap one at a time, like turning a mushaf page; each page scrolls down on its own if it is taller than the screen */
+#rb{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+#rb::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px 10px}
+.page>*{max-width:600px;margin-inline:auto}
 .ph{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+.ph b{color:var(--ink);font-weight:700}
+.pf{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.pf b{color:var(--gold);font-weight:700}
+.pn{text-align:center;font:700 15px Plex,sans-serif;color:var(--mute);margin-top:6px}
 .sn{font:700 22px Amiri,serif;text-align:center;border:1px solid var(--line);border-radius:12px;padding:6px;margin:10px 0 4px;background:var(--card)}
 .bs{font:25px/2 "Amiri Quran",serif;text-align:center;color:var(--ok);margin:0}
 .qt{font:28px/2.2 "Amiri Quran",serif;text-align:justify;text-align-last:right;margin:0 0 6px}
@@ -387,20 +394,26 @@ $('calX').onclick=()=>{$('cal').hidden=true};
 
 /* reader */
 let R=null;
+/* first page of each juz in the Madani mushaf (604 pages) */
+const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const juz=pg=>JUZ.filter(a=>a<=pg).length;
 async function openR(p,x){
  aStop();R={p,x};const[l1,l2]=label(p,x),s=sur(p.s);$('rt').textContent=s[1]+' · '+l1+(l2?' · '+l2:'');
  $('rb').innerHTML='<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';$('rd').hidden=false;
  let Q;try{Q=await loadS(p.s)}catch(e){$('rb').innerHTML='<div class="page"><p>تعذّر تحميل النص. تأكد من الاتصال أول مرة.</p></div>';return}
  if(!R||R.x!==x)return;
- const pa=s[3]+(x.a>>1),pb=s[3]+(x.b>>1);let h='';
+ const pa=s[3]+(x.a>>1),pb=s[3]+(x.b>>1),tot=pb-pa+1;let h='';
  for(let pg=pa;pg<=pb;pg++){
+  const left=s[4]-pg,k=pg-pa+1;
+  const foot=`<div class="pf"><span>${left>0?`باقي <b>${ar(left)}</b> ${left>2&&left<11?'صفحات':'صفحة'} لآخر سورة ${s[1]}`:`<b>آخر صفحة</b> بسورة ${s[1]}`}</span><span>${tot>1?(k<tot?'اسحب للتالية':'آخر صفحة بالجلسة'):''}</span></div>`+
+   `<div class="pn">${ar(pg)}${tot>1?' · '+ar(k)+' من '+ar(tot):''}</div>`;
   const ay=Q.get(pg)||[],cut=Math.ceil(ay.length/2),hf=(pg===pa&&x.a%2)?2:(pg===pb&&x.b%2===0)?1:0;
   const part=(a,dim)=>a.length?`<p class="qt${dim?' dim':''}" style="font-size:${st.fs}px">${a.map(([n,t])=>`<span class="ay" data-a="${n}">${esc(t)} <span class="an">﴿${ar(n)}﴾</span></span>`).join(' ')}</p>`:'';
   const first=ay.length&&ay[0][0]===1;
-  h+=`<div class="page"><div class="ph"><span>سورة ${s[1]}</span><span>صفحة ${ar(pg)}</span></div>${first?`<div class="sn">سورة ${s[1]}</div>${s[0]!==1&&s[0]!==9?'<p class="bs">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>':''}`:''}`+
-   (hf===1?part(ay.slice(0,cut))+part(ay.slice(cut),1):hf===2?part(ay.slice(0,cut),1)+part(ay.slice(cut)):part(ay))+'</div>';
+  h+=`<div class="page"><div class="ph"><span>سورة ${s[1]}</span><span>الجزء <b>${ar(juz(pg))}</b> · صفحة <b>${ar(pg)}</b></span></div>${first?`<div class="sn">سورة ${s[1]}</div>${s[0]!==1&&s[0]!==9?'<p class="bs">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>':''}`:''}`+
+   (hf===1?part(ay.slice(0,cut))+part(ay.slice(cut),1):hf===2?part(ay.slice(0,cut),1)+part(ay.slice(cut)):part(ay))+foot+'</div>';
  }
- $('rb').innerHTML=h;$('rb').scrollTop=0;
+ $('rb').innerHTML=h;$('rb').scrollLeft=0;
  if(hf2(x)){const q=$('rb').querySelector('.qt:not(.dim)');q&&q.scrollIntoView()}
 }
 const hf2=x=>x.a===x.b&&x.a%2===1;
@@ -458,7 +471,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v9';
+const APPV='wird-v10';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
