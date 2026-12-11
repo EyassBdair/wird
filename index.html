@@ -52,6 +52,9 @@ h2{font-size:18px;margin:0}
 .hdr .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .hdr h1{font:700 34px/1.05 Amiri,serif;margin:0;color:var(--gold)}
 .hdr small{font-size:14px;color:#a9bcb8}
+#date{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.35}
+#date b{font-weight:600;font-size:13.5px;color:#d9d2bf;white-space:nowrap}
+#date span{font-size:12.5px;color:var(--gold);white-space:nowrap}
 .hdr .wrap{align-items:center}.hr{display:flex;align-items:center;gap:10px}
 .gear{min-height:40px;min-width:40px;padding:0;border-radius:12px;background:var(--deep2);color:#eadfc6;font-size:20px;line-height:1}
 .off{max-width:604px;margin:10px auto 0;width:calc(100% - 36px);text-align:center;font-size:13px;padding:7px 10px;border-radius:12px;background:#3a2a12;color:#f1d79a}
@@ -740,7 +743,8 @@ function renderCards(){const C=[],d0=day0(),m=hMon(d0);
 setInterval(()=>{if(R&&!$('rd').hidden&&!document.hidden){const T=st.tm||(st.tm={}),d=today();T[d]=(T[d]||0)+15;lsave()}},15000);
 function render(){
  grSync();
- $('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+(hijri()?' · '+hijri():'');
+ {const d=new Date(),g=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});let h='';try{h=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){}
+ const t=g+(h?'|'+h:'');if($('date').dataset.t!==t){$('date').dataset.t=t;$('date').innerHTML='<b>'+esc(g)+'</b>'+(h?'<span>'+esc(h)+'</span>':'')}}
  const act=st.plans.filter(isToday),p=plan();
  if(view==='w'&&!cur())view=back||'t';
  for(const[v,id]of[['t','vToday'],['p','vPlans'],['s','vStats'],['w','vWird'],['g','vSet'],['m','vMus']])$(id).hidden=view!==v;
@@ -1292,7 +1296,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|work
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v34';
+const APPV='wird-v35';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 {const g=(location.search.match(/[?&]g=([a-z0-9]{10})/)||[])[1];if(g){history.replaceState(null,'',location.pathname);setTimeout(()=>{view='p';render();openGr(g)},500)}}
