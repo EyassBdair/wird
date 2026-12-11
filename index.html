@@ -268,6 +268,16 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 .f>label,.f>.lb{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
 .f input,.f select{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* stepper: − value + ; the value can be typed too, and holding a button keeps counting */
+.stp{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.stp button{flex:none;width:44px;min-height:42px;padding:0;border-radius:10px;background:var(--bg);color:var(--ink);font-size:22px;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stp button:disabled{opacity:.35}
+.stp label{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:4px;cursor:text}
+.stp input{width:3.2em;min-width:0;border:0;background:none;color:var(--ink);font:700 20px Plex,sans-serif;text-align:center;padding:0}
+.stp input:focus{outline:none;border-bottom:2px solid var(--gold)}
+.stp small{font-size:13px;color:var(--mute);white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}.chips button{min-height:34px;padding:0 12px;border-radius:99px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--gold)}
 .seg.wd{grid-template-columns:repeat(7,1fr)}.seg.wd button{font-size:12px;padding:0 2px}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
 .seg button{min-height:42px;padding:0 6px;border-radius:10px;font-weight:600;color:var(--mute)}
@@ -288,9 +298,9 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
   <h2 id="edT">وِرد جديد</h2>
   <div class="f"><div class="lb">شو بدك تقرأ؟</div><div class="seg" id="fK"></div></div>
   <div class="f" id="fSb"><label for="fS">السورة</label><select id="fS"></select></div>
-  <div class="f" id="fDb" hidden><div class="lb">بدك تختم بكم يوم؟</div><div class="seg" id="fD"></div></div>
-  <div class="f"><div class="lb">صفحات كل جلسة</div><div class="seg" id="fM"></div></div>
-  <div class="f"><div class="lb">جلسة كل (دقيقة)</div><div class="seg" id="fI"></div></div>
+  <div id="fDb" hidden><div class="f"><div class="lb">بدك تختم بكم يوم؟</div><div class="stp" id="fD"></div></div><div class="chips" id="fDc"></div><div class="f"><div class="lb">يعني باليوم (بتقدر تغيّرها كمان)</div><div class="stp" id="fPd"></div></div></div>
+  <div class="f"><div class="lb">صفحات كل جلسة</div><div class="stp" id="fM"></div></div>
+  <div class="f"><div class="lb">جلسة كل</div><div class="stp" id="fI"></div></div>
   <div class="two">
    <div class="f"><label for="fA">أول جلسة</label><input id="fA" type="time"></div>
    <div class="f" id="fRb"><div class="lb">التكرار</div><div class="seg" id="fR"></div></div>
@@ -629,15 +639,37 @@ const SG=[
 
 /* editor */
 let E=null;
+const num=t=>parseFloat(String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.'));
+/* o: {min,max,step,show(v),unit(v)} ; fn(v) gets a value already clamped and snapped to the step */
+function stp(el,v,o,fn){
+ const fix=x=>Math.min(o.max,Math.max(o.min,Math.round(x/o.step)*o.step));
+ if(!el._b){el.innerHTML='<button type="button" data-d="-1" aria-label="أقل">−</button><label><input inputmode="decimal" enterkeyhint="done"><small></small></label><button type="button" data-d="1" aria-label="أكثر">+</button>';
+  const inp=el.querySelector('input');let t1,t2;
+  const bump=d=>{const n=fix(el._v+d*el._o.step);if(n!==el._v)el._fn(n)};
+  const stop=()=>{clearTimeout(t1);clearInterval(t2)};
+  el.querySelectorAll('button').forEach(b=>{const d=+b.dataset.d;
+   b.onpointerdown=e=>{e.preventDefault();bump(d);let k=0;t1=setTimeout(()=>t2=setInterval(()=>{bump(d*(++k>12?5:1))},90),420)};
+   b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.onclick=e=>{if(e.detail===0)bump(d)}});
+  inp.onfocus=()=>inp.select();
+  inp.onchange=inp.onblur=()=>{const n=num(inp.value);if(isNaN(n)){inp.value=el._o.show(el._v);return}const f=fix(n);f===el._v?(inp.value=el._o.show(f)):el._fn(f)};
+  inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};el._b=1}
+ el._v=v;el._o=o;el._fn=fn;const inp=el.querySelector('input');if(document.activeElement!==inp)inp.value=o.show(v);
+ el.querySelector('small').textContent=o.unit(v);el.querySelector('[data-d="-1"]').disabled=v<=o.min;el.querySelector('[data-d="1"]').disabled=v>=o.max;
+}
 function seg(el,items,cur,fn){el.innerHTML=items.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)fn(b.dataset.v)}}
 function edRender(){
  seg($('fK'),[['s','سورة'],['k','ختمة كاملة']],KH(E)?'k':'s',v=>{if(v==='k'){E.k='k';E.rep='k';E.days=E.days||30;E.date=today();if(E.amt<4)E.amt=4}else{delete E.k;delete E.days;if(E.rep==='k')E.rep='once'}E._auto=true;edRender()});
  $('fSb').hidden=$('fRb').hidden=KH(E);$('fDb').hidden=!KH(E);
- seg($('fD'),[7,10,15,20,30,60].map(n=>[n,ar(n)]),E.days,v=>{E.days=+v;E._auto=true;edRender()});
+ stp($('fD'),E.days||30,{min:1,max:365,step:1,show:ar,unit:v=>v===1?'يوم':v===2?'يومين':v<11?'أيام':'يوم'},v=>{E.days=v;E._auto=true;edRender()});
+ const ppd=Math.round(604/(E.days||30)*2)/2;
+ stp($('fPd'),ppd,{min:1,max:604,step:.5,show:v=>ar(v).replace('.','٫'),unit:v=>v<=10&&v%1===0&&v>2?'صفحات':'صفحة'},v=>{E.days=Math.max(1,Math.min(365,Math.round(604/v)));E._auto=true;edRender()});
+ $('fDc').innerHTML=[[7,'أسبوع'],[30,'شهر'],[60,'شهرين'],[120,'٤ شهور'],[365,'سنة']].map(([d,t])=>`<button type="button" data-v="${d}" aria-pressed="${d===E.days}">${t}</button>`).join('');
+ $('fDc').onclick=e=>{const b=e.target.closest('button');if(b){E.days=+b.dataset.v;E._auto=true;edRender()}};
  seg($('fR'),[['once','مرة'],['daily','يومي'],['weekly','أسبوعي']],E.rep,v=>{E.rep=v;if(v==='weekly'&&E.wd==null)E.wd=new Date().getDay();edRender()});
  $('fWb').hidden=E.rep!=='weekly';seg($('fW'),WD.map((t,i)=>[i,t.replace('ال','')]),E.wd,v=>{E.wd=+v;edRender()});
- seg($('fI'),INTS.map(v=>[v,ar(v)]),E.int,v=>{E.int=+v;edRender()});
- seg($('fM'),AMTS,E.amt,v=>{E.amt=+v;edRender()});
+ stp($('fI'),E.int,{min:5,max:720,step:5,show:v=>ar(v),unit:()=>'دقيقة'},v=>{E.int=v;edRender()});
+ const tot=units(E);
+ stp($('fM'),Math.min(E.amt,tot)/2,{min:.5,max:Math.max(.5,tot/2),step:.5,show:v=>v===.5?'½':ar(v).replace('.','٫'),unit:v=>v===.5?'صفحة':v===1?'صفحة':v===2?'صفحتين':v%1===0&&v<11?'صفحات':'صفحة'},v=>{E.amt=Math.round(v*2);edRender()});
  $('fA').value=E.start;$('fS').value=E.s;
  const S=sessions(E),[ra,rb]=rng(E);if(KH(E))$('fWb').hidden=true;
  $('sN').textContent=ar(S.length);$('sE').textContent=fmt(S.at(-1).t);$('sP').textContent=ar(rb-ra+1);
@@ -853,7 +885,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v18';
+const APPV='wird-v19';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
