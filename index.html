@@ -119,8 +119,7 @@ h2{font-size:18px;margin:0}
  <div class="sh"><h2>خططي</h2></div>
  <div id="plans"></div>
  <button class="add" type="button" data-new>+ خطة جديدة</button>
- <div class="sh"><h2>الحفظ</h2></div>
- <div id="syBox"></div>
+ <div id="syBox" style="margin-top:22px"></div>
 </main>
 
 <style>
@@ -154,15 +153,13 @@ h2{font-size:18px;margin:0}
   <div class="grab"></div>
   <h2 id="edT">خطة جديدة</h2>
   <div class="f"><label for="fS">السورة</label><select id="fS"></select></div>
-  <div class="f"><label for="fN">اسم الخطة</label><input id="fN" maxlength="40"></div>
-  <div class="f"><div class="lb">التكرار</div><div class="seg" id="fR"></div></div>
-  <div class="two">
-   <div class="f"><label for="fA">أول تذكير</label><input id="fA" type="time" value="08:00"></div>
-   <div class="f"><label for="fE">أختم بحلول</label><input id="fE" type="time"></div>
-  </div>
-  <div class="f"><div class="lb">تذكير كل (دقيقة)</div><div class="seg" id="fI"></div></div>
   <div class="f"><div class="lb">صفحات كل جلسة</div><div class="seg" id="fM"></div></div>
-  <div class="sum"><div><b id="sN"></b><span>جلسة</span></div><div><b id="sE"></b><span>آخر تذكير</span></div><div><b id="sP"></b><span>صفحة</span></div></div>
+  <div class="f"><div class="lb">جلسة كل (دقيقة)</div><div class="seg" id="fI"></div></div>
+  <div class="two">
+   <div class="f"><label for="fA">أول جلسة</label><input id="fA" type="time"></div>
+   <div class="f"><div class="lb">التكرار</div><div class="seg" id="fR"></div></div>
+  </div>
+  <div class="sum"><div><b id="sN"></b><span>جلسة</span></div><div><b id="sE"></b><span>آخر جلسة</span></div><div><b id="sP"></b><span>صفحة</span></div></div>
   <div class="row"><button class="sec" type="button" id="edX">إلغاء</button><button class="pri" type="button" id="edOk">حفظ الخطة</button></div>
  </div>
 </div>
@@ -314,7 +311,7 @@ function sync(){
 }
 function paintSync(){
  const b=$('syBox');if(!b)return;
- if(!GH){b.innerHTML=`<div class="pc"><p>خططك وتقدّمك محفوظين على هالجهاز بس. إذا بدك نسخة على GitHub (مثلاً لتنقلهم لجهاز تاني)، اربطه.</p><div class="a"><button type="button" data-gh>ربط مع GitHub (اختياري)</button></div></div>`;return}
+ if(!GH){b.innerHTML=`<button type="button" data-gh style="width:100%;color:var(--mute);font-weight:600;font-size:14px">حفظ نسخة على GitHub (اختياري)</button>`;return}
  const[cls,t]=syState==='busy'?['','جاري الحفظ…']:SY.dirty?['warn',syState==='wait'?'بانتظار النت':'ما انرفع']:syState==='err'?['warn','في مشكلة']:['ok','محفوظ على GitHub ✓'];
  b.innerHTML=`<div class="pc"><div class="h"><div><h3>GitHub</h3><p class="rp">${esc(GH.owner+'/'+GH.repo+' · progress/'+GH.user+'.json')}</p></div><span class="badge ${cls}">${t}</span></div>
   ${syMsg?`<p>${esc(syMsg)}</p>`:''}${SY.at?`<p>آخر مزامنة: ${new Date(SY.at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}</p>`:''}
@@ -420,26 +417,26 @@ function renderPlans(){
 let E=null;
 function seg(el,items,cur,fn){el.innerHTML=items.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)fn(b.dataset.v)}}
 function edRender(){
- seg($('fR'),[['daily','كل يوم'],['once','اليوم فقط']],E.rep,v=>{E.rep=v;edRender()});
+ seg($('fR'),[['once','اليوم'],['daily','كل يوم']],E.rep,v=>{E.rep=v;edRender()});
  seg($('fI'),INTS.map(v=>[v,ar(v)]),E.int,v=>{E.int=+v;edRender()});
  seg($('fM'),AMTS,E.amt,v=>{E.amt=+v;edRender()});
- $('fA').value=E.start;$('fS').value=E.s;$('fN').value=E.name;
- const S=sessions(E),s=sur(E.s);$('fE').value=hhmm(S.at(-1).t);
+ $('fA').value=E.start;$('fS').value=E.s;
+ const S=sessions(E),s=sur(E.s);
  $('sN').textContent=ar(S.length);$('sE').textContent=fmt(S.at(-1).t);$('sP').textContent=ar(s[4]-s[3]+1);
 }
+/* a new plan starts now (rounded down to 5 minutes), so its first session is due straight away */
+const nowStart=()=>hhmm(Math.floor(nowMin()/5)*5);
 function openEd(p){
- E=p?Object.assign({},p):{id:'p'+Date.now(),s:2,name:'ورد البقرة',rep:'daily',date:today(),start:'08:00',int:15,amt:2};
- E._auto=!p;$('edT').textContent=p?'تعديل الخطة':'خطة جديدة';$('ed').hidden=false;edRender();
+ E=p?Object.assign({},p):{id:'p'+Date.now(),s:2,rep:'once',date:today(),start:nowStart(),int:15,amt:2};
+ E._auto=!p||p.name==='ورد '+(sur(p.s)||[])[1];$('edT').textContent=p?'تعديل الخطة':'خطة جديدة';$('ed').hidden=false;edRender();
 }
-$('fS').onchange=e=>{E.s=+e.target.value;if(E._auto)E.name='ورد '+sur(E.s)[1];edRender()};
-$('fN').oninput=e=>{E.name=e.target.value;E._auto=false};
+$('fS').onchange=e=>{E.s=+e.target.value;edRender()};
 $('fA').onchange=e=>{if(e.target.value){E.start=e.target.value;edRender()}};
-$('fE').onchange=e=>{if(!e.target.value)return;const n=sessions(E).length;let sp=toMin(e.target.value)-toMin(E.start);if(sp<=0)sp+=1440;E.int=Math.max(1,Math.floor(sp/Math.max(1,n-1)));edRender()};
 $('edX').onclick=()=>{$('ed').hidden=true};
 $('edOk').onclick=()=>{
- const p=Object.assign({},E);delete p._auto;p.name=(p.name||'').trim()||'ورد '+sur(p.s)[1];if(p.rep==='once')p.date=today();
+ const p=Object.assign({},E);if(E._auto||!p.name)p.name='ورد '+sur(p.s)[1];delete p._auto;if(p.rep==='once')p.date=today();
  const k=st.plans.findIndex(x=>x.id===p.id);if(k>=0)st.plans[k]=p;else st.plans.push(p);
- st.active=p.id;save();$('ed').hidden=true;view='t';render();openCal(p);
+ st.active=p.id;save();$('ed').hidden=true;view='t';render();
 };
 
 /* calendar */
