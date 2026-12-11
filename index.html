@@ -72,8 +72,8 @@ h2{font-size:18px;margin:0}
   <div class="wrap empty" id="emptyBox" hidden>
    <div class="np" style="color:var(--gold)">ابدأ وِردك</div>
    <p>اختر سورة، ونقسّمها لك على جلسات قصيرة تبدأ من هلأ.</p>
-   <button class="pri" type="button" data-new>ابنِ خطتك</button>
-   <div class="nl" style="margin:26px 0 10px">أو ابدأ بخطة مقترحة</div>
+   <button class="pri" type="button" data-new>اعمل وِردك</button>
+   <div class="nl" style="margin:26px 0 10px">أو اختار وِرد جاهز</div>
    <div class="sg" id="sgT"></div>
   </div>
  </section>
@@ -174,8 +174,8 @@ h2{font-size:18px;margin:0}
 <main id="vPlans" class="wrap" hidden>
  <div class="sh"><h2>وِرداتي</h2><button type="button" id="ntBtn" data-cal="1">🔕 شغّل التنبيهات</button></div>
  <div id="plans"></div>
- <button class="add" type="button" data-new>+ خطة جديدة</button>
- <div class="sh"><h2>خطط مقترحة</h2></div>
+ <button class="add" type="button" data-new>+ وِرد جديد</button>
+ <div class="sh"><h2>وِردات جاهزة</h2></div>
  <div class="sg" id="sgP"></div>
  <div class="ver"><span id="verT"></span><button type="button" data-upd>↻ تحديث التطبيق</button></div>
 </main>
@@ -230,7 +230,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 <div class="sheet" id="ed" hidden>
  <div role="dialog" aria-labelledby="edT">
   <div class="grab"></div>
-  <h2 id="edT">خطة جديدة</h2>
+  <h2 id="edT">وِرد جديد</h2>
   <div class="f"><label for="fS">السورة</label><select id="fS"></select></div>
   <div class="f"><div class="lb">صفحات كل جلسة</div><div class="seg" id="fM"></div></div>
   <div class="f"><div class="lb">جلسة كل (دقيقة)</div><div class="seg" id="fI"></div></div>
@@ -240,7 +240,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
   </div>
   <div class="f" id="fWb" hidden><div class="lb">بأي يوم؟</div><div class="seg wd" id="fW"></div></div>
   <div class="sum"><div><b id="sN"></b><span>جلسة</span></div><div><b id="sE"></b><span>آخر جلسة</span></div><div><b id="sP"></b><span>صفحة</span></div></div>
-  <div class="row"><button class="sec" type="button" id="edX">إلغاء</button><button class="pri" type="button" id="edOk">حفظ الخطة</button></div>
+  <div class="row"><button class="sec" type="button" id="edX">إلغاء</button><button class="pri" type="button" id="edOk">حفظ الوِرد</button></div>
  </div>
 </div>
 
@@ -255,7 +255,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
   <button class="pri" type="button" id="calGo" style="width:100%;margin-top:14px">🔔 شغّل التنبيهات</button>
   <div class="row" id="calOn" style="margin-top:14px"><button class="sec" type="button" id="calTest">جرّب تنبيه</button><button class="sec" type="button" id="calOff" style="color:var(--warn)">وقّف التنبيهات</button></div>
   <p class="tip" id="calMsg" hidden></p>
-  <div class="tip">بتوصلك من «وِرد» نفسه، بدون ما ينضاف إشي على التقويم. لما تعلّم على جلسة إنك قرأتها، ما بيوصلك تنبيهها. وفيك توقّف تنبيه خطة معيّنة من زر 🔔 على الخطة.</div>
+  <div class="tip">بتوصلك من «وِرد» نفسه، بدون ما ينضاف إشي على التقويم. لما تعلّم على جلسة إنك قرأتها، ما بيوصلك تنبيهها. وفيك تسكّر تنبيه أي وِرد من صفحته ← «إعداداته».</div>
   <button class="sec" type="button" id="calX" style="width:100%;margin-top:12px">تم</button>
  </div>
 </div>
@@ -382,7 +382,7 @@ function render(){
 }
 /* ---- shared pieces ---- */
 const WS=['ح','ن','ث','ر','خ','ج','س'];
-const ring=pc=>`<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1f4a55" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#e2b54a" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pc/100)}"/></svg><b>${ar(pc)}٪</b><span>اليوم</span></div>`;
+const ring=pc=>`<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1f4a55" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#e2b54a" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pc/100)}"/></svg><b>${ar(pc)}٪</b><span>منجز</span></div>`;
 const hero=o=>`<div class="hn"><b>${o.name}</b><span>${o.streak||''}</span></div><div class="in">${ring(o.pc)}<div><div class="nl">${o.nl}</div><div class="np">${o.np}</div><div class="ns">${o.ns||''}</div><div class="nc">${o.nc||''}</div></div></div>${o.k?`<div class="acts"><button class="pri" type="button" data-rd="${o.k}">اقرأ الآن</button><button class="ok2" type="button" data-dn="${o.k}">قرأتها ✓</button></div>`:''}`;
 function nextInfo(p){const S=sessions(p),d=dayDone(p),nm=nowMin(),x=nextOf(p);if(!x)return null;const[l1,l2]=label(p,x),late=S.filter(y=>y.t<=nm&&!sDone(y,d)).length;
  return{x,l1,ns:'سورة '+sur(p.s)[1]+(l2?' · '+l2:''),nl:x.t>nm?'الجلسة القادمة':'حان وقتها',nc:x.t>nm?fmt(x.t)+' · بعد '+(x.t-nm>=60?ar(Math.floor((x.t-nm)/60))+' س '+ar((x.t-nm)%60)+' د':cnt(x.t-nm,MN)):late>1?'متأخر عليك '+cnt(late,JS):'موعدها '+fmt(x.t),k:p.id+':'+x.i}}
@@ -501,7 +501,7 @@ function edRender(){
 const nowStart=()=>hhmm(Math.floor(nowMin()/5)*5);
 function openEd(p,pre){
  E=p?Object.assign({},p):Object.assign({id:'p'+Date.now(),s:2,rep:'once',date:today(),start:nowStart(),int:15,amt:2},pre||{});
- delete E.note;E._auto=p?p.name==='ورد '+(sur(p.s)||[])[1]:!pre;$('edT').textContent=p?'تعديل الخطة':'خطة جديدة';$('ed').hidden=false;edRender();
+ delete E.note;E._auto=p?p.name==='ورد '+(sur(p.s)||[])[1]:!pre;$('edT').textContent=p?'تعديل الوِرد':'وِرد جديد';$('ed').hidden=false;edRender();
 }
 $('fS').onchange=e=>{E.s=+e.target.value;E._auto=true;edRender()};
 $('fA').onchange=e=>{if(e.target.value){E.start=e.target.value;edRender()}};
@@ -550,9 +550,9 @@ let ntT=null;
 function ntSync(){clearTimeout(ntT);ntT=setTimeout(async()=>{if(!ntOn())return;try{const sub=await subscription(false);if(sub)await api('/sync',{id:devId(),sub:sub.toJSON(),rems:rems()})}catch(e){}},1200)}
 function paintNt(msg){
  $('ntBtn').hidden=!PUSH;const on=ntOn(),need=isIOS&&!installed();
- $('calHome').hidden=!need;$('calGo').hidden=on||need;$('calOn').hidden=!on;
+ $('calHome').hidden=!need;$('calGo').hidden=on||need||!!(window.Notification&&Notification.permission==='denied');$('calOn').hidden=!on;
  const n=rems().length;
- $('calP').textContent=on?`التنبيهات شغّالة ✓ (${ar(n)} تنبيه لخططك).`:!pushOK()&&!need?'هالمتصفح ما بيدعم التنبيهات.':window.Notification&&Notification.permission==='denied'?'التنبيهات مقفلة لوِرد. افتحها من الإعدادات ← الإشعارات ← وِرد.':'التنبيهات مش شغّالة.';
+ $('calP').textContent=on?`التنبيهات شغّالة ✓ (${ar(n)} تنبيه لوِرداتك).`:!pushOK()&&!need?'هالمتصفح ما بيدعم التنبيهات.':window.Notification&&Notification.permission==='denied'?'التنبيهات مقفلة لوِرد. افتحها من الإعدادات ← الإشعارات ← وِرد.':'التنبيهات مش شغّالة.';
  $('calMsg').hidden=!msg;if(msg)$('calMsg').textContent=msg;
  $('ntBtn').textContent=on?'🔔 التنبيهات شغّالة':'🔕 شغّل التنبيهات';
 }
@@ -699,7 +699,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v16';
+const APPV='wird-v17';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
