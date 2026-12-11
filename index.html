@@ -1097,11 +1097,11 @@ fetch('data/surahs.json').then(r=>r.json()).then(j=>{setSur(j);render();ntSync()
 if(!st.ob){if(st.plans.length){st.ob=1;lsave()}else openOb()}
 render();setInterval(render,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
-if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|workers\.dev)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v28';
+const APPV='wird-v29';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}

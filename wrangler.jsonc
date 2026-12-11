@@ -1,0 +1,8 @@
+// The app as a static site on Cloudflare (free): https://wird.wird-push.workers.dev
+// Deploy from this folder only: npx wrangler deploy
+{
+  "name": "wird",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "." }
+}
