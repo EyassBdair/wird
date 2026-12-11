@@ -214,7 +214,7 @@ h2{font-size:18px;margin:0}
  <div class="wtop" style="margin-top:18px"><h2 style="margin:0">الإعدادات</h2><button type="button" class="back2" id="gBack">تم</button></div>
  <div class="grp"><h3>المظهر</h3><div class="seg" id="gTheme"></div><p class="hint">«تلقائي» بيمشي مع إعداد تلفونك.</p></div>
  <div class="grp"><h3>صفحة القراءة</h3><div class="seg" id="gPaper"></div>
-  <div class="fsz"><button type="button" id="gFm" aria-label="تصغير الخط">أ−</button><div class="prev" id="gPrev"><span>ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ</span></div><button type="button" id="gFp" aria-label="تكبير الخط">أ+</button></div></div>
+  <div class="fsz"><div class="prev" id="gPrev"><span>ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ</span></div></div><p class="hint">كل شاشة = صفحة من المصحف، والخط بيتظبط لحاله ليعبّي الشاشة.</p></div>
  <div class="grp"><h3>الاستماع</h3><label class="lb" for="gQari">القارئ</label><select id="gQari"></select><div class="lb" style="margin-top:12px">تكرار كل آية</div><div class="seg" id="gRep"></div></div>
  <div class="grp"><h3>التنبيهات</h3><button type="button" class="row1" data-cal="1"><span id="gNt">🔔 التنبيهات</span><span>‹</span></button></div>
  <div class="grp"><h3>بياناتك</h3>
@@ -342,7 +342,11 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 #rb::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 10px);overflow:hidden}
 .page>*{width:100%;max-width:600px;margin-inline:auto}
-.pb{flex:1;min-height:0;overflow:hidden}
+.pb{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.pin{font-size:24px}.pin .qt{font-size:1em!important;line-height:var(--lh,2.1)}.pin .bs{font-size:.9em;line-height:calc(var(--lh,2) * .95)}.pin .sn{font-size:max(17px,.72em)}
+.nx{min-height:34px;padding:0 12px;border-radius:10px;background:var(--deep);color:var(--gold);font-size:13px;font-weight:700;flex:none}
+.pf{align-items:center}
+#rd{overflow:hidden;overflow:clip}.page{overflow:clip}
 .ph{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px;flex:none}
 .ph b{color:var(--ink);font-weight:700}
 .pf{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;margin-top:6px;flex:none}
@@ -382,7 +386,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 </div>
 <div id="yay" hidden role="dialog" aria-label="أتممت وِرد اليوم"><div><div class="yi">🌙</div><b>ما شاء الله</b><p id="yayP">أتممت وِرد اليوم</p><small id="yayS"></small><button type="button" id="yayX">الحمد لله</button><button type="button" class="yshare" id="yaySh">📤 شارك إنجازك</button></div></div>
 <div id="rd" hidden role="dialog" aria-label="القراءة">
- <div class="rh"><b id="rt"></b><button type="button" id="aud" aria-label="الاستماع" aria-pressed="false">🎧</button><button type="button" id="fm" aria-label="تصغير الخط">أ−</button><button type="button" id="fp" aria-label="تكبير الخط">أ+</button><button type="button" id="rc">إغلاق</button></div>
+ <div class="rh"><b id="rt"></b><button type="button" id="aud" aria-label="الاستماع" aria-pressed="false">🎧</button><button type="button" id="rc">إغلاق</button></div>
  <div id="rb"></div>
  <div id="rhint" hidden>اضغط على الصفحة لتطلع الأزرار</div>
  <div class="rf">
@@ -481,11 +485,11 @@ function renderSet(){
  seg($('gPaper'),PAPERS,st.paper||'auto',v=>{st.paper=v;lsave();applyTheme();renderSet()});
  seg($('gRep'),REPS.map(n=>[n,ar(n)+'×']),st.rep||1,v=>{st.rep=+v;lsave();paintRep&&paintRep()});
  const pv=$('gPrev');pv.style.setProperty('--rbg',st.paper==='paper'?'#f6eedb':st.paper==='dark'?'#0b1a1e':'');pv.style.setProperty('--rink',st.paper==='paper'?'#2a2216':st.paper==='dark'?'#e9e4d6':'');
- pv.firstChild.style.fontSize=Math.min(st.fs,30)+'px';$('gNt').textContent=ntOn()?'🔔 التنبيهات شغّالة':'🔕 التنبيهات مسكّرة';
+ pv.firstChild.style.fontSize='26px';$('gNt').textContent=ntOn()?'🔔 التنبيهات شغّالة':'🔕 التنبيهات مسكّرة';
 }
 $('gear').onclick=()=>{if(view!=='g'&&view!=='w')back=view;view='g';render();scrollTo(0,0)};
 $('gBack').onclick=()=>{view=back||'t';render();scrollTo(0,0)};
-$('gFm').onclick=()=>{st.fs=Math.max(20,st.fs-2);lsave();renderSet()};$('gFp').onclick=()=>{st.fs=Math.min(44,st.fs+2);lsave();renderSet()};
+
 $('gQari').onchange=e=>{st.qari=e.target.value;lsave();$('qr').value=st.qari};
 /* backup: one JSON file with the wirds and their history (no device id, no notification keys) */
 function gMsg(t){$('gMsg').hidden=false;$('gMsg').textContent=t}
@@ -767,7 +771,7 @@ let R=null;
 const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 const juz=pg=>JUZ.filter(a=>a<=pg).length;
 async function openR(p,x){
- aStop();R={p,x,r:{a:x.a,b:units(p)-1},got:0};const f=rng(p)[0],qa=f+(R.r.a>>1),qb=f+(R.r.b>>1);$('rt').textContent=(KH(p)?'الختمة':sur(p.s)[1])+' · ص '+(qa===qb?ar(qa):ar(qa)+'–'+ar(qb));
+ aStop();const D0=dayDone(p),U0=units(p);let a0=x.a;while(a0<U0-1&&D0.includes(a0))a0++;R={p,x,r:{a:(a0>>1)*2,b:U0-1},got:0};const f=rng(p)[0],qa=f+(R.r.a>>1),qb=f+(R.r.b>>1);$('rt').textContent=(KH(p)?'الختمة':sur(p.s)[1])+' · ص '+(qa===qb?ar(qa):ar(qa)+'–'+ar(qb));
  $('rd').classList.add('bare');paintAud();applyTheme();
  if((st.hint||0)<3){st.hint=(st.hint||0)+1;lsave();hint('اضغط على الصفحة لتطلع الأزرار')}
  $('rb').innerHTML='<div class="page"><p style="color:var(--mute)">جارٍ التحميل…</p></div>';$('rd').hidden=false;
@@ -788,47 +792,40 @@ const BS='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِي�
 /* lay the session out screen by screen: ayahs go on until the screen is full; one ayah longer than a whole screen is split between words */
 function build(keepK){
  const{p,Q}=R,x=R.r,[f,last]=rng(p),pa=f+(x.a>>1),pb=f+(x.b>>1),rb=$('rb');rb.innerHTML='';
- const list=[];let body,q,pgc,cu=0;
- const over=()=>body.scrollHeight>body.clientHeight+1;
- const newQ=()=>{q=document.createElement('p');q.className='qt';q.style.fontSize=st.fs+'px';body.appendChild(q)};
- const screen=pg=>{const el=document.createElement('div');el.className='page';
-  el.innerHTML=`<div class="ph"><span class="phs">&nbsp;</span><span>الجزء <b>${ar(juz(pg))}</b> · صفحة <b>${ar(pg)}</b></span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div><div class="pn"><span>&nbsp;</span><span class="pp"></span></div>`;
-  rb.appendChild(el);list.push(pg);pgc=pg;body=el.querySelector('.pb');newQ()};
- const title=n=>{const b=document.createElement('div');b.className='stt';b.innerHTML=`<div class="sn">سورة ${sur(n)[1]}</div>${n!==1&&n!==9?'<p class="bs">'+BS+'</p>':''}`;
-  const fresh=!q.childNodes.length;if(fresh)body.insertBefore(b,q);else{body.appendChild(b);newQ()}
-  if(over()&&!(fresh&&body.firstChild===b)){b.remove();if(!fresh)q.remove();screen(pgc);body.insertBefore(b,q)}};
- const span=(n,a,html)=>{const e=document.createElement('span');e.className='ay';e.dataset.s=n;e.dataset.a=a;e.dataset.k=n+':'+a;e.dataset.u=cu;e.innerHTML=html;return e};
+ const list=[];
+ const span=(n,a,u,html)=>{const e=document.createElement('span');e.className='ay';e.dataset.s=n;e.dataset.a=a;e.dataset.k=n+':'+a;e.dataset.u=u;e.innerHTML=html;return e};
  const mark=a=>`&nbsp;<span class="an">${ar(a)}</span>`;
  for(let pg=pa;pg<=pb;pg++){
+  const el=document.createElement('div');el.className='page';el.dataset.pg=pg;
+  el.innerHTML=`<div class="ph"><span class="phs">&nbsp;</span><span>الجزء <b>${ar(juz(pg))}</b> · صفحة <b>${ar(pg)}</b></span></div><div class="pb"><div class="pin"></div></div><div class="pf"><span>&nbsp;</span><button type="button" class="nx">&nbsp;</button></div><div class="pn"><span>&nbsp;</span><span class="pp"></span></div>`;
+  rb.appendChild(el);list.push(pg);
+  const box=el.querySelector('.pin');let q=null;
   const all=Q(pg),cut=Math.ceil(all.length/2),u0=(pg-f)*2;
-  const ay=all.map((v,i)=>[...v,u0+(i<cut?0:1)]).filter(v=>v[3]>=x.a&&v[3]<=x.b);
-  screen(pg);
-  for(const[n,a,t,u]of ay){cu=u;
-   if(a===1)title(n);
-   let e=span(n,a,esc(t)+mark(a));q.append(e,' ');if(!over())continue;
-   e.remove();if(q.querySelector('.ay')||body.querySelector('.ay')){screen(pg);q.append(e,' ');if(!over())continue;e.remove()}
-   const w=t.split(' ');let i=0;
-   while(i<w.length){
-    e=span(n,a,'');q.append(e);let k=i;
-    while(k<w.length){e.textContent=w.slice(i,k+1).join(' ');if(over())break;k++}
-    if(k===i)k=i+1;e.textContent=w.slice(i,k).join(' ');i=k;
-    if(i<w.length)screen(pg);
-   }
-   e.insertAdjacentHTML('beforeend',mark(a));q.append(' ');
-  }
+  all.forEach(([n,a,t],i)=>{
+   if(a===1){box.insertAdjacentHTML('beforeend',`<div class="stt"><div class="sn">سورة ${sur(n)[1]}</div>${n!==1&&n!==9?'<p class="bs">'+BS+'</p>':''}</div>`);q=null}
+   if(!q){q=document.createElement('p');q.className='qt';box.appendChild(q)}
+   q.append(span(n,a,u0+(i<cut?0:1),esc(t)+mark(a)),' ');
+  });
  }
+ /* the same page always fills its screen: the biggest text that fits, then the lines spread to the bottom */
+ const pages=[...rb.children];
+ pages.forEach(el=>{const body=el.querySelector('.pb'),box=el.querySelector('.pin'),H=body.clientHeight-1;
+  const set=(fz,lh)=>{box.style.fontSize=fz+'px';box.style.setProperty('--lh',lh)};
+  let lo=12,hi=Math.min(44,Math.round(body.clientWidth/9));
+  set(hi,2);if(box.scrollHeight>H){while(hi-lo>.5){const m=(lo+hi)/2;set(m,2);box.scrollHeight>H?hi=m:lo=m}set(lo,2)}else lo=hi;
+  let a=2,b=3.2;set(lo,b);if(box.scrollHeight>H){while(b-a>.02){const m=(a+b)/2;set(lo,m);box.scrollHeight>H?b=m:a=m}set(lo,a)}});
  const N=list.length,sv=KH(p)?null:sur(p.s);let lastS=sv?sv[0]:(Q(pa)[0]||[1])[0];
- [...rb.children].forEach((el,j)=>{const pg=list[j],fa=el.querySelector('.ay');if(fa)lastS=+fa.dataset.s;el.querySelector('.phs').textContent='سورة '+sur(lastS)[1];
+ pages.forEach((el,j)=>{const pg=list[j],fa=el.querySelector('.ay');if(fa)lastS=+fa.dataset.s;el.querySelector('.phs').textContent='سورة '+sur(lastS)[1];
   const left=(sv?sv[4]:last)-pg,where=sv?'لآخر سورة '+sv[1]:'بوِرد اليوم';
-  el.querySelector('.pf').innerHTML=`<span>${left>0?`باقي <b>${left===1?'صفحة وحدة':left===2?'صفحتين':ar(left)+(left<11?' صفحات':' صفحة')}</b> ${where}`:`<b>آخر صفحة</b> ${sv?'بسورة '+sv[1]:'بوِرد اليوم'}`}</span><span>${j<N-1?'اسحب للتالية':'آخر الوِرد ✓'}</span>`;
+  el.querySelector('.pf span').innerHTML=left>0?`باقي <b>${left===1?'صفحة وحدة':left===2?'صفحتين':ar(left)+(left<11?' صفحات':' صفحة')}</b> ${where}`:`<b>آخر صفحة</b> ${sv?'بسورة '+sv[1]:'بوِرد اليوم'}`;
+  const nx=el.querySelector('.nx');nx.textContent=j<N-1?'قرأتها، التالية ←':'خلّصت الوِرد ✓';nx.dataset.nx=j<N-1?1:'end';
   el.querySelector('.pn').innerHTML=`<span>ص ${ar(pg)}</span><span class="pp"><i style="width:${(j+1)/N*100}%"></i></span><span>${ar(j+1)}/${ar(N)}</span>`});
  rb.scrollLeft=0;const j=keepK?scrOf(keepK):0;if(j>0)go(j);
 }
 function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,500)},5000)}
 function hint(t){const h=$('rhint');h.textContent=t;h.hidden=false;h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>{h.style.opacity=0;setTimeout(()=>h.hidden=true,700)},2600)}
-function passed(){if(!R||!R.Q)return;const rb=$('rb'),j=scr(),last={};
- [...rb.children].forEach((pg,k)=>pg.querySelectorAll('.ay').forEach(e=>{last[e.dataset.u]=k}));
- const d=dayDone(R.p);let n=0;for(const u in last)if(last[u]<j&&!d.includes(+u)){d.push(+u);n++}
+function passed(){if(!R||!R.Q)return;const rb=$('rb'),j=scr(),f=rng(R.p)[0],U=units(R.p),d=dayDone(R.p);let n=0;
+ [...rb.children].slice(0,j).forEach(el=>{const u0=(+el.dataset.pg-f)*2;for(const u of[u0,u0+1])if(u<U&&!d.includes(u)){d.push(u);n++}});
  if(n){R.got+=n;lsave()}}
 let posT=null;$('rb').addEventListener('scroll',()=>{clearTimeout(posT);posT=setTimeout(()=>{if(!R||!R.Q)return;passed();st.pos={id:R.p.id,i:R.x.i,d:today(),a:firstA()};lsave()},250)},{passive:true});
 let rsT=null;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(R&&R.Q&&!$('rd').hidden){const a=firstA();build(a)}},200)});
@@ -839,7 +836,7 @@ $('rc').onclick=()=>{aStop();if(R&&R.Q){passed();const p=R.p;if(R.got){
  $('rd').hidden=true;R=null};
 $('rdone').onclick=()=>{if(!R)return;aStop();const p=R.p,r=R.r;$('rd').hidden=true;R=null;(st.re||(st.re={}))[p.id]={d:today(),t:nowMin()};mark(p,r,true)};
 const fz=d=>{const f=Math.min(44,Math.max(20,st.fs+d));if(f===st.fs)return;st.fs=f;lsave();if(R&&R.Q){const a=firstA();build(a)}};
-$('fm').onclick=()=>fz(-2);$('fp').onclick=()=>fz(2);
+
 
 /* audio: one ayah at a time from everyayah.com, in the reciter this person picked; tap any ayah to start from it */
 const QARI=[['Alafasy_128kbps','مشاري العفاسي'],['Abdul_Basit_Murattal_192kbps','عبد الباسط عبد الصمد'],['Husary_128kbps','محمود خليل الحصري'],['Minshawy_Murattal_128kbps','محمد صديق المنشاوي'],['Abdurrahmaan_As-Sudais_192kbps','عبد الرحمن السديس'],['Saood_ash-Shuraym_128kbps','سعود الشريم'],['MaherAlMuaiqly128kbps','ماهر المعيقلي'],['Ghamadi_40kbps','سعد الغامدي'],['Yasser_Ad-Dussary_128kbps','ياسر الدوسري'],['Abu_Bakr_Ash-Shaatree_128kbps','أبو بكر الشاطري'],['Hani_Rifai_192kbps','هاني الرفاعي'],['Nasser_Alqatami_128kbps','ناصر القطامي'],['Muhammad_Ayyoub_128kbps','محمد أيوب']];
@@ -864,6 +861,7 @@ au.onerror=()=>{if(AI<0)return;$('am').textContent=navigator.onLine?'ما قدر
 $('play').onclick=()=>{if(AI>=0){au.paused?au.play().catch(()=>{}):au.pause();return}AQ=queue();aPlay(0)};
 /* tap the page: bare -> show the bars; bars shown -> with listening on, a tap on an ayah plays it, anywhere else hides the bars again */
 $('rb').onclick=e=>{
+ const nx=e.target.closest('.nx');if(nx){e.stopPropagation();nx.blur();$('rd').scrollTop=0;if(nx.dataset.nx==='end')$('rdone').click();else{go(scr()+1,true);setTimeout(passed,450)}return}
  const rd=$('rd');if(rd.classList.contains('bare')){rd.classList.remove('bare');return}
  const a=st.audio&&e.target.closest('.ay');
  if(!a){rd.classList.add('bare');return}
@@ -906,7 +904,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v20';
+const APPV='wird-v21';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 async function checkUpd(){try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=t.match(/wird-v\d+/);$('updBar').hidden=!m||m[0]===APPV}catch(e){}}
