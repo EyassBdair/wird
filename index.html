@@ -80,11 +80,6 @@ h2{font-size:18px;margin:0}
    <p>اختر سورة ووقتاً، ونقسّمها لك على جلسات قصيرة خلال اليوم.</p>
    <button class="pri" type="button" data-new>ابنِ خطتك</button>
   </div>
-  <div class="wrap empty" id="gateBox" hidden>
-   <div class="np" style="color:var(--gold)">وِرد مقفول</div>
-   <p>النص وخططك محفوظين بمستودع خاص على GitHub. اربط هالجهاز مرة وحدة بمفتاحك.</p>
-   <button class="pri" type="button" data-gh>ربط مع GitHub</button>
-  </div>
  </section>
 
 <style>
@@ -192,7 +187,7 @@ h2{font-size:18px;margin:0}
  <div role="dialog" aria-labelledby="ghT">
   <div class="grab"></div>
   <h2 id="ghT">ربط مع GitHub</h2>
-  <p style="margin-top:0;color:var(--mute);font-size:14px">النص بينزل على الجهاز مرة وحدة ليشتغل بدون إنترنت. خططك وتقدّمك بينحفظوا بالمستودع، وكل تعديل بيترفع لحاله لما يكون في نت.</p>
+  <p style="margin-top:0;color:var(--mute);font-size:14px">اختياري: خططك وتقدّمك بينحفظوا بمستودعك الخاص كمان، وكل تعديل بيترفع لحاله لما يكون في نت. بدونه كل شي بينحفظ على هالجهاز بس.</p>
   <form id="ghF" autocomplete="off">
    <div class="two">
     <div class="f"><label for="gO">اسم المستخدم</label><input id="gO" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" required></div>
@@ -248,11 +243,11 @@ try{const o=JSON.parse(localStorage.getItem('bq-wird-v1')||'null');if(o&&!st.pla
 const lsave=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const save=()=>{lsave();if(GH){SY.dirty=true;svSY();clearTimeout(syT);syT=setTimeout(sync,1500)}};
 
-/* ---------- GitHub box: private repo holds the text and every person's plans + progress ---------- */
-const GHK='wird-gh',SYK='wird-sync',DC='wird-data';
+/* ---------- optional GitHub backup: plans + progress go to progress/<user>.json in a private repo. Without it everything stays on this device, so each person's data is their own ---------- */
+const GHK='wird-gh',SYK='wird-sync';
 let GH=null;try{GH=JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){}
 let SY={sha:null,dirty:false,at:0};try{Object.assign(SY,JSON.parse(localStorage.getItem(SYK)||'{}'))}catch(e){}
-let syState='off',syMsg='',syBusy=null,syAgain=false,syT=null,booted=false;
+let syState='off',syMsg='',syBusy=null,syAgain=false,syT=null;
 const svSY=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};
 const b64e=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -265,14 +260,6 @@ async function gh(c,path,opt={},raw){
  catch(e){throw{code:'offline'}}
  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw{status:r.status,message:m}}
  return raw?r.text():r.json();
-}
-/* the text is read-only: fetched once, kept in the device cache so the reader works offline */
-async function dGet(f){try{const r=await(await caches.open(DC)).match('box/'+f);return r?await r.json():null}catch(e){return null}}
-async function pullText(c){
- const[a,b]=await Promise.all(['surahs.json','quran.json'].map(f=>gh(c,'/contents/'+f,{},1)));
- JSON.parse(a);JSON.parse(b);
- const k=await caches.open(DC),h={headers:{'Content-Type':'application/json'}};
- await k.put('box/surahs.json',new Response(a,h));await k.put('box/quran.json',new Response(b,h));
 }
 async function getRemote(c){
  let j;try{j=await gh(c,'/contents/'+progPath(c))}catch(e){if(e.status===404)return{sha:null,data:null};throw e}
@@ -315,7 +302,7 @@ function sync(){
 }
 function paintSync(){
  const b=$('syBox');if(!b)return;
- if(!GH){b.innerHTML=`<div class="pc"><p>هالجهاز مش مربوط بـ GitHub.</p><div class="a"><button type="button" data-gh>ربط مع GitHub</button></div></div>`;return}
+ if(!GH){b.innerHTML=`<div class="pc"><p>خططك وتقدّمك محفوظين على هالجهاز بس. إذا بدك نسخة على GitHub (مثلاً لتنقلهم لجهاز تاني)، اربطه.</p><div class="a"><button type="button" data-gh>ربط مع GitHub (اختياري)</button></div></div>`;return}
  const[cls,t]=syState==='busy'?['','جاري الحفظ…']:SY.dirty?['warn',syState==='wait'?'بانتظار النت':'ما انرفع']:syState==='err'?['warn','في مشكلة']:['ok','محفوظ على GitHub ✓'];
  b.innerHTML=`<div class="pc"><div class="h"><div><h3>GitHub</h3><p class="rp">${esc(GH.owner+'/'+GH.repo+' · progress/'+GH.user+'.json')}</p></div><span class="badge ${cls}">${t}</span></div>
   ${syMsg?`<p>${esc(syMsg)}</p>`:''}${SY.at?`<p>آخر مزامنة: ${new Date(SY.at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}</p>`:''}
@@ -338,25 +325,25 @@ $('ghF').onsubmit=async e=>{
  if(!c.owner||!c.repo||!c.token){er('عبّي كل الخانات');return}
  const b=$('ghGo');b.disabled=true;b.textContent='جاري التحميل…';$('gErr').hidden=true;
  try{
-  await pullText(c);const j=await dGet('surahs.json');if(!j)throw{message:'ما قدرت أخزّن النص على الجهاز'};
+  await gh(c,'');
   const same=GH&&GH.owner===c.owner&&GH.repo===c.repo&&GH.user===c.user;
   GH=c;localStorage.setItem(GHK,JSON.stringify(c));
   if(!same){SY={sha:null,dirty:st.plans.length>0,at:0};svSY()}
-  setSur(j);QP=null;TXT.clear();$('gh').hidden=true;render();sync();
+  $('gh').hidden=true;render();sync();
  }catch(x){
   b.disabled=false;b.textContent='ربط';
   er(x.code==='offline'?'ما في إنترنت':x.status===401?'المفتاح غلط أو منتهي، انسخه كامل من جديد':x.status===403||x.status===404?`ما لقيت «${c.owner}/${c.repo}»، أو المفتاح ما إله صلاحية عليه.`:'ما زبط الربط: '+(x.message||''));
  }
 };
 async function unlink(){
- try{localStorage.removeItem(GHK);localStorage.removeItem(SYK);localStorage.removeItem(KEY);await caches.delete(DC)}catch(e){}
- location.reload();
+ try{localStorage.removeItem(GHK);localStorage.removeItem(SYK)}catch(e){}
+ GH=null;SY={sha:null,dirty:false,at:0};syState='off';syMsg='';render();
 }
 
 let SUR=[];const TXT=new Map();
 const sur=n=>SUR.find(x=>x[0]===n);
 let QP=null;
-function loadS(n){if(TXT.has(n))return Promise.resolve(TXT.get(n));QP=QP||dGet('quran.json').then(j=>{if(!j)throw 0;return j}).catch(e=>{QP=null;throw e});return QP.then(j=>{const m=new Map(j[n]);TXT.set(n,m);return m})}
+function loadS(n){if(TXT.has(n))return Promise.resolve(TXT.get(n));QP=QP||fetch('data/quran.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{QP=null;throw e});return QP.then(j=>{const m=new Map(j[n]);TXT.set(n,m);return m})}
 function setSur(j){SUR=j;$('fS').innerHTML=j.map(s=>`<option value="${s[0]}">${ar(s[0])}. ${s[1]} — ${ar(s[4]-s[3]+1)} ص</option>`).join('')}
 
 const units=p=>{const s=sur(p.s);return s?(s[4]-s[3]+1)*2:2};
@@ -387,9 +374,8 @@ function render(){
  $('chips').innerHTML=act.length>1?act.map(x=>`<button type="button" data-p="${x.id}" aria-pressed="${p&&x.id===p.id}">${esc(x.name)}</button>`).join(''):'';
  $('vToday').hidden=view!=='t';$('vPlans').hidden=view!=='p';
  $('tT').setAttribute('aria-pressed',view==='t');$('tP').setAttribute('aria-pressed',view==='p');
- const lock=!SUR.length;
- $('heroBox').hidden=lock||!p;$('emptyBox').hidden=lock||!!p;$('tlBox').hidden=lock||!p;$('gateBox').hidden=!lock||!booted;
- if(p&&!lock)renderToday(p);
+ $('heroBox').hidden=!p;$('emptyBox').hidden=!!p;$('tlBox').hidden=!p;
+ if(p&&SUR.length)renderToday(p);
  renderPlans();if(!syBusy)paintSync();
 }
 function renderToday(p){
@@ -496,8 +482,8 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-new],[data-p],[data-ed],[data-del],[data-cal],[data-i],[data-o],[data-gh],[data-sync],[data-unlink]');if(!t)return;const p=plan();
  if(t.hasAttribute('data-gh'))openGh();
  else if(t.hasAttribute('data-sync'))sync();
- else if(t.hasAttribute('data-unlink')){if(t.dataset.sure)unlink();else{t.dataset.sure=1;t.textContent=SY.dirty?'في تعديلات ما انرفعت! تأكيد الفصل':'تأكيد: بيمسح نسخة هالجهاز بس'}}
- else if(t.hasAttribute('data-new')){if(SUR.length)openEd();else openGh()}
+ else if(t.hasAttribute('data-unlink')){if(t.dataset.sure)unlink();else{t.dataset.sure=1;t.textContent=SY.dirty?'في تعديلات ما انرفعت! تأكيد الفصل':'تأكيد فصل الربط'}}
+ else if(t.hasAttribute('data-new')){if(SUR.length)openEd()}
  else if(t.dataset.p){st.active=t.dataset.p;lsave();render()}
  else if(t.dataset.ed)openEd(st.plans.find(x=>x.id===t.dataset.ed));
  else if(t.dataset.cal)openCal(st.plans.find(x=>x.id===t.dataset.cal));
@@ -509,11 +495,8 @@ $('tlToggle').onclick=()=>{st.tl=!st.tl;lsave();render()};
 $('tT').onclick=()=>{view='t';render()};$('tP').onclick=()=>{view='p';render()};
 $('ed').onclick=e=>{if(e.target===$('ed'))$('ed').hidden=true};$('cal').onclick=e=>{if(e.target===$('cal'))$('cal').hidden=true};
 
-(async()=>{
- let j=await dGet('surahs.json');
- if(!j&&GH){try{await pullText(GH);j=await dGet('surahs.json')}catch(e){}}
- booted=true;if(j)setSur(j);render();sync();
-})();
+fetch('data/surahs.json').then(r=>r.json()).then(j=>{setSur(j);render()}).catch(()=>render());
+sync();
 render();setInterval(render,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(SY.dirty||Date.now()-SY.at>30000)sync()}});
 addEventListener('online',()=>sync());
