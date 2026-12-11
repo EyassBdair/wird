@@ -727,14 +727,16 @@ const hijri=(d=new Date())=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-isla
 const hMon=d=>{try{return +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(d)}catch(e){return 0}},hDay=d=>{try{return +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric'}).format(d)}catch(e){return 0}};
 /* cards on Today: a khatma for Ramadan (late Sha'ban and in Ramadan), and al-Kahf on Fridays */
 function renderCards(){const C=[],d0=day0(),m=hMon(d0);
+ for(const g of st.grps||[])for(const[j,d]of g.my||[])if(!d)C.push(['g:'+g.id+':'+j,'👨‍👩‍👧','جزءك من «'+esc(g.name)+'»','الجزء '+ar(j)+' · اضغط لتقرأه أو تعلّم إنك خلّصته']);
  if((m===9||(m===8&&hDay(d0)>=15))&&!st.plans.some(p=>p.ram&&!DR(p)||p.ram&&dayN(p)<DAYS(p))&&st.ramX!==String(d0.getFullYear())){
   const a=new Date(d0);if(m===8)for(let k=0;k<20&&hMon(a)!==9;k++)a.setDate(a.getDate()+1);const b=new Date(a);while(hMon(new Date(b.getTime()+864e5))===9)b.setDate(b.getDate()+1);
   const n=Math.round((b-a)/864e5)+1;C.push(['ram','🌙','ختمة رمضان',(m===8?'بتبلّش أول رمضان، ':'')+'ختمة بـ'+cnt(n,DY)+' لآخر الشهر',dk(a),n])}
  if(d0.getDay()===5&&!st.plans.some(p=>p.s===18&&isToday(p))&&st.kfX!==today())C.push(['kf','🕌','اليوم جمعة','اقرأ سورة الكهف (بدون ما تنحسب من وِرد)'])
- $('tCards').hidden=!C.length;$('tCards').innerHTML=C.map(c=>`<div class="instB" role="button" tabindex="0" data-tc="${c[0]}"${c[4]?` data-a="${c[4]}" data-n="${c[5]}"`:''}><span class="e">${c[1]}</span><span><b>${c[2]}</b><small>${c[3]}</small></span><button type="button" class="x" data-tcx="${c[0]}" aria-label="مش هلأ">✕</button></div>`).join('')}
+ $('tCards').hidden=!C.length;$('tCards').innerHTML=C.map(c=>`<div class="instB" role="button" tabindex="0" data-tc="${c[0]}"${c[4]?` data-a="${c[4]}" data-n="${c[5]}"`:''}><span class="e">${c[1]}</span><span><b>${c[2]}</b><small>${c[3]}</small></span>${c[0].startsWith('g:')?'':`<button type="button" class="x" data-tcx="${c[0]}" aria-label="مش هلأ">✕</button>`}</div>`).join('')}
 /* reading time: every 15 seconds the reader is open and on screen */
 setInterval(()=>{if(R&&!$('rd').hidden&&!document.hidden){const T=st.tm||(st.tm={}),d=today();T[d]=(T[d]||0)+15;lsave()}},15000);
 function render(){
+ grSync();
  $('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+(hijri()?' · '+hijri():'');
  const act=st.plans.filter(isToday),p=plan();
  if(view==='w'&&!cur())view=back||'t';
@@ -845,17 +847,22 @@ function renderStats(){
  $('sBody').innerHTML=h;
 }
 /* group khatma: a group lives on the push server; this phone keeps the list of groups it joined */
-const GURL=id=>location.origin+location.pathname+'?g='+id,gAPI=(op,b)=>api('/g/'+op,Object.assign({dev:devId()},b));
-let G=null,GJ=0;
-function grSave(v){const L=st.grps||(st.grps=[]),o={id:v.id,name:v.name,n:v.juz.filter(x=>x.done).length},i=L.findIndex(x=>x.id===v.id);if(i<0)L.unshift(o);else L[i]=o;lsave();renderGr()}
-function renderGr(){const L=st.grps||[];$('grL').innerHTML=L.map(g=>`<button type="button" class="wc" data-g="${g.id}"><span class="x"><b>${esc(g.name)}</b><small>خلص ${ar(g.n||0)} من ٣٠ جزء</small><span class="bar"><i style="width:${(g.n||0)/30*100}%"></i></span></span><span class="go">افتح</span></button>`).join('')}
+const GURL=id=>location.origin+location.pathname+'?g='+id,gAPI=(op,b)=>{const w=op!=='get';if(w)GB++;return api('/g/'+op,Object.assign({dev:devId()},b)).finally(()=>{if(w)GB--})};
+let G=null,GJ=0,GB=0;
+function grSave(v){const L=st.grps||(st.grps=[]),o={id:v.id,name:v.name,n:v.juz.filter(x=>x.done).length,t:v.juz.length,own:!!v.owner,my:v.juz.filter(x=>x.me).map(x=>[x.j,x.done?1:0])},i=L.findIndex(x=>x.id===v.id);if(i<0)L.unshift(o);else L[i]=o;lsave();renderGr();renderCards()}
+/* once every juz is taken, a khatma stays only with the people who have a juz in it, and with whoever made it */
+const grVis=g=>!(g.t>=30&&!(g.my||[]).length&&!g.own);
+async function grSync(force){const L=(st.grps||[]).slice(0,10);if(!L.length||!navigator.onLine)return;const now=Date.now();if(!force&&now-(grSync.t||0)<20000)return;grSync.t=now;
+ for(const g of L){if(GB)return;try{const v=await gAPI('get',{id:g.id});if(v&&!v.error){if(G&&G.id===v.id&&!$('grS').hidden){G=v;paintGr()}grSave(v)}}catch(e){return}}}
+setInterval(async()=>{if($('grS').hidden||!G||document.hidden||GB)return;const id=G.id;try{const v=await gAPI('get',{id});if(!v||v.error||GB||!G||G.id!==id||$('grS').hidden)return;const ch=JSON.stringify(v.juz)!==JSON.stringify(G.juz);G=v;if(ch){grSave(v);paintGr()}}catch(e){}},6000);
+function renderGr(){const L=(st.grps||[]).filter(grVis);$('grL').innerHTML=L.map(g=>`<button type="button" class="wc" data-g="${g.id}"><span class="x"><b>${esc(g.name)}</b><small>خلص ${ar(g.n||0)} من ٣٠ جزء${(g.my||[]).length?' · جزءك '+g.my.map(x=>ar(x[0])).join('، '):g.t>=30?'':' · '+ar(30-(g.t||0))+' متاح'}</small><span class="bar"><i style="width:${(g.n||0)/30*100}%"></i></span></span><span class="go">افتح</span></button>`).join('')}
 function grShow(m){$('grC').hidden=m!=='c';$('grV').hidden=m!=='v';$('grS').hidden=false}
 async function openGr(id){GJ=0;G=G&&G.id===id?G:null;grShow('v');if(!G){$('grT').textContent='جاري التحميل…';$('grP').textContent='';$('grJ').innerHTML='';$('grA').hidden=true}
  let v;try{v=await gAPI('get',{id})}catch(e){toast('الختمة الجماعية بدها إنترنت');if(!G)$('grS').hidden=true;return}
  if(!v||v.error){toast('ما لقيت هالختمة، يمكن اللينك ناقص');st.grps=(st.grps||[]).filter(x=>x.id!==id);lsave();renderGr();$('grS').hidden=true;return}
  G=v;grSave(v);paintGr()}
 function paintGr(){const v=G;if(!v)return;const dn=v.juz.filter(x=>x.done).length,tk=v.juz.length;
- $('grT').textContent=v.name;$('grP').textContent=dn===30?'ما شاء الله، خلصت الختمة كلها 🌙':'خلص '+ar(dn)+' من ٣٠ · '+ar(tk-dn)+' عم ينقرأ · '+ar(30-tk)+' متاح';
+ $('grT').textContent=v.name;$('grP').textContent=dn===30?'ما شاء الله، خلصت الختمة كلها 🌙':tk===30?'كل الأجزاء انأخدت · خلص '+ar(dn)+' من ٣٠':'خلص '+ar(dn)+' من ٣٠ · '+ar(tk-dn)+' عم ينقرأ · '+ar(30-tk)+' متاح';
  $('grJ').innerHTML=Array.from({length:30},(_,i)=>{const j=i+1,x=v.juz.find(y=>y.j===j),c=!x?'':x.done?' dn':x.me?' me':' tk';return `<button type="button" class="gj${c}${GJ===j?' sel':''}" data-j="${j}" aria-label="الجزء ${ar(j)}"><b>${ar(j)}</b><small>${x?(x.me?'إلك':esc(x.who)):'متاح'}</small>${x&&x.done?'<i>✓</i>':''}</button>`}).join('');
  const m=GJ&&v.juz.find(y=>y.j===GJ&&y.me);$('grA').hidden=!m;
  if(m)$('grA').innerHTML=`<b>الجزء ${ar(GJ)}${m.done?' · خلّصته ✓':''}</b><div class="r"><button type="button" data-ga="read">📖 اقرأه</button><button type="button" data-ga="done">${m.done?'↩︎ مش مخلّص':'✓ خلّصته'}</button><button type="button" data-ga="drop">اتركه</button></div>`;
@@ -873,7 +880,7 @@ $('grSh').onclick=async()=>{if(!G)return;const url=GURL(G.id),text='شاركني
  try{await navigator.clipboard.writeText(text+'\n'+url);toast('✓ انسخ اللينك، ابعته للعيلة')}catch(e){prompt('انسخ اللينك:',url)}};
 $('grR').onclick=()=>{if(G)openGr(G.id)};
 $('grX').onclick=()=>{$('grS').hidden=true};
-$('grLv').onclick=()=>{if(!G||!confirm('تطلع من «'+G.name+'»؟ بتختفي من عندك، والأجزاء اللي أخدتها بتضل باسمك.'))return;st.grps=(st.grps||[]).filter(x=>x.id!==G.id);lsave();renderGr();$('grS').hidden=true};
+$('grLv').onclick=()=>{if(!G||!confirm('تطلع من «'+G.name+'»؟ بتختفي من عندك، والأجزاء اللي أخدتها بتضل باسمك.'))return;st.grps=(st.grps||[]).filter(x=>x.id!==G.id);lsave();renderGr();renderCards();$('grS').hidden=true};
 $('grRs').onclick=async()=>{if(!G||!confirm('تبلّشوا ختمة جديدة بنفس المجموعة؟ كل الأجزاء بترجع متاحة.'))return;try{const v=await gAPI('reset',{id:G.id});if(v&&!v.error){G=v;grSave(v);GJ=0;paintGr()}}catch(e){toast('بدها إنترنت')}};
 $('grNew').onclick=()=>{$('grMe').value=st.gname||'';grShow('c')};
 $('grMk').onclick=async()=>{const nm=$('grNm').value.trim(),me=$('grMe').value.trim();if(!nm){toast('اكتب اسم للختمة');return}if(!me){toast('اكتب اسمك');$('grMe').focus();return}
@@ -1047,7 +1054,7 @@ $('instX').onclick=()=>{$('inst').hidden=true};
 $('instB').onclick=e=>{if(e.target.closest('#instBx')){st.instX=Date.now();lsave();paintInst();toast('بتلاقيه بالإعدادات وقت ما بدك');return}openInst()};
 $('gInst').onclick=openInst;
 $('tCards').onclick=e=>{const x=e.target.closest('[data-tcx]');if(x){if(x.dataset.tcx==='ram')st.ramX=String(day0().getFullYear());else st.kfX=today();lsave();renderCards();return}
- const c=e.target.closest('[data-tc]');if(!c)return;if(c.dataset.tc==='kf')openFree('s',18);else openEd(null,{k:'k',rep:'k',s:1,days:+c.dataset.n,date:c.dataset.a,name:'ختمة رمضان',amt:4,int:30,ram:1})};
+ const c=e.target.closest('[data-tc]');if(!c)return;if(c.dataset.tc.startsWith('g:')){const[,id,j]=c.dataset.tc.split(':');openGr(id).then(()=>{if(G&&G.id===id&&G.juz.some(y=>y.j===+j&&y.me)){GJ=+j;paintGr()}});return}if(c.dataset.tc==='kf')openFree('s',18);else openEd(null,{k:'k',rep:'k',s:1,days:+c.dataset.n,date:c.dataset.a,name:'ختمة رمضان',amt:4,int:30,ram:1})};
 $('instGo').onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;paintInst()};
 paintInst();
 
@@ -1281,7 +1288,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|work
 
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV='wird-v32';
+const APPV='wird-v33';
 $('verT').textContent='نسخة '+ar(APPV.replace(/\D/g,''));
 if(location.search.includes('u='))history.replaceState(null,'',location.pathname);
 {const g=(location.search.match(/[?&]g=([a-z0-9]{10})/)||[])[1];if(g){history.replaceState(null,'',location.pathname);setTimeout(()=>{view='p';render();openGr(g)},500)}}
