@@ -21,10 +21,10 @@ function ntClear() {
         .then((ns) =>
           (ns || []).forEach((n) => {
             const t = (n.data && n.data.tag) || n.tag || '',
-              k = t.lastIndexOf('-'),
-              p = st.plans.find((x) => x.id === (k > 0 ? t.slice(0, k) : t));
+              m = /^(.+)-(r?)(d+)$/.exec(t),
+              p = st.plans.find((x) => x.id === (m ? m[1] : t));
             if (!p) return;
-            const x = sessions(p)[+t.slice(k + 1)];
+            const x = m && (m[2] ? sessions(p) : plan0(p))[+m[3]];
             if (pDone(p) || (x && sDone(x, dayDone(p)))) n.close();
           }),
         )
