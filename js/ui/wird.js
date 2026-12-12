@@ -118,7 +118,7 @@ const nfOf = (p) => (p.noti === false ? 0 : p.nf || 1);
 function wSetRender(p) {
   $('wSet').innerHTML = block(
     'إعداداته',
-    `${PUSH ? `<div class="lb">🔔 التنبيه لهالوِرد</div><div class="seg nf" id="wNf"></div><p class="hint">${NF_HINT[nfOf(p)]}</p>` : ''}<div class="set${PUSH ? ' mt14' : ''}"><button type="button" data-ed="${p.id}"><span>✏️ تعديل الوِرد</span><span>‹</span></button><button type="button" class="del" data-del="${p.id}"><span>🗑 حذف الوِرد</span><span></span></button></div>`,
+    `${PUSH ? `<div class="lb">🔔 التنبيه لهالوِرد</div><div class="seg nf" id="wNf"></div><p class="hint">${NF_HINT[nfOf(p)]}</p>` : ''}${KH(p) ? `<div class="lb${PUSH ? ' mt14' : ''}">📖 لما أتأخر بالختمة</div><div class="seg nf" id="wKl"></div><p class="hint">${p.kl === 'days' ? 'بتضل صفحات كل يوم نفسها، وبينزاد يوم أو أكتر بآخر الختمة.' : 'بتختم بنفس اليوم، والفايت بيتوزّع عالأيام الضايلة.'}</p>` : ''}<div class="set${PUSH || KH(p) ? ' mt14' : ''}"><button type="button" data-ed="${p.id}"><span>✏️ تعديل الوِرد</span><span>‹</span></button><button type="button" class="del" data-del="${p.id}"><span>🗑 حذف الوِرد</span><span></span></button></div>`,
   );
   if (PUSH)
     seg(
@@ -140,6 +140,21 @@ function wSetRender(p) {
         save();
         render();
         if (p.noti !== false && !ntOn()) openCal();
+      },
+    );
+  if (KH(p))
+    seg(
+      $('wKl'),
+      [
+        ['pages', 'زيد صفحات'],
+        ['days', 'زيد أيام'],
+      ],
+      p.kl === 'days' ? 'days' : 'pages',
+      (v) => {
+        if (v === 'days') p.kl = 'days';
+        else delete p.kl;
+        save();
+        render();
       },
     );
 }

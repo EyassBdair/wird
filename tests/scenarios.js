@@ -728,3 +728,87 @@ test('every second session: tapping the reminder opens its session', () => {
   const p = wird(Object.assign({}, BAQARA, { nf: 2 }));
   eq(ntTarget(p.id + '-2').x.i, 2);
 });
+
+/* ================= khatma catch-up by adding days (p.kl = 'days') ================= */
+
+test('catch-up, add days: a missed day keeps the pages a day and adds a day at the end', () => {
+  at('2026-12-13 09:00');
+  const p = wird(Object.assign({}, KHATMA, { kl: 'days' }));
+  for (let n = 0; n < 3; n++) khDay(p, n);
+  const missed = khFrom(p, 3),
+    perDay = missed[1] - missed[0] + 1;
+  khDay(p, 3, false); // day 4: not read
+  at('2026-12-17 09:00'); // day 5
+  ok(khCatch(p), 'day 5 re-planned');
+  eq(rng(p), missed, 'day 5 = the missed share, same size');
+  eq(DAYS(p), 31, 'one day added');
+  eq(khAdd(p), 1);
+  eq(khBack(p), perDay);
+  let next = rng(p)[0];
+  for (let n = 4; n < 31; n++) {
+    const [a, b] = khFrom(p, n);
+    eq(a, next, 'day ' + (n + 1));
+    ok(b - a + 1 <= Math.ceil(604 / 30), 'no heavier than before, day ' + (n + 1));
+    next = b + 1;
+  }
+  eq(next, 605, 'ends on day 31');
+  eq(khFrom(p, 1), [21, 40], 'day 2 history unchanged');
+  ok(isToday(p), 'still on today');
+});
+
+test('catch-up, add days: three missed days add three days (app opened each day, or not at all)', () => {
+  at('2026-12-13 09:00');
+  const p = wird(Object.assign({}, KHATMA, { kl: 'days' }));
+  khDay(p, 0);
+  for (let n = 1; n < 4; n++) khDay(p, n, false);
+  khDay(p, 4, false);
+  eq(DAYS(p), 33);
+  eq(khAdd(p), 1, 'today added one more');
+  at('2026-12-13 09:00');
+  const q = wird(Object.assign({}, KHATMA, { kl: 'days' }));
+  khDay(q, 0);
+  khDay(q, 4, false);
+  eq(DAYS(q), 33);
+  eq(khAdd(q), 3, 'all three at once');
+});
+
+test('catch-up, add days: a day read part way does not add a whole day for a few pages', () => {
+  at('2026-12-13 09:00');
+  const p = wird(Object.assign({}, KHATMA, { kl: 'days' }));
+  khDay(p, 0);
+  at('2026-12-14 09:00');
+  khCatch(p);
+  const [a, b] = rng(p);
+  readPages(p, a, b - 3); // 3 pages left
+  khDay(p, 2, false);
+  eq(rng(p)[0], b - 2, 'goes on from the first unread page');
+  ok(DAYS(p) <= 31, 'at most one day more');
+  let next = rng(p)[0];
+  for (let n = 2; n < DAYS(p); n++) {
+    const [x, y] = khFrom(p, n);
+    eq(x, next);
+    next = y + 1;
+  }
+  eq(next, 605, 'ends on its last day');
+});
+
+test('catch-up, add days: reading ahead finishes earlier', () => {
+  at('2026-12-13 09:00');
+  const p = wird(Object.assign({}, KHATMA, { kl: 'days' }));
+  at('2026-12-13 10:00');
+  readPages(p, 1, 60); // three days' share on day 1
+  khDay(p, 1, false);
+  ok(DAYS(p) < 30, 'ends earlier');
+  ok(khAdd(p) < 0, 'days taken off');
+  eq(rng(p)[0], 61);
+});
+
+test('catch-up, spread (the default) leaves the length as it was', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  khDay(p, 0);
+  khDay(p, 1, false);
+  khDay(p, 2, false);
+  eq(DAYS(p), 30);
+  eq(khAdd(p), 0);
+});

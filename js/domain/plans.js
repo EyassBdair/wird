@@ -41,7 +41,10 @@ function khRelen(p, days) {
 }
 /* a khatma goes on from where you really are: on a new day, before anything is read that day, if the first page
    not fully read is not where today's share starts (a day was missed or read part way), the rest of the Quran is
-   shared again over the days left, from that page. Kept in p.kseg with `back` (unread pages it brought back),
+   shared again from that page. How, the reader chooses (p.kl):
+   - default: over the days left, so it still ends on its day (more pages a day);
+   - 'days': at the same pages a day, so the end moves (days added at the end; fewer if read ahead).
+   Kept in p.kseg with `back` (unread pages it brought back) and `add` (days it added),
    so earlier days keep their pages. Returns true if it changed the wird (the caller saves). */
 function khCatch(p) {
   const n = dayN(p);
@@ -55,13 +58,26 @@ function khCatch(p) {
   let back = 0;
   for (let pg = pa; pg < was; pg++) if ((h.get(pg) || 0) < 2) back++;
   const kept = p.kseg && p.kseg.length ? p.kseg : [{ at: 0, pa: 1, days: DAYS(p) }];
-  p.kseg = kept.concat([{ at: n, pa, days: DAYS(p), back }]);
+  let days = DAYS(p);
+  if (p.kl === 'days') {
+    const g = khSeg(p),
+      perDay = (605 - g.pa) / Math.max(1, g.days - g.at);
+    days = n + Math.max(1, Math.round((605 - pa) / perDay));
+  }
+  const part = { at: n, pa, days, back };
+  if (days !== DAYS(p)) part.add = days - DAYS(p);
+  p.kseg = kept.concat([part]);
+  p.days = days;
   return true;
 }
-/* today's catch-up on a khatma, if there was one: how many pages it brought back */
+/* today's catch-up on a khatma, if there was one: how many pages it brought back, and days it added */
 const khBack = (p) => {
   const g = KH(p) && khSeg(p);
   return g && g.at === dayN(p) ? g.back || 0 : 0;
+};
+const khAdd = (p) => {
+  const g = KH(p) && khSeg(p);
+  return g && g.at === dayN(p) ? g.add || 0 : 0;
 };
 /* the mushaf pages a wird covers on a day: a surah's pages, or that day's share of the 604 pages */
 function rng(p, d) {

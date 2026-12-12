@@ -16,13 +16,23 @@ function renderCards() {
         ]);
   if (st.kcX !== today())
     for (const p of st.plans.filter(isToday)) {
-      const b = khBack(p);
+      const b = khBack(p),
+        a = khAdd(p);
       if (b)
         C.push([
           'kc:' + p.id,
           '📖',
           'رتّبتلك «' + esc(p.name) + '» من جديد',
-          'فاتك ' + pgW(b * 2) + '، وزّعتها عالأيام الضايلة · وِرد اليوم ' + pgW(units(p)) + ' · اضغط لتطوّل المدة',
+          'فاتك ' +
+            pgW(b * 2) +
+            (p.kl === 'days'
+              ? a > 0
+                ? '، زدت ' + cnt(a, DY) + ' بآخر الختمة'
+                : '، كمّلت من عندها'
+              : '، وزّعتها عالأيام الضايلة') +
+            ' · وِرد اليوم ' +
+            pgW(units(p)) +
+            ' · اضغط لتغيّر',
         ]);
     }
   if (
@@ -171,7 +181,7 @@ $('tCards').onclick = (e) => {
     });
     return;
   }
-  if (c.dataset.tc.startsWith('kc:')) openEd(st.plans.find((p) => 'kc:' + p.id === c.dataset.tc));
+  if (c.dataset.tc.startsWith('kc:')) openW(c.dataset.tc.slice(3));
   else if (c.dataset.tc === 'kf') openFree('s', 18);
   else
     openEd(null, {
