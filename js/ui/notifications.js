@@ -77,13 +77,28 @@ function ntGo(tag) {
   ntWait = null;
   const g = ntTarget(tag);
   document.querySelectorAll('.sheet').forEach((s) => (s.hidden = true));
-  if (g.x) openR(g.p, g.x);
-  else if (g.wird) openW(g.wird.id);
-  else if ($('rd').hidden) {
+  if (g.x || g.wird) {
+    /* the wird's own screen, with the session the notification is about lit up in today's list */
+    if (!$('rd').hidden) $('rc').click();
+    openW((g.p || g.wird).id);
+    if (g.x) ntPoint(g.x.i);
+  } else if ($('rd').hidden) {
     view = g.view;
     render();
     scrollTo(0, 0);
   }
+}
+function ntPoint(i) {
+  const row = () => document.querySelector('#tl [data-o="' + i + '"]');
+  if (!row()) {
+    st.tl = true;
+    render();
+  }
+  const it = row() && row().closest('.it');
+  if (!it) return;
+  it.scrollIntoView({ block: 'center' });
+  it.classList.add('ping');
+  setTimeout(() => it.classList.remove('ping'), 2600);
 }
 navigator.serviceWorker &&
   navigator.serviceWorker.addEventListener('message', (e) => e.data && 'nt' in e.data && ntGo(e.data.nt));

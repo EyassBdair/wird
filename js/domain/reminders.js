@@ -127,7 +127,7 @@ function rems() {
   return out.slice(0, 400);
 }
 /* where tapping a notification goes, from its tag:
-   a session ('<id>-<i>', or '<id>-r<i>' re-planned today) → the reader at that session, or the first unread one after it
+   a session ('<id>-<i>', or '<id>-r<i>' re-planned today) → that session, or the first unread one after it
    (an earlier one if those are read; the wird's page if the day is done or it isn't due today);
    'eve' → the wird with something left; 'week' → the stats tab; anything else → Today */
 function ntTarget(tag) {
