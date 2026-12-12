@@ -14,6 +14,17 @@ function renderCards() {
           'جزءك من «' + esc(g.name) + '»',
           'الجزء ' + ar(j) + ' · اضغط لتقرأه أو تعلّم إنك خلّصته',
         ]);
+  if (st.kcX !== today())
+    for (const p of st.plans.filter(isToday)) {
+      const b = khBack(p);
+      if (b)
+        C.push([
+          'kc:' + p.id,
+          '📖',
+          'رتّبتلك «' + esc(p.name) + '» من جديد',
+          'فاتك ' + pgW(b * 2) + '، وزّعتها عالأيام الضايلة · وِرد اليوم ' + pgW(units(p)) + ' · اضغط لتطوّل المدة',
+        ]);
+    }
   if (
     (m === 9 || (m === 8 && hDay(d0) >= 15)) &&
     !st.plans.some((p) => (p.ram && !DR(p)) || (p.ram && dayN(p) < DAYS(p))) &&
@@ -142,6 +153,7 @@ $('tCards').onclick = (e) => {
   const x = e.target.closest('[data-tcx]');
   if (x) {
     if (x.dataset.tcx === 'ram') st.ramX = String(day0().getFullYear());
+    else if (x.dataset.tcx.startsWith('kc:')) st.kcX = today();
     else st.kfX = today();
     lsave();
     renderCards();
@@ -159,7 +171,8 @@ $('tCards').onclick = (e) => {
     });
     return;
   }
-  if (c.dataset.tc === 'kf') openFree('s', 18);
+  if (c.dataset.tc.startsWith('kc:')) openEd(st.plans.find((p) => 'kc:' + p.id === c.dataset.tc));
+  else if (c.dataset.tc === 'kf') openFree('s', 18);
   else
     openEd(null, {
       k: 'k',

@@ -39,6 +39,30 @@ function khRelen(p, days) {
   const kept = p.kseg && p.kseg.length ? p.kseg.filter((x) => x.at < n) : [{ at: 0, pa: 1, days: DAYS(p) }];
   return Object.assign({}, p, { days, kseg: kept.concat([{ at: n, pa, days }]) });
 }
+/* a khatma goes on from where you really are: on a new day, before anything is read that day, if the first page
+   not fully read is not where today's share starts (a day was missed or read part way), the rest of the Quran is
+   shared again over the days left, from that page. Kept in p.kseg with `back` (unread pages it brought back),
+   so earlier days keep their pages. Returns true if it changed the wird (the caller saves). */
+function khCatch(p) {
+  const n = dayN(p);
+  if (!KH(p) || n <= 0 || n >= DAYS(p)) return false;
+  if (((st.prog[p.id] || {})[today()] || []).length || (p.kseg || []).some((x) => x.at === n)) return false;
+  const h = khRead(p);
+  let pa = 1;
+  while (pa <= 604 && (h.get(pa) || 0) >= 2) pa++;
+  const was = rng(p)[0];
+  if (pa > 604 || pa === was) return false;
+  let back = 0;
+  for (let pg = pa; pg < was; pg++) if ((h.get(pg) || 0) < 2) back++;
+  const kept = p.kseg && p.kseg.length ? p.kseg : [{ at: 0, pa: 1, days: DAYS(p) }];
+  p.kseg = kept.concat([{ at: n, pa, days: DAYS(p), back }]);
+  return true;
+}
+/* today's catch-up on a khatma, if there was one: how many pages it brought back */
+const khBack = (p) => {
+  const g = KH(p) && khSeg(p);
+  return g && g.at === dayN(p) ? g.back || 0 : 0;
+};
 /* the mushaf pages a wird covers on a day: a surah's pages, or that day's share of the 604 pages */
 function rng(p, d) {
   if (p.free) return [p.pa, p.pb];

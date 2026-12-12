@@ -494,3 +494,116 @@ test('khatma: reading half a page counts it as not yet read', () => {
   dayDone(p).push(1);
   eq(khLeft(p), 603);
 });
+
+/* ================= khatma catch-up: it goes on from where you really are ================= */
+
+/* a khatma day as the app lives it: open it (render runs khCatch), then read that day's share or not */
+const khDay = (p, n, read = true) => {
+  at(dk(new Date(2026, 11, 13 + n)) + ' 09:00');
+  khCatch(p);
+  if (read) readPages(p, ...rng(p));
+};
+const khFrom = (p, n) => rng(p, new Date(2026, 11, 13 + n));
+
+test('catch-up: a missed day comes back the next day, spread to the same end', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  for (let n = 0; n < 3; n++) khDay(p, n);
+  const missed = khFrom(p, 3);
+  khDay(p, 3, false); // day 4: not read
+  at('2026-12-17 09:00'); // day 5
+  ok(khCatch(p), 'day 5 re-planned');
+  eq(rng(p)[0], missed[0], 'day 5 starts on the missed page');
+  eq(khBack(p), missed[1] - missed[0] + 1, 'pages brought back');
+  ok(!khCatch(p), 'only once a day');
+  let next = rng(p)[0];
+  for (let n = 4; n < 30; n++) {
+    const [a, b] = khFrom(p, n);
+    eq(a, next, 'day ' + (n + 1));
+    next = b + 1;
+  }
+  eq(next, 605, 'still ends on day 30');
+  eq(khFrom(p, 1), [21, 40], 'day 2 history unchanged');
+  eq(khLeft(p), 604 - (missed[0] - 1), 'nothing lost');
+});
+
+test('catch-up: a day read part way goes on from its first unread page', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  khDay(p, 0);
+  khDay(p, 1, false);
+  readPages(p, 21, 30); // day 2: half of 21–40
+  at('2026-12-15 09:00');
+  khCatch(p);
+  eq(rng(p)[0], 31, 'day 3 starts at 31');
+  eq(khBack(p), 10);
+});
+
+test('catch-up: nothing changes when every day is read', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  for (let n = 0; n < 30; n++) khDay(p, n);
+  eq(p.kseg, undefined, 'no re-plan');
+  eq(khLeft(p), 0, 'khatma complete');
+});
+
+test('catch-up: not after reading has started today (today’s record stays right)', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  khDay(p, 0, false);
+  at('2026-12-14 09:00');
+  readPages(p, 21, 22); // read from the old share before the app re-planned
+  ok(!khCatch(p), 'left alone today');
+  eq(rng(p)[0], 21);
+});
+
+test('catch-up: missing several days still finishes by the last day', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  const skip = new Set([2, 3, 9, 15, 16, 17, 25]);
+  for (let n = 0; n < 30; n++) khDay(p, n, !skip.has(n));
+  eq(khLeft(p), 0, 'every page read by day 30');
+  for (let n = 0; n < 30; n++) {
+    const [a, b] = khFrom(p, n);
+    ok(a <= b + 1 && b <= 604, 'day ' + (n + 1) + ' share ' + a + '–' + b);
+  }
+});
+
+test('catch-up then a longer khatma the same day keeps today’s page', () => {
+  at('2026-12-13 09:00');
+  let p = wird(KHATMA);
+  for (let n = 0; n < 5; n++) khDay(p, n, n !== 4);
+  at('2026-12-19 09:00'); // day 7
+  khCatch(p);
+  const page = rng(p)[0];
+  p = khRelen(p, 60);
+  st.plans = [p];
+  eq(rng(p)[0], page, 'same page');
+  eq(khBack(p), 0, 'no catch-up card after changing the length');
+  eq(khFrom(p, 59)[1], 604, 'ends on day 60');
+});
+
+test('catch-up: today’s reminders name the pages from where you are', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  khDay(p, 0, false);
+  at('2026-12-14 07:00');
+  khCatch(p);
+  const r = rems().filter((x) => x.tag.startsWith(p.id + '-') && x.day === new Date(2026, 11, 14, 8).toISOString().slice(0, 10));
+  ok(r.length, 'reminders today');
+  ok(r[0].body.startsWith('صفحة ١'), 'first reminder: ' + r[0].body);
+});
+
+test('catch-up: pages read later still count as read (only the missed ones come back)', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  st.prog[p.id] = {};
+  // before this version: day 4 missed, day 5 read on its own share, then the app opened on day 6
+  for (let n = 0; n < 5; n++)
+    if (n !== 3) st.prog[p.id][dk(new Date(2026, 11, 13 + n))] = [...Array(units(p, new Date(2026, 11, 13 + n))).keys()];
+  const missed = khFrom(p, 3);
+  at('2026-12-18 09:00');
+  khCatch(p);
+  eq(rng(p)[0], missed[0], 'starts on the missed page');
+  eq(khBack(p), missed[1] - missed[0] + 1, 'counts only the missed pages');
+});

@@ -12,6 +12,8 @@ addEventListener('online', paintOff);
 addEventListener('offline', paintOff);
 paintOff();
 function render() {
+  /* a new day: a khatma that fell behind goes on from its first unread page */
+  if (st.plans.filter(khCatch).length) save();
   grSync();
   {
     const d = new Date(),
