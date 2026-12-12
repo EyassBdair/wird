@@ -203,6 +203,7 @@ function edRender() {
   $('sN').textContent = ar(S.length);
   $('sE').textContent = fmt(S.at(-1).t);
   $('sP').textContent = ar(rb - ra + 1);
+  $('sMid').hidden = !pastMidnight(E);
 }
 /* a new plan starts now (rounded down to 5 minutes), so its first session is due straight away */
 const nowStart = () => hhmm(Math.floor(nowMin() / 5) * 5);

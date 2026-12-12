@@ -72,6 +72,10 @@ function plan0(p, d) {
   }
   return o;
 }
+/* the last minute of a day (23:59): what is read after midnight counts for the next day */
+const DAY_END = 23 * 60 + 59;
+/* the wird's own schedule runs past midnight (the editor warns about it) */
+const pastMidnight = (p) => plan0(p).some((x) => x.t > DAY_END);
 /* st.re[id]={d,t}: on day d the reader was closed part way at minute t */
 function sessions(p, d) {
   const o = plan0(p, d),
@@ -95,11 +99,10 @@ function sessions(p, d) {
   }
   /* the rest: p.amt half pages each, one session every p.int minutes, starting one gap after the stop,
      but never earlier than the rest would have started anyway (reading ahead early keeps the day's schedule) */
-  const left = [];
+  const left = [],
+    rest = [];
   for (let j = 0; j < units(p, d); j++) if (!has(j)) left.push(j);
-  const planned = left.length ? (o.find((x) => x.b >= left[0]) || o[o.length - 1]).t : 0,
-    from = Math.max(re.t + p.int, planned) - p.int;
-  for (let k = 0, m = 0; k < left.length; m++) {
+  for (let k = 0; k < left.length;) {
     let a = left[k],
       b = a;
     k++;
@@ -107,7 +110,19 @@ function sessions(p, d) {
       b = left[k];
       k++;
     }
-    out.push({ a, b, t: from + (m + 1) * p.int });
+    rest.push({ a, b });
+  }
+  if (rest.length) {
+    const planned = (o.find((x) => x.b >= rest[0].a) || o[o.length - 1]).t,
+      first = Math.max(re.t + p.int, planned),
+      /* and it stays within the day: after midnight is the next day's wird. If it doesn't fit,
+         the gaps shrink (in steps of 5 minutes, not below 5) and anything still left goes at the day's last minute */
+      end = Math.max(DAY_END, o[o.length - 1].t),
+      gap =
+        rest.length > 1 && first + (rest.length - 1) * p.int > end
+          ? Math.max(5, Math.floor((end - first) / (rest.length - 1) / 5) * 5)
+          : p.int;
+    rest.forEach((x, m) => out.push({ a: x.a, b: x.b, t: Math.min(end, first + m * gap) }));
   }
   out.sort((x, y) => x.a - y.a);
   out.forEach((x, i) => (x.i = i));
@@ -166,6 +181,8 @@ function streak(p) {
     k = p.rep === 'weekly' ? 7 : 1;
   let n = 0,
     d = new Date();
+  /* a weekly wird counts from its last day (today, if today is its day) */
+  if (p.rep === 'weekly') d.setDate(d.getDate() - ((d.getDay() - +p.wd + 7) % 7));
   if ((P[dk(d)] || []).length < U) d.setDate(d.getDate() - k);
   while ((P[dk(d)] || []).length >= U) {
     n++;

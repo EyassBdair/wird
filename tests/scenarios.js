@@ -1,0 +1,347 @@
+// Schedule scenarios: real situations a reader gets into, and what وِرد must do in each.
+// Loaded by tests/run.mjs into the same scope as the app's core and domain files.
+// Times are local (Amman by default). 2026-12-13 is a Sunday; 2026-12-18 a Friday.
+
+const __results = [];
+const at = __at;
+
+/* ---------- tiny test kit ---------- */
+function test(name, fn) {
+  st = { plans: [], active: null, prog: {}, fs: 28, tl: false };
+  localStorage.clear();
+  try {
+    fn();
+    __results.push({ name, ok: true });
+  } catch (e) {
+    __results.push({ name, ok: false, err: e.message });
+  }
+}
+function eq(actual, expected, what = '') {
+  const a = JSON.stringify(actual),
+    b = JSON.stringify(expected);
+  if (a !== b) throw new Error(`${what}\nexpected ${b}\n     got ${a}`);
+}
+function ok(v, what) {
+  if (!v) throw new Error(what);
+}
+
+/* ---------- helpers that act like the reader ---------- */
+let seq = 0;
+function wird(o) {
+  const p = Object.assign(
+    { id: 'p' + (Date.now() + seq++), name: 'test', rep: 'daily', date: today(), start: '08:00', int: 60, amt: 2 },
+    o,
+  );
+  st.plans.push(p);
+  return p;
+}
+const hm = (t) => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+/* today's sessions as 'HH:MM', ✓ when read */
+const sched = (p) => sessions(p).map((x) => hm(x.t) + (sDone(x, dayDone(p)) ? '✓' : ''));
+const firstLeft = (p) => sessions(p).find((x) => !sDone(x, dayDone(p)));
+/* read mushaf pages a..b of this wird today */
+function readPages(p, a, b = a) {
+  const f = rng(p)[0],
+    d = dayDone(p);
+  for (let pg = a; pg <= b; pg++) for (const u of [(pg - f) * 2, (pg - f) * 2 + 1]) if (!d.includes(u)) d.push(u);
+}
+/* «وقّفت هون»: what the reader records when you close it part way */
+const stop = (p) => ((st.re || (st.re = {}))[p.id] = { d: today(), t: nowMin() });
+/* this wird's reminders, in local time */
+function remsOf(p) {
+  return rems()
+    .filter((r) => r.tag.startsWith(p.id + '-'))
+    .map((r) => {
+      const day = r.day || new Date().toISOString().slice(0, 10);
+      const d = new Date(Date.UTC(...day.split('-').map((v, i) => (i === 1 ? v - 1 : +v)), 0, r.min));
+      return {
+        at: (r.day ? dk(d) + ' ' : '') + hm(d.getHours() * 60 + d.getMinutes()),
+        daily: !r.day,
+        skipToday: !!r.skip,
+      };
+    })
+    .sort((x, y) => (x.at < y.at ? -1 : 1));
+}
+const evening = () => rems().filter((r) => r.tag === 'eve');
+
+/* Al-Baqara (pages 2–49): first session 12:30, then every hour, 5 pages each → 10 sessions, 12:30 to 21:30 */
+const BAQARA = { s: 2, start: '12:30', int: 60, amt: 10 };
+
+/* ================= stopping part way («وقّفت هون») ================= */
+
+test('reading ahead at night keeps the day’s schedule (the 12:30 case)', () => {
+  at('2026-12-13 01:00');
+  const p = wird(BAQARA);
+  readPages(p, 2);
+  stop(p);
+  eq(sched(p).slice(0, 4), ['12:30✓', '12:30', '13:30', '14:30']);
+  eq(label(p, firstLeft(p))[0], 'صفحة ٣–٧');
+  eq(nextOf(p).t, 12 * 60 + 30, 'next session');
+});
+
+test('stopping after the time passed re-plans from the stop', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  at('2026-12-13 13:00');
+  readPages(p, 2);
+  stop(p);
+  eq(sched(p).slice(0, 3), ['12:30✓', '14:00', '15:00']);
+});
+
+test('if the rest doesn’t fit before midnight, the gaps shrink in 5-minute steps', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  at('2026-12-13 14:00');
+  readPages(p, 2);
+  stop(p);
+  eq(sched(p).slice(0, 4), ['12:30✓', '15:00', '15:55', '16:50']);
+  ok(sessions(p).at(-1).t <= DAY_END, 'last one after midnight');
+});
+
+test('reading ahead mid-day keeps the later sessions where they were', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  at('2026-12-13 12:40');
+  readPages(p, 2, 16); // the first three sessions
+  stop(p);
+  eq(sched(p).slice(0, 5), ['12:30✓', '13:30✓', '14:30✓', '15:30', '16:30']);
+});
+
+test('stopping late at night never schedules past midnight', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  at('2026-12-13 22:30');
+  readPages(p, 2);
+  stop(p);
+  const S = sessions(p);
+  ok(
+    S.every((x) => x.t < 24 * 60),
+    'a session after midnight: ' + sched(p).join(' '),
+  );
+  ok(
+    S.every((x, i) => !i || x.a > S[i - 1].a),
+    'pages out of order',
+  );
+  ok(firstLeft(p).t > 22 * 60 + 30, 'next session should be after the stop');
+});
+
+test('yesterday’s stop does not change today', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  st.re = { [p.id]: { d: '2026-12-12', t: 60 } };
+  eq(
+    sched(p),
+    plan0(p).map((x) => hm(x.t)),
+  );
+});
+
+test('changing the start time after a stop moves the rest too', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  at('2026-12-13 14:00');
+  readPages(p, 2);
+  stop(p);
+  p.start = '16:00';
+  eq(sched(p).slice(0, 3), ['16:00✓', '16:00', '17:00']);
+});
+
+test('reading everything at once finishes the day', () => {
+  at('2026-12-13 01:00');
+  const p = wird(BAQARA);
+  readPages(p, 2, 49);
+  stop(p);
+  ok(pDone(p), 'not done');
+  eq(nextOf(p), undefined, 'next session');
+});
+
+/* ================= starting a wird ================= */
+
+test('a wird made after its start time shows the missed session first', () => {
+  at('2026-12-13 15:00');
+  const p = wird({ s: 36, start: '08:00', int: 60, amt: 2 });
+  eq(hm(nextOf(p).t), '08:00');
+  ok(!due(p, day0(1)), 'should not be due before it was made');
+});
+
+test('half-page sessions say which half', () => {
+  at('2026-12-13 08:00');
+  const p = wird({ s: 36, amt: 1 });
+  eq(label(p, sessions(p)[0]), ['صفحة ٤٤٠', 'النصف الأول']);
+  eq(label(p, sessions(p)[1]), ['صفحة ٤٤٠', 'النصف الثاني']);
+});
+
+test('a schedule that runs past midnight is flagged', () => {
+  at('2026-12-13 08:00');
+  ok(pastMidnight(wird(Object.assign({}, BAQARA, { start: '22:00' }))), 'not flagged');
+  ok(!pastMidnight(wird(BAQARA)), 'flagged by mistake');
+});
+
+/* ================= kinds of wird ================= */
+
+test('weekly: due only on its day, streak counts weeks', () => {
+  at('2026-12-13 09:00'); // Sunday
+  const p = wird({ s: 18, rep: 'weekly', wd: 5, id: 'p' + new Date(2026, 10, 1).getTime() });
+  ok(!due(p, new Date(2026, 11, 13)), 'due on Sunday');
+  ok(due(p, new Date(2026, 11, 18)), 'not due on Friday');
+  st.prog[p.id] = { '2026-12-11': [...Array(24).keys()], '2026-12-04': [...Array(24).keys()] };
+  eq(streak(p), 2, 'streak');
+});
+
+test('one-day wird: nothing after its day', () => {
+  at('2026-12-13 09:00');
+  const p = wird({ s: 55, rep: 'once', date: '2026-12-12' });
+  eq(remsOf(p), [], 'reminders');
+  ok(!isToday(p), 'shown today');
+});
+
+test('khatma in 30 days: 604 pages, in order, then it ends', () => {
+  at('2026-12-13 09:00');
+  const p = wird({ k: 'k', rep: 'k', days: 30, amt: 4, int: 30 });
+  let next = 1;
+  for (let n = 0; n < 30; n++) {
+    const d = new Date(2026, 11, 13 + n),
+      [a, b] = rng(p, d);
+    eq(a, next, 'day ' + (n + 1) + ' starts');
+    ok(due(p, d), 'day ' + (n + 1) + ' not due');
+    next = b + 1;
+  }
+  eq(next, 605, 'pages covered');
+  ok(!due(p, new Date(2026, 11, 13 + 30)), 'due on day 31');
+});
+
+test('memorising: same page 3 times a day for 7 days', () => {
+  at('2026-12-13 09:00');
+  const p = wird({ k: 'h', rep: 'h', pa: 562, np: 1, times: 3, days: 7, amt: 2, int: 60 });
+  eq(units(p), 6);
+  eq(label(p, sessions(p)[1]), ['صفحة ٥٦٢', 'المرة ٢ من ٣']);
+  ok(due(p, new Date(2026, 11, 19)), 'not due on day 7');
+  ok(!due(p, new Date(2026, 11, 20)), 'due on day 8');
+});
+
+test('a deleted wird keeps its history but is not due any more', () => {
+  at('2026-12-13 09:00');
+  const p = wird({ s: 36, id: 'p' + new Date(2026, 11, 1).getTime() });
+  st.prog[p.id] = { '2026-12-12': [0, 1, 2] };
+  st.plans = [];
+  st.gone = [Object.assign(p, { gone: today() })];
+  ok(dueS(p, new Date(2026, 11, 12)), 'history lost');
+  eq(got(p, new Date(2026, 11, 12)), 3);
+  ok(!dueS(p, new Date(2026, 11, 14)), 'still due');
+});
+
+/* ================= notifications ================= */
+
+test('notifications: one per session, every day', () => {
+  at('2026-12-13 09:00');
+  const p = wird(BAQARA);
+  const R = remsOf(p);
+  eq(R.length, 10);
+  eq(R[0], { at: '12:30', daily: true, skipToday: false });
+  eq(R.at(-1).at, '21:30');
+});
+
+test('notifications: a session ticked today is skipped today only', () => {
+  at('2026-12-13 13:00');
+  const p = wird(BAQARA);
+  mark(p, sessions(p)[0], true);
+  const R = remsOf(p);
+  eq(R[0], { at: '12:30', daily: true, skipToday: true });
+  ok(
+    R.slice(1).every((r) => !r.skipToday),
+    'others skipped',
+  );
+});
+
+test('notifications after a stop: today re-planned, tomorrow back to normal', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  at('2026-12-13 14:00');
+  readPages(p, 2);
+  stop(p);
+  const R = remsOf(p),
+    daily = R.filter((r) => r.daily),
+    once = R.filter((r) => !r.daily);
+  eq(
+    daily.map((r) => r.at),
+    plan0(p).map((x) => hm(x.t)),
+    'every-day times must stay the wird’s own',
+  );
+  ok(
+    daily.every((r) => r.skipToday),
+    'the every-day ones must skip today',
+  );
+  eq(once[0].at, '2026-12-13 15:00', 'today’s re-planned first');
+  ok(
+    once.every((r) => r.at.startsWith('2026-12-13 ')),
+    'a re-planned one not today: ' + once.map((r) => r.at).join(', '),
+  );
+});
+
+test('notifications after reading ahead at night: today keeps 12:30', () => {
+  at('2026-12-13 01:00');
+  const p = wird(BAQARA);
+  readPages(p, 2);
+  stop(p);
+  const once = remsOf(p).filter((r) => !r.daily);
+  eq(once[0].at, '2026-12-13 12:30');
+  ok(
+    once.every((r) => r.at >= '2026-12-13 12:30'),
+    'one at night',
+  );
+});
+
+test('notifications: one-day wird today skips the ones already past', () => {
+  at('2026-12-13 13:00');
+  const p = wird(Object.assign({}, BAQARA, { rep: 'once' }));
+  const R = remsOf(p);
+  eq(R.length, 9);
+  eq(R[0].at, '2026-12-13 13:30');
+});
+
+test('notifications: weekly wird gets the next 4 Fridays', () => {
+  at('2026-12-13 09:00');
+  const p = wird({ s: 18, rep: 'weekly', wd: 5, start: '10:00', int: 30 });
+  const R = remsOf(p);
+  eq(R.length, 4 * 12);
+  eq(R[0].at, '2026-12-18 10:00');
+  ok(
+    R.every((r) => !r.daily),
+    'weekly ones must be one-off',
+  );
+});
+
+test('notifications: none when turned off for a wird', () => {
+  at('2026-12-13 09:00');
+  const p = wird(Object.assign({}, BAQARA, { noti: false }));
+  eq(remsOf(p), []);
+});
+
+test('evening reminder: what is left today, and the next two days', () => {
+  at('2026-12-13 10:00');
+  const p = wird({ s: 36, start: '08:00', int: 15 });
+  readPages(p, 440, 442);
+  const E = evening();
+  eq(E.length, 3);
+  ok(E[0].body.includes('ضايلك ٣ صفحات'), E[0].body);
+  ok(E[1].body.includes('لسا ما قرأت'), E[1].body);
+});
+
+test('evening reminder: none today once the wird is done, none after 20:30', () => {
+  at('2026-12-13 10:00');
+  const p = wird({ s: 36, start: '08:00', int: 15 });
+  readPages(p, 440, 445);
+  eq(evening().length, 2, 'done today');
+  readPages(p, 440, 440);
+  at('2026-12-13 21:00');
+  st.prog[p.id] = {};
+  eq(evening().length, 2, 'after 20:30');
+});
+
+test('weekly summary: Friday about 21:00', () => {
+  at('2026-12-13 09:00');
+  wird(BAQARA);
+  const w = rems().filter((r) => r.tag === 'week');
+  eq(w.length, 1);
+  const d = new Date(Date.UTC(...w[0].day.split('-').map((v, i) => (i === 1 ? v - 1 : +v)), 0, w[0].min));
+  eq([dk(d), hm(d.getHours() * 60 + d.getMinutes())], ['2026-12-18', '21:00']);
+});

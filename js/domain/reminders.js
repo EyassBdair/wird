@@ -92,21 +92,35 @@ function rems() {
               return d;
             })
           : [new Date(...p.date.split('-').map((v, i) => (i === 1 ? v - 1 : +v)))];
+    /* one reminder for session x on day base. once: only that date (else every day); skip: not today */
+    const push = (x, base, { once = false, skip = false, tag = '-' } = {}) => {
+      const at = new Date(base.getTime() + x.t * 60000),
+        utcDay = at.toISOString().slice(0, 10),
+        [l1, l2] = label(p, x, base);
+      out.push({
+        min: at.getUTCHours() * 60 + at.getUTCMinutes(),
+        day: once ? utcDay : null,
+        skip: skip ? utcDay : null,
+        title: 'وِرد · ' + ttl(p),
+        body: l1 + (l2 ? ' · ' + l2 : '') + ' — حان وقت وِردك',
+        tag: p.id + tag + x.i,
+      });
+    };
+    const isPast = (x, base) => base.getTime() + x.t * 60000 < now - 60000;
+    /* a daily wird re-planned today (stopped part way): the every-day reminders keep its own times and skip today,
+       and today's re-planned sessions go out once, for today only, so tomorrow is back to normal even if the app isn't opened */
+    if (p.rep === 'daily' && (st.re || {})[p.id] && st.re[p.id].d === today()) {
+      for (const x of plan0(p, td)) push(x, td, { skip: true });
+      for (const x of sessions(p, td))
+        if (!sDone(x, dayDone(p)) && !isPast(x, td)) push(x, td, { once: true, tag: '-r' });
+      continue;
+    }
     for (const base of days) {
       const d0 = p.rep === 'daily' ? dayDone(p) : (st.prog[p.id] || {})[dk(base)] || [];
       for (const x of sessions(p, base)) {
-        const at = new Date(base.getTime() + x.t * 60000),
-          done = sDone(x, d0),
-          [l1, l2] = label(p, x, base);
-        if (p.rep !== 'daily' && (done || at.getTime() < now - 60000)) continue;
-        out.push({
-          min: at.getUTCHours() * 60 + at.getUTCMinutes(),
-          day: p.rep === 'daily' ? null : at.toISOString().slice(0, 10),
-          skip: p.rep === 'daily' && done ? at.toISOString().slice(0, 10) : null,
-          title: 'وِرد · ' + ttl(p),
-          body: l1 + (l2 ? ' · ' + l2 : '') + ' — حان وقت وِردك',
-          tag: p.id + '-' + x.i,
-        });
+        const done = sDone(x, d0);
+        if (p.rep === 'daily') push(x, base, { skip: done });
+        else if (!done && !isPast(x, base)) push(x, base, { once: true });
       }
     }
   }
