@@ -36,6 +36,20 @@ function weekRem() {
     tag: 'week',
   };
 }
+/* how often a wird reminds (p.nf): every session (default); 2 = every second session, one reminder for the two;
+   'late' = only a session not read half an hour after its time */
+const NF_LATE = 30;
+function nfGroups(p, S) {
+  if (p.nf === 2) {
+    const out = [];
+    for (let k = 0; k < S.length; k += 2) {
+      const two = S.slice(k, k + 2);
+      out.push({ x: S[k], all: two, lab: { ...S[k], b: two[two.length - 1].b }, late: 0 });
+    }
+    return out;
+  }
+  return S.map((x) => ({ x, all: [x], lab: x, late: p.nf === 'late' ? NF_LATE : 0 }));
+}
 function rems() {
   const out = [],
     now = Date.now(),
@@ -92,35 +106,37 @@ function rems() {
               return d;
             })
           : [new Date(...p.date.split('-').map((v, i) => (i === 1 ? v - 1 : +v)))];
-    /* one reminder for session x on day base. once: only that date (else every day); skip: not today */
-    const push = (x, base, { once = false, skip = false, tag = '-' } = {}) => {
-      const at = new Date(base.getTime() + x.t * 60000),
+    /* one reminder for group g (see nfGroups) on day base. once: only that date (else every day); skip: not today */
+    const when = (g, base) => base.getTime() + (g.x.t + g.late) * 60000;
+    const push = (g, base, { once = false, skip = false, tag = '-' } = {}) => {
+      const at = new Date(when(g, base)),
         utcDay = at.toISOString().slice(0, 10),
-        [l1, l2] = label(p, x, base);
+        [l1, l2] = label(p, g.lab, base);
       out.push({
         min: at.getUTCHours() * 60 + at.getUTCMinutes(),
         day: once ? utcDay : null,
         skip: skip ? utcDay : null,
         title: 'وِرد · ' + ttl(p),
-        body: l1 + (l2 ? ' · ' + l2 : '') + ' — حان وقت وِردك',
-        tag: p.id + tag + x.i,
+        body: l1 + (l2 ? ' · ' + l2 : '') + (g.late ? ' — لسا ما قرأتها، بعدك بتلحق' : ' — حان وقت وِردك'),
+        tag: p.id + tag + g.x.i,
       });
     };
-    const isPast = (x, base) => base.getTime() + x.t * 60000 < now - 60000;
+    const isPast = (g, base) => when(g, base) < now - 60000,
+      read = (g, d) => g.all.every((x) => sDone(x, d));
     /* a daily wird re-planned today (stopped part way): the every-day reminders keep its own times and skip today,
        and today's re-planned sessions go out once, for today only, so tomorrow is back to normal even if the app isn't opened */
     if (p.rep === 'daily' && (st.re || {})[p.id] && st.re[p.id].d === today()) {
-      for (const x of plan0(p, td)) push(x, td, { skip: true });
-      for (const x of sessions(p, td))
-        if (!sDone(x, dayDone(p)) && !isPast(x, td)) push(x, td, { once: true, tag: '-r' });
+      for (const g of nfGroups(p, plan0(p, td))) push(g, td, { skip: true });
+      for (const g of nfGroups(p, sessions(p, td)))
+        if (!read(g, dayDone(p)) && !isPast(g, td)) push(g, td, { once: true, tag: '-r' });
       continue;
     }
     for (const base of days) {
       const d0 = p.rep === 'daily' ? dayDone(p) : (st.prog[p.id] || {})[dk(base)] || [];
-      for (const x of sessions(p, base)) {
-        const done = sDone(x, d0);
-        if (p.rep === 'daily') push(x, base, { skip: done });
-        else if (!done && !isPast(x, base)) push(x, base, { once: true });
+      for (const g of nfGroups(p, sessions(p, base))) {
+        const done = read(g, d0);
+        if (p.rep === 'daily') push(g, base, { skip: done });
+        else if (!done && !isPast(g, base)) push(g, base, { once: true });
       }
     }
   }

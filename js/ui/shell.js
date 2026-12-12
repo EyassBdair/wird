@@ -85,17 +85,7 @@ document.addEventListener('click', (e) => {
     if (r) mark(r[0], r[1], true);
   } else if (t.dataset.ed) openEd(st.plans.find((x) => x.id === t.dataset.ed));
   else if (t.dataset.cal) openCal();
-  else if (t.dataset.nt) {
-    const g = st.plans.find((x) => x.id === t.dataset.nt);
-    if (g) {
-      g.noti = g.noti === false;
-      if (g.noti) delete g.noti;
-      else g.noti = false;
-      save();
-      render();
-      if (g.noti !== false && !ntOn()) openCal();
-    }
-  } else if (t.dataset.sg) openEd(null, SG[+t.dataset.sg]);
+  else if (t.dataset.sg) openEd(null, SG[+t.dataset.sg]);
   else if (t.dataset.del) {
     if (t.dataset.sure) {
       const g = st.plans.find((x) => x.id === t.dataset.del);

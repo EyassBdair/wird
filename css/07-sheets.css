@@ -521,6 +521,12 @@ button:active:not(:disabled) {
   font-size: 12px;
   padding: 0 2px;
 }
+/* a wird's reminder choice: four labels on one line */
+.seg.nf button {
+  font-size: 13px;
+  padding: 0 2px;
+  white-space: nowrap;
+}
 .seg {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));

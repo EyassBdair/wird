@@ -673,3 +673,58 @@ test('tap: a khatma notification after the khatma ended opens its page', () => {
   at('2026-12-21 09:00');
   eq(go(p.id + '-0'), 'wird ' + p.id);
 });
+
+/* ================= how often a wird reminds (p.nf) ================= */
+
+const bodies = (p) => rems().filter((r) => r.tag.startsWith(p.id + '-')).map((r) => r.body.split(' — ')[0]);
+
+test('every session (the default): one reminder per session', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  eq(remsOf(p).length, 10);
+  eq(remsOf(p)[0].at, '12:30');
+});
+
+test('every second session: one reminder for the two, with both their pages', () => {
+  at('2026-12-13 08:00');
+  const p = wird(Object.assign({}, BAQARA, { nf: 2 }));
+  eq(remsOf(p).map((r) => r.at), ['12:30', '14:30', '16:30', '18:30', '20:30']);
+  eq(bodies(p)[0], 'صفحة ٢–١١ · ١٠ صفحات');
+  readPages(p, 2, 6);
+  eq(remsOf(p)[0].skipToday, false, 'half of the pair read: still reminds');
+  readPages(p, 7, 11);
+  eq(remsOf(p)[0].skipToday, true, 'both read: skipped today');
+});
+
+test('every second session with an odd count: the last one alone', () => {
+  at('2026-12-13 08:00');
+  const p = wird(Object.assign({}, BAQARA, { nf: 2, amt: 9 }));
+  const n = sessions(p).length;
+  eq(remsOf(p).length, Math.ceil(n / 2));
+});
+
+test('only when late: half an hour after each session, if not read by then', () => {
+  at('2026-12-13 08:00');
+  const p = wird(Object.assign({}, BAQARA, { nf: 'late' }));
+  eq(remsOf(p).map((r) => r.at).slice(0, 3), ['13:00', '14:00', '15:00']);
+  ok(rems().find((r) => r.tag === p.id + '-0').body.includes('لسا ما قرأتها'), 'late text');
+  readPages(p, 2, 6);
+  eq(remsOf(p)[0].skipToday, true, 'read in time: no reminder');
+});
+
+test('only when late, re-planned today: late reminders for what is left, none already past', () => {
+  at('2026-12-13 08:00');
+  const p = wird(Object.assign({}, BAQARA, { nf: 'late' }));
+  at('2026-12-13 13:00');
+  readPages(p, 2);
+  stop(p);
+  const today = remsOf(p).filter((r) => !r.daily);
+  eq(today[0].at, dk(new Date()) + ' ' + hm(sessions(p).find((x) => !sDone(x, dayDone(p))).t + 30));
+  ok(today.every((r) => r.at > dk(new Date()) + ' 13:00'), 'nothing in the past');
+});
+
+test('every second session: tapping the reminder opens its session', () => {
+  at('2026-12-13 14:31');
+  const p = wird(Object.assign({}, BAQARA, { nf: 2 }));
+  eq(ntTarget(p.id + '-2').x.i, 2);
+});

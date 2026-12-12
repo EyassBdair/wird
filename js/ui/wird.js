@@ -105,10 +105,43 @@ function renderWird(p) {
     block('سجلّه', `<div class="tiles">${tiles.join('')}</div>`) +
     block(p.rep === 'weekly' ? 'آخر ٧ مرات' : 'آخر ٧ أيام', week(p)) +
     block('هالشهر', monthMap);
+  wSetRender(p);
+}
+/* how often this wird reminds: every session, every second one, only when late, or never */
+const NF_HINT = {
+  1: 'تنبيه مع كل جلسة.',
+  2: 'تنبيه وحدة لكل جلستين، فيه صفحاتهم مع بعض.',
+  late: 'بس إذا مرّ نص ساعة على جلسة وما قرأتها.',
+  0: 'ما في تنبيهات لهالوِرد.',
+};
+const nfOf = (p) => (p.noti === false ? 0 : p.nf || 1);
+function wSetRender(p) {
   $('wSet').innerHTML = block(
     'إعداداته',
-    `<div class="set">${PUSH ? `<button type="button" data-nt="${p.id}"><span>${p.noti === false ? '🔕 التنبيه مسكّر لهالوِرد' : '🔔 التنبيه شغّال لهالوِرد'}</span><span>${p.noti === false ? 'شغّل' : 'سكّر'}</span></button>` : ''}<button type="button" data-ed="${p.id}"><span>✏️ تعديل الوِرد</span><span>‹</span></button><button type="button" class="del" data-del="${p.id}"><span>🗑 حذف الوِرد</span><span></span></button></div>`,
+    `${PUSH ? `<div class="lb">🔔 التنبيه لهالوِرد</div><div class="seg nf" id="wNf"></div><p class="hint">${NF_HINT[nfOf(p)]}</p>` : ''}<div class="set${PUSH ? ' mt14' : ''}"><button type="button" data-ed="${p.id}"><span>✏️ تعديل الوِرد</span><span>‹</span></button><button type="button" class="del" data-del="${p.id}"><span>🗑 حذف الوِرد</span><span></span></button></div>`,
   );
+  if (PUSH)
+    seg(
+      $('wNf'),
+      [
+        [1, 'كل جلسة'],
+        [2, 'كل جلستين'],
+        ['late', 'إذا تأخرت'],
+        [0, 'مسكّر'],
+      ],
+      nfOf(p),
+      (v) => {
+        if (v === '0') p.noti = false;
+        else {
+          delete p.noti;
+          if (v === '1') delete p.nf;
+          else p.nf = v === '2' ? 2 : 'late';
+        }
+        save();
+        render();
+        if (p.noti !== false && !ntOn()) openCal();
+      },
+    );
 }
 function renderTl(p) {
   const S = sessions(p),
