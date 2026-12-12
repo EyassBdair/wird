@@ -345,3 +345,152 @@ test('weekly summary: Friday about 21:00', () => {
   const d = new Date(Date.UTC(...w[0].day.split('-').map((v, i) => (i === 1 ? v - 1 : +v)), 0, w[0].min));
   eq([dk(d), hm(d.getHours() * 60 + d.getMinutes())], ['2026-12-18', '21:00']);
 });
+
+/* ================= reading window (من وقت لوقت) ================= */
+
+const KHATMA = { k: 'k', rep: 'k', days: 30, amt: 4, start: '08:00', end: '22:00' };
+
+test('window: a khatma day spreads from 8 am to 10 pm, nothing at night', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA); // 20 pages, 2 per session → 10 sessions
+  const S = sched(p);
+  eq(S.length, 10);
+  eq([S[0], S.at(-1)], ['08:00', '22:00']);
+  ok(
+    sessions(p).every((x) => x.t % 5 === 0),
+    'not on 5-minute marks: ' + S.join(' '),
+  );
+  ok(!pastMidnight(p), 'flagged past midnight');
+});
+
+test('window: one page per session still fits the window', () => {
+  at('2026-12-13 09:00');
+  const p = wird(Object.assign({}, KHATMA, { amt: 2 })); // 20 sessions
+  eq(sched(p).length, 20);
+  ok(sessions(p).at(-1).t <= 22 * 60, 'past the window');
+});
+
+test('window: a stop spreads the rest over what is left of the window', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  at('2026-12-13 15:00');
+  readPages(
+    p,
+    ...rng(p)
+      .slice(0, 1)
+      .concat(rng(p)[0] + 1),
+  ); // first 2 pages
+  stop(p);
+  const left = sessions(p).filter((x) => !sDone(x, dayDone(p)));
+  ok(left[0].t > 15 * 60, 'next before the stop');
+  ok(left.at(-1).t <= 22 * 60, 'past the window: ' + sched(p).join(' '));
+});
+
+test('window: stopping after the window ends keeps the rest before midnight', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  at('2026-12-13 22:30');
+  readPages(p, 1, 2);
+  stop(p);
+  ok(
+    sessions(p).every((x) => x.t <= DAY_END),
+    sched(p).join(' '),
+  );
+});
+
+test('window: notifications only inside the window, for the khatma days ahead', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  const R = remsOf(p);
+  ok(
+    R.every((r) => r.at.slice(-5) >= '08:00' && r.at.slice(-5) <= '22:00'),
+    'one outside the window',
+  );
+  eq(new Set(R.map((r) => r.at.slice(0, 10))).size, 4, 'days with reminders');
+});
+
+/* ================= khatma over days and months ================= */
+
+for (const days of [7, 30, 60, 120, 365])
+  test(`khatma in ${days} days: every page once, shares within one page of each other`, () => {
+    at('2026-12-13 09:00');
+    const p = wird(Object.assign({}, KHATMA, { days }));
+    let next = 1,
+      lo = 1e9,
+      hi = 0;
+    for (let n = 0; n < days; n++) {
+      const [a, b] = rng(p, new Date(2026, 11, 13 + n));
+      eq(a, next, 'day ' + (n + 1) + ' starts');
+      lo = Math.min(lo, b - a + 1);
+      hi = Math.max(hi, b - a + 1);
+      next = b + 1;
+    }
+    eq(next, 605, 'pages covered');
+    ok(hi - lo <= 1, `uneven shares: ${lo}–${hi} pages`);
+    ok(!due(p, new Date(2026, 11, 13 + days)), 'due after the last day');
+  });
+
+test('khatma across the new year: day 20 is Jan 1, pages carry on', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  eq(dayN(p, new Date(2027, 0, 1)), 19);
+  eq(rng(p, new Date(2027, 0, 1))[0], rng(p, new Date(2026, 11, 31))[1] + 1);
+});
+
+test('khatma: changing 30 → 60 days on day 11 goes on from today’s page', () => {
+  at('2026-12-13 09:00');
+  let p = wird(KHATMA);
+  at('2026-12-23 09:00'); // day 11
+  const page = rng(p)[0];
+  st.prog[p.id] = {};
+  for (let n = 0; n < 10; n++)
+    st.prog[p.id][dk(new Date(2026, 11, 13 + n))] = [...Array(units(p, new Date(2026, 11, 13 + n))).keys()];
+  p = khRelen(p, 60);
+  st.plans = [p];
+  eq(rng(p)[0], page, 'today starts on the same page');
+  let next = page;
+  for (let n = 10; n < 60; n++) {
+    const [a, b] = rng(p, new Date(2026, 11, 13 + n));
+    eq(a, next, 'day ' + (n + 1));
+    next = b + 1;
+  }
+  eq(next, 605, 'reaches the end');
+  eq(rng(p, new Date(2026, 11, 14)), [21, 40], 'day 2 history unchanged');
+  eq(khLeft(p), 604 - (page - 1), 'pages left');
+});
+
+test('khatma: changing the length twice keeps both earlier parts', () => {
+  at('2026-12-13 09:00');
+  let p = wird(KHATMA);
+  at('2026-12-18 09:00'); // day 6
+  p = khRelen(p, 60);
+  at('2026-12-28 09:00'); // day 16
+  const page = rng(p)[0],
+    d10 = rng(p, new Date(2026, 11, 22));
+  p = khRelen(p, 20);
+  eq(rng(p)[0], page, 'today keeps its page');
+  eq(rng(p, new Date(2026, 11, 22)), d10, 'day 10 history unchanged');
+  eq(rng(p, new Date(2026, 11, 13 + 19))[1], 604, 'ends on day 20');
+});
+
+test('khatma: a missed day stays unread and the last day doesn’t claim a full khatma', () => {
+  at('2026-12-13 09:00');
+  const p = wird(Object.assign({}, KHATMA, { days: 7 }));
+  st.prog[p.id] = {};
+  for (let n = 0; n < 7; n++)
+    if (n !== 3)
+      st.prog[p.id][dk(new Date(2026, 11, 13 + n))] = [...Array(units(p, new Date(2026, 11, 13 + n))).keys()];
+  const [a, b] = rng(p, new Date(2026, 11, 16));
+  eq(khLeft(p), b - a + 1, 'pages left = the missed day');
+  st.prog[p.id]['2026-12-16'] = [...Array((b - a + 1) * 2).keys()];
+  eq(khLeft(p), 0, 'all read');
+});
+
+test('khatma: reading half a page counts it as not yet read', () => {
+  at('2026-12-13 09:00');
+  const p = wird(KHATMA);
+  dayDone(p).push(0);
+  eq(khLeft(p), 604);
+  dayDone(p).push(1);
+  eq(khLeft(p), 603);
+});

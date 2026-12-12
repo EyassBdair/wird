@@ -20,6 +20,25 @@ const dayN = (p, d) => {
   b.setHours(0, 0, 0, 0);
   return Math.round((b - a) / 864e5);
 };
+/* a khatma changed part way (p.kseg): from day `at` it goes on from page `pa`, to finish on day `days`
+   (each part keeps the length it was set with, so earlier days keep their pages).
+   Before any change it is one part: page 1 from day 0. Days are counted from p.date. */
+const khSeg = (p, d) => {
+  const n = dayN(p, d);
+  let g = { at: 0, pa: 1, days: DAYS(p) };
+  for (const x of p.kseg || []) if (x.at <= n) g = x;
+  return g;
+};
+/* a khatma's new length from today: today's share keeps its first page, the rest of the Quran
+   is shared over the days left (what was read stays read, nothing is skipped or read twice) */
+function khRelen(p, days) {
+  const n = dayN(p);
+  if (!KH(p) || n <= 0 || n >= DAYS(p) || days === DAYS(p)) return Object.assign({}, p, { days });
+  const pa = rng(p)[0];
+  days = Math.max(n + 1, days);
+  const kept = p.kseg && p.kseg.length ? p.kseg.filter((x) => x.at < n) : [{ at: 0, pa: 1, days: DAYS(p) }];
+  return Object.assign({}, p, { days, kseg: kept.concat([{ at: n, pa, days }]) });
+}
 /* the mushaf pages a wird covers on a day: a surah's pages, or that day's share of the 604 pages */
 function rng(p, d) {
   if (p.free) return [p.pa, p.pb];
@@ -28,9 +47,12 @@ function rng(p, d) {
     return [a, Math.min(604, a + (+p.np || 1) - 1)];
   }
   if (KH(p)) {
-    const D = +p.days || 30,
-      n = Math.max(0, Math.min(D - 1, dayN(p, d)));
-    return [Math.floor((n * 604) / D) + 1, Math.floor(((n + 1) * 604) / D)];
+    /* from the segment's first page to 604, shared evenly over the days left in it */
+    const g = khSeg(p, d),
+      R = Math.max(1, g.days - g.at),
+      n = Math.max(0, Math.min(R - 1, dayN(p, d) - g.at)),
+      N = 605 - g.pa;
+    return [g.pa + Math.floor((n * N) / R), g.pa + Math.floor(((n + 1) * N) / R) - 1];
   }
   const s = sur(p.s);
   return s ? [s[3], s[4]] : [1, 1];
@@ -61,14 +83,23 @@ const autoName = (p) =>
     : KH(p)
       ? 'ختمة بـ ' + ar(+p.days || 30) + ' يوم'
       : 'ورد ' + ((sur(p.s) || [])[1] || '');
+/* how a day's sessions are timed: every p.int minutes from p.start, or (p.end set) spread evenly
+   from p.start to p.end, on 5-minute marks, so nothing falls while you sleep */
+const winOf = (p) => (p.end && toMin(p.end) > toMin(p.start) ? toMin(p.end) : 0);
+const gapOf = (p, d) => {
+  const e = winOf(p),
+    n = Math.ceil(units(p, d) / p.amt);
+  return e ? (n > 1 ? (e - toMin(p.start)) / (n - 1) : 0) : p.int;
+};
 function plan0(p, d) {
   const U = units(p, d),
     n = Math.ceil(U / p.amt),
     s = toMin(p.start),
+    g = gapOf(p, d),
     o = [];
   for (let i = 0; i < n; i++) {
     const a = i * p.amt;
-    o.push({ i, a, b: Math.min(a + p.amt, U) - 1, t: s + i * p.int });
+    o.push({ i, a, b: Math.min(a + p.amt, U) - 1, t: winOf(p) ? Math.round((s + i * g) / 5) * 5 : s + i * g });
   }
   return o;
 }
@@ -97,7 +128,7 @@ function sessions(p, d) {
       }
     }
   }
-  /* the rest: p.amt half pages each, one session every p.int minutes, starting one gap after the stop,
+  /* the rest: p.amt half pages each, one gap apart, starting one gap after the stop,
      but never earlier than the rest would have started anyway (reading ahead early keeps the day's schedule) */
   const left = [],
     rest = [];
@@ -113,15 +144,18 @@ function sessions(p, d) {
     rest.push({ a, b });
   }
   if (rest.length) {
-    const planned = (o.find((x) => x.b >= rest[0].a) || o[o.length - 1]).t,
-      first = Math.max(re.t + p.int, planned),
-      /* and it stays within the day: after midnight is the next day's wird. If it doesn't fit,
-         the gaps shrink (in steps of 5 minutes, not below 5) and anything still left goes at the day's last minute */
-      end = Math.max(DAY_END, o[o.length - 1].t),
+    const step = Math.max(5, Math.round(gapOf(p, d))),
+      planned = (o.find((x) => x.b >= rest[0].a) || o[o.length - 1]).t,
+      first = Math.max(re.t + step, planned),
+      /* with a time window, the rest is spread over what is left of it; otherwise it stays within the day
+         (after midnight is the next day's wird). Gaps shrink in steps of 5 minutes (not below 5) to fit,
+         and anything still left goes at the last minute */
+      inWin = winOf(p) && first <= winOf(p),
+      end = inWin ? winOf(p) : Math.max(DAY_END, o[o.length - 1].t),
       gap =
-        rest.length > 1 && first + (rest.length - 1) * p.int > end
+        rest.length > 1 && (inWin || first + (rest.length - 1) * step > end)
           ? Math.max(5, Math.floor((end - first) / (rest.length - 1) / 5) * 5)
-          : p.int;
+          : step;
     rest.forEach((x, m) => out.push({ a: x.a, b: x.b, t: Math.min(end, first + m * gap) }));
   }
   out.sort((x, y) => x.a - y.a);
@@ -174,6 +208,22 @@ function mark(p, x, v) {
   }
   ntClear();
 }
+/* a khatma's pages read so far (both halves), from every day's record */
+function khRead(p) {
+  const half = new Map();
+  for (const [k, v] of Object.entries(st.prog[p.id] || {})) {
+    if (!v.length) continue;
+    const [a] = rng(p, new Date(k + 'T00:00:00'));
+    for (const u of v) half.set(a + (u >> 1), (half.get(a + (u >> 1)) || 0) + 1);
+  }
+  return half;
+}
+const khLeft = (p) => {
+  const h = khRead(p);
+  let n = 0;
+  for (let pg = 1; pg <= 604; pg++) if ((h.get(pg) || 0) < 2) n++;
+  return n;
+};
 function streak(p) {
   if (p.rep === 'once') return 0;
   const P = st.prog[p.id] || {},
@@ -208,7 +258,9 @@ const plan = () => {
 const sumTxt = (p) => {
   const S = sessions(p),
     am = p.amt === 1 ? 'نص صفحة' : cnt(p.amt / 2, PG);
-  return `من ${fmt(S[0].t)} إلى ${fmt(S.at(-1).t)} · ${am} كل ${cnt(p.int, MN)}`;
+  return winOf(p)
+    ? `${cnt(S.length, JS)} من ${fmt(S[0].t)} لـ ${fmt(S.at(-1).t)} · ${am} بكل جلسة`
+    : `من ${fmt(S[0].t)} إلى ${fmt(S.at(-1).t)} · ${am} كل ${cnt(p.int, MN)}`;
 };
 const pct = (p) => Math.min(100, Math.round((dayDone(p).length / units(p)) * 100));
 const rpt = (p) =>

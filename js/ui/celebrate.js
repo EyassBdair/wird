@@ -3,10 +3,20 @@
 function yay(p) {
   $('yay').dataset.p = p.id;
   const n = streak(p),
-    kh = KH(p) && dayN(p) >= (+p.days || 30) - 1;
-  $('yayP').textContent = kh ? 'ختمت القرآن الكريم 🌙' : 'أتممت وِرد اليوم · ' + short(p);
+    last = KH(p) && dayN(p) >= DAYS(p) - 1,
+    left = last ? khLeft(p) : 0,
+    kh = last && !left;
+  $('yayP').textContent = kh
+    ? 'ختمت القرآن الكريم 🌙'
+    : last
+      ? 'خلّصت آخر يوم بالختمة'
+      : 'أتممت وِرد اليوم · ' + short(p);
   $('yayS').textContent =
-    n > 1 ? '🔥 ' + cnt(n, p.rep === 'weekly' ? WK : DY) + ' ورا بعض، الله يثبّتك' : 'تقبّل الله منك';
+    last && left
+      ? 'ضايلك ' + pgW(left * 2) + ' من أيام فاتتك، كمّلها من المصحف'
+      : n > 1
+        ? '🔥 ' + cnt(n, p.rep === 'weekly' ? WK : DY) + ' ورا بعض، الله يثبّتك'
+        : 'تقبّل الله منك';
   $('yayD').hidden = !kh;
   if (kh) {
     const L = st.khN || (st.khN = []);

@@ -55,3 +55,12 @@ const num = (t) =>
       .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
       .replace(/[٫,]/g, '.'),
   );
+
+/* a length of time in words: ٤٥ دقيقة, ساعة و٢٠ دقيقة, ساعتين */
+const dur = (m) => {
+  m = Math.round(m / 5) * 5 || Math.round(m);
+  const h = Math.floor(m / 60),
+    r = m % 60,
+    H = h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : ar(h) + (h < 11 ? ' ساعات' : ' ساعة');
+  return h ? H + (r ? ' و' + cnt(r, MN) : '') : cnt(r, MN);
+};

@@ -17,15 +17,7 @@ $('wBack').onclick = () => {
 /* ---- one wird's own page: today, its sessions, its week and month, its settings ---- */
 /* the 30 juz of a khatma, each filled by how much of it is read */
 function kMap(p) {
-  const have = new Map();
-  for (const [k, v] of Object.entries(st.prog[p.id] || {})) {
-    if (!v.length) continue;
-    const [a] = rng(p, new Date(k + 'T00:00:00'));
-    for (const u of v) {
-      const pg = a + (u >> 1);
-      have.set(pg, (have.get(pg) || 0) + 1);
-    }
-  }
+  const have = khRead(p);
   let tot = 0;
   const cells = JUZ.map((a, i) => {
     const b = (JUZ[i + 1] || 605) - 1;

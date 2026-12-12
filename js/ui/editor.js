@@ -19,6 +19,7 @@ function edRender() {
       delete E.pa;
       delete E.np;
       delete E.times;
+      delete E.kseg;
       if (E.rep === 'k' || E.rep === 'h') E.rep = 'once';
       if (v === 'k') {
         E.k = 'k';
@@ -26,6 +27,7 @@ function edRender() {
         E.days = 30;
         E.date = today();
         if (E.amt < 4) E.amt = 4;
+        winOn();
       }
       if (v === 'h') {
         const su = sur(E.s);
@@ -110,12 +112,11 @@ function edRender() {
       unit: (v) => (v === 1 ? 'يوم' : v === 2 ? 'يومين' : v < 11 ? 'أيام' : 'يوم'),
     },
     (v) => {
-      E.days = v;
-      E._auto = true;
+      setDays(v);
       edRender();
     },
   );
-  const ppd = Math.round((604 / (E.days || 30)) * 2) / 2;
+  const ppd = Math.round((rng(E)[1] - rng(E)[0] + 1 || 604 / (E.days || 30)) * 2) / 2;
   stp(
     $('fPd'),
     ppd,
@@ -127,8 +128,8 @@ function edRender() {
       unit: (v) => (v <= 10 && v % 1 === 0 && v > 2 ? 'صفحات' : 'صفحة'),
     },
     (v) => {
-      E.days = Math.max(1, Math.min(365, Math.round(604 / v)));
-      E._auto = true;
+      /* pages a day → days: what is left of the Quran from today's page, over the days from today */
+      setDays(Math.min(365, dayN(E) + Math.max(1, Math.round((605 - rng(E)[0]) / v))));
       edRender();
     },
   );
@@ -144,8 +145,7 @@ function edRender() {
   $('fDc').onclick = (e) => {
     const b = e.target.closest('button');
     if (b) {
-      E.days = +b.dataset.v;
-      E._auto = true;
+      setDays(+b.dataset.v);
       edRender();
     }
   };
@@ -173,6 +173,21 @@ function edRender() {
       edRender();
     },
   );
+  seg(
+    $('fZm'),
+    [
+      ['g', 'كل كم دقيقة'],
+      ['w', 'من وقت لوقت'],
+    ],
+    E.end ? 'w' : 'g',
+    (v) => {
+      if (v === 'w') winOn();
+      else delete E.end;
+      edRender();
+    },
+  );
+  $('fIb').hidden = !!E.end;
+  $('fZb').hidden = !E.end;
   stp($('fI'), E.int, { min: 5, max: 720, step: 5, show: (v) => ar(v), unit: () => 'دقيقة' }, (v) => {
     E.int = v;
     edRender();
@@ -204,6 +219,34 @@ function edRender() {
   $('sE').textContent = fmt(S.at(-1).t);
   $('sP').textContent = ar(rb - ra + 1);
   $('sMid').hidden = !pastMidnight(E);
+  /* the window: its end must come after the start; say how far apart that puts the sessions */
+  const bad = !!E.end && !winOf(E);
+  if (E.end) {
+    $('fZ').value = E.end;
+    const g = Math.round(gapOf(E));
+    $('fZh').textContent = bad
+      ? 'آخر جلسة لازم تكون بعد أول جلسة، بنفس اليوم'
+      : S.length > 1
+        ? 'يعني جلسة كل ' + dur(g) + ' تقريباً'
+        : 'جلسة وحدة باليوم';
+    $('fZh').classList.toggle('t-warn', bad);
+  }
+  $('edOk').disabled = bad;
+}
+/* spread the sessions over a part of the day: from the first session to about 10 pm
+   (a khatma made late at night starts the next morning at 8) */
+function winOn() {
+  if (E.end) return;
+  const s = toMin(E.start);
+  if (s < 5 * 60 || s > 20 * 60) E.start = '08:00';
+  E.end = '22:00';
+}
+/* a khatma's length; one under way keeps going from today's page */
+function setDays(v) {
+  const old = st.plans.find((x) => x.id === E.id);
+  E = Object.assign(khRelen(old && KH(old) ? Object.assign({}, E, { days: old.days, kseg: old.kseg }) : E, v), {
+    _auto: true,
+  });
 }
 /* a new plan starts now (rounded down to 5 minutes), so its first session is due straight away */
 const nowStart = () => hhmm(Math.floor(nowMin() / 5) * 5);
@@ -224,6 +267,12 @@ $('fS').onchange = (e) => {
   E.s = +e.target.value;
   E._auto = true;
   edRender();
+};
+$('fZ').onchange = (e) => {
+  if (e.target.value) {
+    E.end = e.target.value;
+    edRender();
+  }
 };
 $('fA').onchange = (e) => {
   if (e.target.value) {
