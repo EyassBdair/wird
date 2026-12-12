@@ -196,7 +196,8 @@ function edRender() {
   );
   $('fA').value = E.start;
   $('fS').value = E.s;
-  const S = sessions(E),
+  /* the wird's own schedule, not today's (today's may be re-planned after a stop) */
+  const S = plan0(E),
     [ra, rb] = rng(E);
   if (DR(E)) $('fWb').hidden = true;
   $('sN').textContent = ar(S.length);

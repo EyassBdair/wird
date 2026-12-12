@@ -93,9 +93,12 @@ function sessions(p, d) {
       }
     }
   }
-  /* the rest: one session every p.int minutes after the stop, p.amt half pages each */
+  /* the rest: p.amt half pages each, one session every p.int minutes, starting one gap after the stop,
+     but never earlier than the rest would have started anyway (reading ahead early keeps the day's schedule) */
   const left = [];
   for (let j = 0; j < units(p, d); j++) if (!has(j)) left.push(j);
+  const planned = left.length ? (o.find((x) => x.b >= left[0]) || o[o.length - 1]).t : 0,
+    from = Math.max(re.t + p.int, planned) - p.int;
   for (let k = 0, m = 0; k < left.length; m++) {
     let a = left[k],
       b = a;
@@ -104,7 +107,7 @@ function sessions(p, d) {
       b = left[k];
       k++;
     }
-    out.push({ a, b, t: re.t + (m + 1) * p.int });
+    out.push({ a, b, t: from + (m + 1) * p.int });
   }
   out.sort((x, y) => x.a - y.a);
   out.forEach((x, i) => (x.i = i));
