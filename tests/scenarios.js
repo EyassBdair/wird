@@ -812,3 +812,12 @@ test('catch-up, spread (the default) leaves the length as it was', () => {
   eq(DAYS(p), 30);
   eq(khAdd(p), 0);
 });
+
+test('a session notification says only what helps: the surah, then the pages', () => {
+  at('2026-12-13 08:00');
+  const p = wird(BAQARA);
+  const r = rems().find((x) => x.tag === p.id + '-0');
+  eq([r.title, r.body], ['البقرة', 'صفحة ٢–٦ · ٥ صفحات']);
+  p.nf = 'late';
+  eq(rems().find((x) => x.tag === p.id + '-0').body, 'صفحة ٢–٦ · ٥ صفحات · لسا ما قرأتها');
+});

@@ -31,7 +31,7 @@ function weekRem() {
     min: at.getUTCHours() * 60 + at.getUTCMinutes(),
     day: at.toISOString().slice(0, 10),
     skip: null,
-    title: 'وِرد · ملخص أسبوعك',
+    title: 'ملخص أسبوعك',
     body,
     tag: 'week',
   };
@@ -77,7 +77,7 @@ function rems() {
         min: at.getUTCHours() * 60 + at.getUTCMinutes(),
         day: at.toISOString().slice(0, 10),
         skip: null,
-        title: 'وِرد · تذكير المسا',
+        title: 'تذكير المسا',
         body:
           (left < tot ? 'ضايلك ' + pgW(left) + ' من وِرد اليوم' : 'لسا ما قرأت وِرد اليوم (' + pgW(left) + ')') +
           '. ولو صفحة وحدة 🌙',
@@ -116,8 +116,8 @@ function rems() {
         min: at.getUTCHours() * 60 + at.getUTCMinutes(),
         day: once ? utcDay : null,
         skip: skip ? utcDay : null,
-        title: 'وِرد · ' + ttl(p),
-        body: l1 + (l2 ? ' · ' + l2 : '') + (g.late ? ' — لسا ما قرأتها، بعدك بتلحق' : ' — حان وقت وِردك'),
+        title: ttl(p),
+        body: l1 + (l2 ? ' · ' + l2 : '') + (g.late ? ' · لسا ما قرأتها' : ''),
         tag: p.id + tag + g.x.i,
       });
     };

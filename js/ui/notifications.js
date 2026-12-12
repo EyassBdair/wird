@@ -26,8 +26,8 @@ function openCal() {
     const S = sessions(p),
       x = S.find((y) => !sDone(y, dayDone(p))) || S[0],
       [l1, l2] = label(p, x);
-    $('ntT').textContent = 'وِرد · ' + ttl(p);
-    $('ntW').textContent = l1 + (l2 ? ' · ' + l2 : '') + ' — حان وقت وِردك';
+    $('ntT').textContent = ttl(p);
+    $('ntW').textContent = l1 + (l2 ? ' · ' + l2 : '');
   }
   $('cal').hidden = false;
 }
