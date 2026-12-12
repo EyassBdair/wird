@@ -70,3 +70,20 @@ $('calOff').onclick = async () => {
   lsave();
   paintNt('وقفت التنبيهات.');
 };
+/* a tapped notification (from sw.js, or ?n= when it opened the app): go to what it is about */
+let ntWait = null;
+function ntGo(tag) {
+  if (!SUR.length) return (ntWait = tag);
+  ntWait = null;
+  const g = ntTarget(tag);
+  document.querySelectorAll('.sheet').forEach((s) => (s.hidden = true));
+  if (g.x) openR(g.p, g.x);
+  else if (g.wird) openW(g.wird.id);
+  else if ($('rd').hidden) {
+    view = g.view;
+    render();
+    scrollTo(0, 0);
+  }
+}
+navigator.serviceWorker &&
+  navigator.serviceWorker.addEventListener('message', (e) => e.data && 'nt' in e.data && ntGo(e.data.nt));

@@ -21,6 +21,9 @@ async function openR(p, x) {
     rb0 = HZ(p) ? o + hzN(p) - 1 : U0 - 1;
   if (a0 > rb0 || a0 < o) a0 = o;
   R = { p, x, r: { a: o, b: rb0 }, off: o, at: p.free ? Math.max(0, (x.pg || p.pa) - p.pa) : (a0 - o) >> 1, got: 0 };
+  /* the first page you were on: only pages from there on count as read when you move past them
+     (opening a later session, or from a notification, does not tick the pages before it) */
+  R.lo = R.at;
   const f = rng(p)[0],
     qa = f + ((R.r.a - o) >> 1),
     qb = f + ((R.r.b - o) >> 1);
@@ -242,7 +245,8 @@ function passed() {
     U = units(R.p),
     d = dayDone(R.p);
   let n = 0;
-  [...rb.children].slice(0, j).forEach((el) => {
+  R.lo = Math.min(R.lo, j);
+  [...rb.children].slice(R.lo, j).forEach((el) => {
     const u0 = (+el.dataset.pg - f) * 2 + (R.off || 0);
     for (const u of [u0, u0 + 1])
       if (u < U && !d.includes(u)) {

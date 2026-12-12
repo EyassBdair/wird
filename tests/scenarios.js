@@ -607,3 +607,69 @@ test('catch-up: pages read later still count as read (only the missed ones come 
   eq(rng(p)[0], missed[0], 'starts on the missed page');
   eq(khBack(p), missed[1] - missed[0] + 1, 'counts only the missed pages');
 });
+
+/* ================= tapping a notification ================= */
+
+const go = (t) => {
+  const g = ntTarget(t);
+  return g.x ? 'read ' + g.p.id + ':' + g.x.i : g.wird ? 'wird ' + g.wird.id : 'view ' + g.view;
+};
+
+test('tap: a session’s notification opens that session', () => {
+  at('2026-12-13 14:35');
+  const p = wird(BAQARA);
+  eq(go(p.id + '-2'), 'read ' + p.id + ':2');
+});
+
+test('tap: if that session is read, the next unread one; if all after it are read, an earlier one', () => {
+  at('2026-12-13 14:35');
+  const p = wird(BAQARA);
+  readPages(p, rng(p)[0] + 10, rng(p)[0] + 14); // session 2
+  eq(go(p.id + '-2'), 'read ' + p.id + ':3');
+  readPages(p, rng(p)[0] + 15, rng(p)[1]); // everything after
+  eq(go(p.id + '-2'), 'read ' + p.id + ':0');
+});
+
+test('tap: a finished day opens the wird’s page', () => {
+  at('2026-12-13 14:35');
+  const p = wird(BAQARA);
+  readPages(p, ...rng(p));
+  eq(go(p.id + '-1'), 'wird ' + p.id);
+});
+
+test('tap: a re-planned session (after a stop) opens the re-planned one', () => {
+  at('2026-12-13 13:00');
+  const p = wird(BAQARA);
+  readPages(p, rng(p)[0], rng(p)[0] + 6); // 7 of the first 10 pages
+  stop(p);
+  const r = remsOf(p); // sanity: re-planned reminders exist
+  ok(r.length, 'reminders');
+  const S = sessions(p),
+    k = S.findIndex((x) => !sDone(x, dayDone(p)));
+  eq(go(p.id + '-r' + k), 'read ' + p.id + ':' + k);
+});
+
+test('tap: evening reminder opens the wird with pages left, Today when all is read', () => {
+  at('2026-12-13 20:31');
+  const a = wird(Object.assign({}, BAQARA, { s: 36, start: '08:00' }));
+  readPages(a, ...rng(a));
+  const b = wird(BAQARA);
+  eq(go('eve'), 'read ' + b.id + ':0');
+  readPages(b, ...rng(b));
+  eq(go('eve'), 'view t');
+});
+
+test('tap: weekly summary opens stats; test, unknown or deleted wird open Today', () => {
+  at('2026-12-13 14:35');
+  eq(go('week'), 'view s');
+  eq(go('test'), 'view t');
+  eq(go(''), 'view t');
+  eq(go('p999-3'), 'view t');
+});
+
+test('tap: a khatma notification after the khatma ended opens its page', () => {
+  at('2026-12-13 09:00');
+  const p = wird(Object.assign({}, KHATMA, { days: 7 }));
+  at('2026-12-21 09:00');
+  eq(go(p.id + '-0'), 'wird ' + p.id);
+});

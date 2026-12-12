@@ -126,3 +126,27 @@ function rems() {
   }
   return out.slice(0, 400);
 }
+/* where tapping a notification goes, from its tag:
+   a session ('<id>-<i>', or '<id>-r<i>' re-planned today) → the reader at that session, or the first unread one after it
+   (an earlier one if those are read; the wird's page if the day is done or it isn't due today);
+   'eve' → the wird with something left; 'week' → the stats tab; anything else → Today */
+function ntTarget(tag) {
+  tag = String(tag || '');
+  if (tag === 'week') return { view: 's' };
+  const open = (p, from) => {
+    if (!p || !isToday(p)) return p ? { wird: p } : { view: 't' };
+    const d = dayDone(p),
+      S = sessions(p),
+      x = S.find((y) => y.b >= from && !sDone(y, d)) || S.find((y) => !sDone(y, d));
+    return x ? { p, x } : { wird: p };
+  };
+  if (tag === 'eve') {
+    const p = plan();
+    return p && !pDone(p) ? open(p, 0) : { view: 't' };
+  }
+  const m = /^(.+)-(r?)(\d+)$/.exec(tag),
+    p = m && st.plans.find((x) => x.id === m[1]);
+  if (!p) return { view: 't' };
+  const y = (m[2] ? sessions(p) : plan0(p))[+m[3]];
+  return open(p, y ? y.a : 0);
+}

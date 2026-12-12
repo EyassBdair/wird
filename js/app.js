@@ -5,6 +5,7 @@ fetch('data/surahs.json')
   .then((j) => {
     setSur(j);
     render();
+    if (ntWait !== null) ntGo(ntWait);
     ntSync();
     ntClear();
   })
@@ -21,6 +22,14 @@ setInterval(render, 30000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) render();
 });
+/* opened by tapping a notification */
+{
+  const n = new URLSearchParams(location.search).get('n');
+  if (n !== null) {
+    history.replaceState(null, '', location.pathname);
+    ntGo(n);
+  }
+}
 if (location.search.includes('u=')) history.replaceState(null, '', location.pathname);
 {
   const g = (location.search.match(/[?&]g=([a-z0-9]{10})/) || [])[1];
