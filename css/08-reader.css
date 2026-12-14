@@ -561,8 +561,14 @@
   align-items: center;
   margin-bottom: 10px;
 }
+/* first line: the reciter and the speed; then repeat, loop, download, play */
 .au select {
-  flex: 1 1 100% !important;
+  flex: 1 1 0 !important;
+  min-width: 0;
+}
+.au .br {
+  flex-basis: 100%;
+  height: 0;
 }
 .au #play {
   flex: 1;

@@ -17,8 +17,16 @@ const QARI = [
   ['Muhammad_Ayyoub_128kbps', 'محمد أيوب'],
 ];
 const REPS = [1, 3, 5, 10],
+  SPDS = [1, 1.25, 1.5, 1.75, 2, 0.75],
   au = new Audio();
 au.preload = 'auto';
+/* recitation speed (st.spd): faster or slower without changing the reciter's voice */
+au.preservesPitch = au.webkitPreservesPitch = true;
+const spdOf = () => (SPDS.includes(st.spd) ? st.spd : 1);
+const setSpd = () => {
+  au.defaultPlaybackRate = au.playbackRate = spdOf();
+};
+setSpd();
 let AQ = [],
   AI = -1,
   AR = 0;
@@ -43,6 +51,7 @@ function paintMp() {
   $('mpQ').textContent =
     (QARI.find((q) => q[0] === st.qari) || [, ''])[1] +
     ((st.rep || 1) > 1 ? ' · تكرار ' + ar(st.rep) + '×' : '') +
+    (spdOf() !== 1 ? ' · ⏩ ' + ar(spdOf()) + '×' : '') +
     (st.lpg ? ' · 🔁 الصفحة' : '');
   $('mpP').textContent = au.paused ? '▶' : '❚❚';
   $('mpP').setAttribute('aria-label', au.paused ? 'تشغيل' : 'إيقاف مؤقت');
@@ -77,6 +86,7 @@ function aPlay(i) {
     sn = +AQ[i].dataset.s;
   au.src = `https://everyayah.com/data/${st.qari}/${pad(sn)}${pad(n)}.mp3`;
   $('am').hidden = true;
+  setSpd();
   au.play().catch(() => {});
   aMark();
   if ('mediaSession' in navigator && window.MediaMetadata)
@@ -202,7 +212,7 @@ $('adl').onclick = async () => {
 };
 const paintRep = () => {
   const r = st.rep || 1;
-  $('rpt').textContent = ar(r) + '×';
+  $('rpt').textContent = '🔂 ' + ar(r) + '×';
   $('rpt').setAttribute('aria-pressed', r > 1);
 };
 $('rpt').onclick = () => {
@@ -211,3 +221,17 @@ $('rpt').onclick = () => {
   paintRep();
 };
 paintRep();
+const paintSpd = () => {
+  $('spd').textContent = '⏩ ' + ar(spdOf()) + '×';
+  $('spd').setAttribute('aria-pressed', spdOf() !== 1);
+};
+$('spd').onclick = () => {
+  st.spd = SPDS[(SPDS.indexOf(spdOf()) + 1) % SPDS.length];
+  if (st.spd === 1) delete st.spd;
+  lsave();
+  setSpd();
+  paintSpd();
+  paintMp();
+  toast('سرعة التلاوة ' + ar(spdOf()) + '×' + (spdOf() === 1 ? ' (عادي)' : ''));
+};
+paintSpd();
