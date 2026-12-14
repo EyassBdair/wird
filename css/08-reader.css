@@ -603,7 +603,9 @@
   color: var(--gold);
   border-color: var(--deep);
 }
+/* a message never blocks a tap on what is under it */
 #toast {
+  pointer-events: none;
   position: fixed;
   left: 16px;
   right: 16px;

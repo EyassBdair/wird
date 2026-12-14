@@ -8,7 +8,7 @@ if (
   navigator.serviceWorker.register('sw.js').catch(() => {});
 /* updates: APPV must match the cache name in sw.js. A newer sw.js on the server means a newer app: show the bar.
    The button drops every cached file and reloads from the server, so the phone takes all the changes at once. */
-const APPV = 'wird-v52';
+const APPV = 'wird-v53';
 $('verT').textContent = 'نسخة ' + ar(APPV.replace(/\D/g, ''));
 async function checkUpd() {
   try {

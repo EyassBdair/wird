@@ -232,6 +232,5 @@ $('spd').onclick = () => {
   setSpd();
   paintSpd();
   paintMp();
-  toast('سرعة التلاوة ' + ar(spdOf()) + '×' + (spdOf() === 1 ? ' (عادي)' : ''));
 };
 paintSpd();
