@@ -5,11 +5,17 @@ const TXT = new Map();
 const sur = (n) => SUR.find((x) => x[0] === n);
 let QP = null;
 let PGM = null;
+/* a fetch that gives up after ms (a weak network must not leave the reader loading for ever) */
+const fetchT = (u, ms) => {
+  const c = typeof AbortController === 'function' ? new AbortController() : null,
+    t = c && setTimeout(() => c.abort(), ms);
+  return fetch(u, c ? { signal: c.signal } : {}).finally(() => clearTimeout(t));
+};
 function loadQ() {
   if (PGM) return Promise.resolve(PGM);
   QP =
     QP ||
-    fetch(st.rasm === 'i' ? 'data/quran-simple.json' : 'data/quran.json')
+    fetchT(st.rasm === 'i' ? 'data/quran-simple.json' : 'data/quran.json', 30000)
       .then((r) => {
         if (!r.ok) throw 0;
         return r.json();

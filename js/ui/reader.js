@@ -45,16 +45,21 @@ async function openR(p, x) {
   $('rb').innerHTML = '<div class="page">' + empty('جارٍ التحميل…') + '</div>';
   $('rd').hidden = false;
   let M;
+  const slow = setTimeout(() => {
+    if (R && R.x === x && !M) $('rb').innerHTML = '<div class="page">' + empty('النت بطيء، لسا عم نحمّل الصفحات…') + '</div>';
+  }, 4000);
   try {
     M = await loadQ();
   } catch (e) {
-    $('rb').innerHTML = '<div class="page"><p>تعذّر تحميل النص. تأكد من الاتصال أول مرة.</p></div>';
+    $('rb').innerHTML = '<div class="page"><p>ما قدرنا نحمّل الصفحات، النت ضعيف. سكّر وجرّب كمان مرة.</p><p>بعد أول مرة بتشتغل بدون نت.</p></div>';
     return;
+  } finally {
+    clearTimeout(slow);
   }
   if (!R || R.x !== x) return;
   R.Q = (pg) => (M.get(pg) || []).filter((a) => DR(p) || p.free || a[0] === p.s);
   try {
-    await Promise.race([document.fonts.load('28px ' + qfOf()[2], 'ٱلۡحَمۡدُ'), new Promise((r) => setTimeout(r, 4000))]);
+    await Promise.race([document.fonts.load('28px ' + qfOf()[2], 'ٱلۡحَمۡدُ'), new Promise((r) => setTimeout(r, 1500))]);
   } catch (e) {}
   if (!R || R.x !== x) return;
   const P = st.pos,
@@ -100,6 +105,68 @@ const firstA = () => {
 };
 const BS = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 /* lay the session out screen by screen: ayahs go on until the screen is full; one ayah longer than a whole screen is split between words */
+/* the same page always fills its screen: the biggest text that fits, then the lines spread to the bottom.
+   Remembered per page, screen size, font and text (wird-fit), so a page you opened before is set at once */
+const FIT = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('wird-fit') || '{}');
+  } catch (e) {
+    return {};
+  }
+})();
+let fitT = null;
+const fitKeep = () => {
+  clearTimeout(fitT);
+  fitT = setTimeout(() => {
+    try {
+      localStorage.setItem('wird-fit', JSON.stringify(FIT));
+    } catch (e) {}
+  }, 1000);
+};
+function fitPage(el) {
+  const body = el.querySelector('.pb'),
+    box = el.querySelector('.pin'),
+    H = body.clientHeight - 1;
+  if (el.dataset.fit || H <= 0) return;
+  el.dataset.fit = 1;
+  const set = (fz, lh) => {
+    box.style.fontSize = fz + 'px';
+    box.style.setProperty('--lh', lh);
+  };
+  const A = box.querySelectorAll('.ay'),
+    key = [
+      el.dataset.pg,
+      body.clientWidth + 'x' + H,
+      qfOf()[0],
+      st.rasm || '',
+      A.length ? A[0].dataset.k + '-' + A[A.length - 1].dataset.k : '',
+      box.querySelectorAll('.stt').length,
+    ].join('|');
+  if (FIT[key]) return set(...FIT[key]);
+  let lo = 12,
+    hi = Math.min(44, Math.round(body.clientWidth / 9));
+  set(hi, 2);
+  if (box.scrollHeight > H) {
+    while (hi - lo > 0.5) {
+      const m = (lo + hi) / 2;
+      set(m, 2);
+      box.scrollHeight > H ? (hi = m) : (lo = m);
+    }
+    set(lo, 2);
+  } else lo = hi;
+  let a = 2,
+    b = 3.2;
+  set(lo, b);
+  if (box.scrollHeight > H) {
+    while (b - a > 0.02) {
+      const m = (a + b) / 2;
+      set(lo, m);
+      box.scrollHeight > H ? (b = m) : (a = m);
+    }
+    set(lo, a);
+  }
+  FIT[key] = [lo, a];
+}
 function build(keepK) {
   const { p, Q } = R,
     x = R.r,
@@ -160,39 +227,21 @@ function build(keepK) {
       );
     });
   }
-  /* the same page always fills its screen: the biggest text that fits, then the lines spread to the bottom */
   const pages = [...rb.children];
-  pages.forEach((el) => {
-    const body = el.querySelector('.pb'),
-      box = el.querySelector('.pin'),
-      H = body.clientHeight - 1;
-    const set = (fz, lh) => {
-      box.style.fontSize = fz + 'px';
-      box.style.setProperty('--lh', lh);
+  /* fitting takes many layouts per page: the page you open (and its neighbours) now, the rest a page at a time after */
+  const j0 = Math.max(0, Math.min(pages.length - 1, keepK ? scrOf(keepK) : R.at || 0)),
+    order = pages.map((el, j) => j).sort((i, j) => Math.abs(i - j0) - Math.abs(j - j0)),
+    bt = (R.bt = (R.bt || 0) + 1);
+  order.slice(0, 3).forEach((j) => fitPage(pages[j]));
+  const rest = order.slice(3),
+    more = () => {
+      if (!R || R.bt !== bt || !rest.length) return fitKeep();
+      const t = Date.now();
+      do fitPage(pages[rest.shift()]);
+      while (rest.length && Date.now() - t < 8);
+      setTimeout(more, 0);
     };
-    let lo = 12,
-      hi = Math.min(44, Math.round(body.clientWidth / 9));
-    set(hi, 2);
-    if (box.scrollHeight > H) {
-      while (hi - lo > 0.5) {
-        const m = (lo + hi) / 2;
-        set(m, 2);
-        box.scrollHeight > H ? (hi = m) : (lo = m);
-      }
-      set(lo, 2);
-    } else lo = hi;
-    let a = 2,
-      b = 3.2;
-    set(lo, b);
-    if (box.scrollHeight > H) {
-      while (b - a > 0.02) {
-        const m = (a + b) / 2;
-        set(lo, m);
-        box.scrollHeight > H ? (b = m) : (a = m);
-      }
-      set(lo, a);
-    }
-  });
+  setTimeout(more, 0);
   const N = list.length,
     sv = DR(p) ? null : sur(p.s);
   let lastS = sv ? sv[0] : (Q(pa)[0] || [1])[0];

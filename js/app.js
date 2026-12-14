@@ -8,6 +8,13 @@ fetch('data/surahs.json')
     if (ntWait !== null) ntGo(ntWait);
     ntSync();
     ntClear();
+    /* get the reader ready while nothing else is going on, so «اقرأ» opens at once */
+    setTimeout(() => {
+      loadQ().catch(() => {});
+      try {
+        document.fonts.load('28px ' + qfOf()[2], 'ٱلۡحَمۡدُ').catch(() => {});
+      } catch (e) {}
+    }, 1500);
   })
   .catch(() => render());
 /* first run */
