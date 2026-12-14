@@ -7,6 +7,14 @@ document.addEventListener('click', (e) => {
   }
 });
 /* ---- إنجازي: today / this week / this month ---- */
+/* reading time for a tile: ٤٥ د, ١ س ١٣ د, ١٢ س (minutes left out from 10 hours on) */
+const timeV = (m) => {
+  const u = (t) => '<small class="of"> ' + t + '</small>',
+    h = Math.floor(m / 60),
+    r = m % 60;
+  if (!h) return ar(m) + u('د');
+  return ar(h) + u('س') + (r && h < 10 ? ' ' + ar(r) + u('د') : '');
+};
 function renderStats() {
   seg(
     $('sPer'),
@@ -45,7 +53,7 @@ function renderStats() {
     tile(ar(full), 'وِرد كمّلته', ar(dueN)),
     per !== 'd' && tile(ar(active), 'يوم قرأت فيه', ar(N)),
     tile(ar(readStreak()), 'يوم ورا بعض'),
-    tile(ar(minutes), 'دقيقة قراءة'),
+    tile(timeV(minutes), 'وقت القراءة'),
     tile(ar(bestRead()), 'أطول سلسلة أيام'),
     (st.khN || []).length && tile(ar(khYear), 'ختمة هالسنة'),
   ];
