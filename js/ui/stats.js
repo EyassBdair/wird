@@ -48,12 +48,16 @@ function renderStats() {
   }
   const minutes = Math.round(D.reduce((a, d) => a + ((st.tm || {})[dk(d)] || 0), 0) / 60),
     khYear = (st.khN || []).filter((x) => x.d.slice(0, 4) === today().slice(0, 4)).length;
+  const avg = per !== 'd' && dayAvg(D, pages, minutes);
+  /* two columns: what you read and its daily average side by side, then time and its average */
   const tiles = [
     tile(pgs(pages), pgL(pages) + ' قرأتها'),
+    avg && tile(pgs(avg.u), pgL(avg.u) + ' باليوم بالمعدل'),
+    tile(timeV(minutes), 'وقت القراءة'),
+    avg && tile(timeV(avg.m), 'وقتك باليوم بالمعدل'),
     tile(ar(full), 'وِرد كمّلته', ar(dueN)),
     per !== 'd' && tile(ar(active), 'يوم قرأت فيه', ar(N)),
     tile(ar(readStreak()), 'يوم ورا بعض'),
-    tile(timeV(minutes), 'وقت القراءة'),
     tile(ar(bestRead()), 'أطول سلسلة أيام'),
     (st.khN || []).length && tile(ar(khYear), 'ختمة هالسنة'),
   ];

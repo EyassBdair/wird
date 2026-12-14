@@ -72,3 +72,18 @@ function month(val, cap) {
   }
   return `<div class="cal">${h}</div><div class="lgd">أقل <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> أكتر</div><div class="cap" id="${cap}">اضغط على يوم لتشوف شو قرأت فيه</div>`;
 }
+
+/* the first day anything was read or the reader was open: averages count from there, not from before the app was used */
+function firstDay() {
+  let k = null;
+  for (const p of Object.values(st.prog || {}))
+    for (const [d, v] of Object.entries(p || {})) if (v && v.length && (!k || d < k)) k = d;
+  for (const [d, s] of Object.entries(st.tm || {})) if (s && (!k || d < k)) k = d;
+  return k;
+}
+/* a day's average over the days D (pages in half-page units, minutes), counting only days since firstDay */
+function dayAvg(D, units, minutes) {
+  const k = firstDay(),
+    n = k ? D.filter((d) => dk(d) >= k).length : 0;
+  return n ? { u: Math.round(units / n), m: Math.round(minutes / n), n } : { u: 0, m: 0, n: 0 };
+}

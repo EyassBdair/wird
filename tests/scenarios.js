@@ -821,3 +821,34 @@ test('a session notification says only what helps: the surah, then the pages', (
   p.nf = 'late';
   eq(rems().find((x) => x.tag === p.id + '-0').body, 'صفحة ٢–٦ · ٥ صفحات · لسا ما قرأتها');
 });
+
+/* ================= daily averages in «إنجازي» ================= */
+
+const lastDays = (n) => [...Array(n)].map((_, i) => day0(n - 1 - i));
+
+test('average: counts only the days since you started, not the whole week', () => {
+  at('2026-12-13 09:00');
+  const p = wird(BAQARA);
+  readPages(p, 2, 11); // 10 pages on day 1
+  at('2026-12-14 09:00');
+  readPages(p, 2, 11); // 10 pages on day 2
+  st.tm = { '2026-12-13': 1800, '2026-12-14': 2400 }; // 30 + 40 minutes
+  const D = lastDays(7),
+    u = D.reduce((a, d) => a + got(p, d), 0);
+  eq(dayAvg(D, u, 70), { u: 20, m: 35, n: 2 }, '2 days, not 7');
+});
+
+test('average: a day with nothing read still counts once you have started', () => {
+  at('2026-12-13 09:00');
+  const p = wird(BAQARA);
+  readPages(p, 2, 11);
+  at('2026-12-16 09:00');
+  const D = lastDays(7);
+  eq(dayAvg(D, 20, 60).n, 4);
+  eq(dayAvg(D, 20, 60).u, 5);
+});
+
+test('average: nothing read yet gives zero, not a division by zero', () => {
+  at('2026-12-13 09:00');
+  eq(dayAvg(lastDays(7), 0, 0), { u: 0, m: 0, n: 0 });
+});

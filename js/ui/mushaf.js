@@ -34,6 +34,7 @@ function frShift(force) {
   R.p.pb = b;
   R.r = { a: 0, b: (b - a + 1) * 2 - 1 };
   R.x.b = R.r.b;
+  R.at = pg - a; // text sizing starts from the page you are on
   build();
   go(pg - a);
 }
